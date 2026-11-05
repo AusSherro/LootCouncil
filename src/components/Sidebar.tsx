@@ -9,7 +9,7 @@ import { useProfile } from '@/components/ProfileProvider';
 
 export default function Sidebar() {
     const pathname = usePathname();
-    const { profiles, activeProfile, switchProfile } = useProfile();
+    const { profiles, activeProfile, switchProfile, loading: profilesLoading } = useProfile();
     const [showProfileMenu, setShowProfileMenu] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
     const navRef = useRef<HTMLElement>(null);
@@ -88,7 +88,9 @@ export default function Sidebar() {
                         <User className="w-3.5 h-3.5 text-primary" />
                     </div>
                     <span className="flex-1 text-left text-sm font-medium text-foreground truncate">
-                        {activeProfile?.name || 'Select Profile'}
+                        {activeProfile?.name ?? (profilesLoading
+                            ? <span className="block h-4 w-20 rounded skeleton-shimmer" aria-label="Loading profile" />
+                            : 'Select Profile')}
                     </span>
                     <ChevronDown className={`w-4 h-4 text-neutral transition-transform ${showProfileMenu ? 'rotate-180' : ''}`} />
                 </button>

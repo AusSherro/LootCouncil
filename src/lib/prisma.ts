@@ -9,7 +9,12 @@ const globalForPrisma = globalThis as unknown as {
 
 const prisma =
     globalForPrisma.prisma ??
-    new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: resolveDatabaseUrl() }) });
+    new PrismaClient({
+        // Existing databases store DateTime as Unix-epoch milliseconds (Prisma 6 format).
+        // The adapter defaults to ISO-8601 text, which makes every date-range filter
+        // (month activity, reports, spending) silently match nothing.
+        adapter: new PrismaBetterSqlite3({ url: resolveDatabaseUrl() }, { timestampFormat: "unixepoch-ms" }),
+    });
 
 if (process.env.NODE_ENV !== 'production') {
     globalForPrisma.prisma = prisma;

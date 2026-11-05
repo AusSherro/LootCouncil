@@ -58,3 +58,6 @@ skills-lock.json
 tmp-*
 .vscode/
 scripts/query_*.py
+
+# Playwright MCP output (may contain real financial data)
+.playwright-mcp/

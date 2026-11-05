@@ -96,7 +96,7 @@ function TransactionRow({
             {/* Desktop table row — hidden on mobile */}
             <div 
                 onClick={() => onEdit(transaction)}
-                className={`hidden lg:grid lc-table-row table-row-zebra ${gridCols} group cursor-pointer transition-colors ${isSelected ? 'bg-gold/10' : ''} ${selectedIndex !== undefined && selectedIndex >= 0 ? 'ring-1 ring-gold' : ''}`}>
+                className={`hidden lg:grid lc-table-row table-row-zebra ${gridCols} text-sm group cursor-pointer transition-colors ${isSelected ? 'bg-gold/10' : ''} ${selectedIndex !== undefined && selectedIndex >= 0 ? 'ring-1 ring-gold' : ''}`}>
                 <div className="flex items-center justify-center" onClick={(e) => { e.stopPropagation(); onToggleSelect?.(transaction.id); }}>
                     {isSelected ? (
                         <CheckSquare className="w-4 h-4 text-gold" />
@@ -1022,7 +1022,7 @@ function TransactionsPageContent() {
                         <div>Memo</div>
                         <div className="text-right">Amount</div>
                         {filters.accountId && <div className="text-right">Balance</div>}
-                        <div className="text-center">C</div>
+                        <div className="text-center" title="Cleared"><span aria-hidden="true">✓</span><span className="sr-only">Cleared</span></div>
                     </div>
 
                     {/* Mobile list header */}
@@ -1112,10 +1112,13 @@ function TransactionsPageContent() {
             </>
             )}
 
-            {/* Add Transaction FAB */}
+            {/* Add Transaction FAB — mobile only (desktop has the header button);
+                the spacer lets the last row scroll clear of it */}
+            <div className="lg:hidden h-20" aria-hidden="true" />
             <button
                 onClick={() => setShowForm(true)}
-                className="fixed bottom-24 lg:bottom-6 right-4 lg:right-6 w-14 h-14 rounded-full bg-gold text-background flex items-center justify-center shadow-lg hover:bg-gold-light transition-colors z-40"
+                aria-label="Add transaction"
+                className="lg:hidden fixed bottom-24 right-4 w-14 h-14 rounded-full bg-gold text-background flex items-center justify-center shadow-lg hover:bg-gold-light transition-colors z-40"
             >
                 <Plus className="w-6 h-6" />
             </button>

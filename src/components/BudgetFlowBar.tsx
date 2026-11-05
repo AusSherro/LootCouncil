@@ -98,7 +98,7 @@ export default function BudgetFlowBar({
           {onUndoAutoAssign && (
             <button
               onClick={onUndoAutoAssign}
-              className="flex items-center gap-1.5 px-3 py-2 text-sm text-ghost-400 hover:text-warning bg-midnight-700 hover:bg-midnight-600 rounded-lg transition-colors"
+              className="flex items-center gap-1.5 px-3 py-2 text-sm text-neutral hover:text-warning bg-background-tertiary hover:bg-border rounded-lg transition-colors"
               title="Undo last auto-assign"
             >
               <Undo2 className="w-4 h-4" />
@@ -135,7 +135,7 @@ export default function BudgetFlowBar({
       {/* Stacked Bar */}
       {totalPool > 0 && (
         <div className="mb-3">
-          <div className="h-4 rounded-lg overflow-hidden flex bg-background-tertiary relative group">
+          <div className="h-2.5 rounded-full overflow-hidden flex bg-background-tertiary relative group">
             {/* Healthy assigned segment */}
             {healthyAssignedPercent > 0 && (
               <div
@@ -143,11 +143,6 @@ export default function BudgetFlowBar({
                 style={{ width: `${healthyAssignedPercent}%` }}
                 title={`Assigned: ${formatCurrency(assigned - overspentTotal)}`}
               >
-                {healthyAssignedPercent > 15 && (
-                  <span className="absolute inset-0 flex items-center justify-center text-[0.625rem] font-medium text-background/70">
-                    Assigned
-                  </span>
-                )}
               </div>
             )}
 
@@ -158,11 +153,6 @@ export default function BudgetFlowBar({
                 style={{ width: `${displayOverspentPercent}%` }}
                 title={`Overspent: ${formatCurrency(overspentTotal)} across ${overspentCount} ${overspentCount === 1 ? 'category' : 'categories'}`}
               >
-                {displayOverspentPercent > 12 && (
-                  <span className="absolute inset-0 flex items-center justify-center text-[0.625rem] font-medium text-white/70">
-                    Overspent
-                  </span>
-                )}
               </div>
             )}
 
@@ -173,11 +163,6 @@ export default function BudgetFlowBar({
                 style={{ width: `${availablePercent}%` }}
                 title={`Ready to Assign: ${formatCurrency(readyToAssign)}`}
               >
-                {availablePercent > 12 && (
-                  <span className="absolute inset-0 flex items-center justify-center text-[0.625rem] font-medium text-background/70">
-                    Available
-                  </span>
-                )}
               </div>
             )}
 

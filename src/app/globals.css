@@ -93,6 +93,7 @@ body {
 /* UTILITY CLASSES                       */
 /* ===================================== */
 
+@layer components {
 .card {
   background: var(--background-secondary);
   border: 1px solid var(--border);
@@ -170,6 +171,7 @@ body {
   background: #dc2626;
 }
 
+}
 /* ===================================== */
 /* TYPOGRAPHY                            */
 /* ===================================== */
@@ -328,10 +330,16 @@ body {
 /* TABLE STYLES                          */
 /* ===================================== */
 
+@layer components {
 .lc-table-row:not(.hidden) {
   display: grid;
+}
+
+/* Layout lives here (not on :not(.hidden)) so rows using `hidden lg:grid` get it too */
+.lc-table-row {
   align-items: center;
-  padding: 0.75rem 1rem;
+  column-gap: 0.75rem;
+  padding: 0.625rem 1rem;
   border-bottom: 1px solid var(--border);
   transition: background 0.15s var(--ease-out-quart), box-shadow 0.15s var(--ease-out-quart);
 }
@@ -348,6 +356,7 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--neutral);
+}
 }
 
 /* ===================================== */
@@ -396,6 +405,7 @@ body {
 /* ===================================== */
 
 /* Badge styles */
+@layer components {
 .badge {
   display: inline-flex;
   align-items: center;
@@ -429,6 +439,7 @@ body {
   background: rgba(106, 159, 214, 0.1);
   color: var(--info);
   border: 1px solid rgba(106, 159, 214, 0.2);
+}
 }
 
 
@@ -532,6 +543,7 @@ body {
   --shadow-gold: 0 0 20px rgba(232, 115, 158, 0.12);
 }
 
+@layer components {
 .theme-kawaii .card {
   background: rgba(42, 20, 32, 0.95);
   border: 1px solid rgba(232, 115, 158, 0.12);
@@ -539,6 +551,7 @@ body {
 
 .theme-kawaii .card-hover:hover {
   border-color: #e8739e;
+}
 }
 
 /* Finance Theme */
@@ -569,6 +582,7 @@ body {
 }
 
 /* Finance-specific component overrides */
+@layer components {
 .theme-finance .card {
   background: #ffffff;
   border: 1px solid #d8e1ec;
@@ -594,6 +608,7 @@ body {
 
 .theme-finance .input:focus {
   box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+}
 }
 
 /* ===================================== */
@@ -772,6 +787,7 @@ body {
 /* ===================================== */
 
 /* Hero card — primary attention-grabbing stat */
+@layer components {
 .card-hero {
   background: var(--background-secondary);
   border: 1px solid var(--gold-dark);
@@ -812,6 +828,7 @@ body {
 
 .table-row-zebra:hover {
   background: var(--background-tertiary) !important;
+}
 }
 
 /* ===================================== */
@@ -889,6 +906,7 @@ body {
 /* SETTINGS PAGE SECTION CARDS           */
 /* ===================================== */
 
+@layer components {
 .settings-section {
   background: var(--background-secondary);
   border: 1px solid var(--border);
@@ -925,6 +943,7 @@ body {
 .settings-section-body {
   padding: 1.5rem;
 }
+}
 
 /* ===================================== */
 /* STATUS PILL TRANSITIONS               */
@@ -938,6 +957,7 @@ body {
 /* THEME FINANCE — COMPONENT OVERRIDES   */
 /* ===================================== */
 
+@layer components {
 .theme-finance .card-hero {
   background: #ffffff;
   border-color: #2563eb;
@@ -991,6 +1011,7 @@ body {
 
 .theme-kawaii .sidebar-active-indicator {
   background: #e8739e;
+}
 }
 
 /* ===================================== */

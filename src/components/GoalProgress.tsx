@@ -72,7 +72,7 @@ function getProgressColor(percentage: number, isUnderFunded: boolean): string {
                 return (
                     <div className={`space-y-1 ${percentage >= 100 ? 'goal-complete-glow' : ''}`}>
                         <div className="flex items-center justify-between text-xs">
-                            <span className="text-ghost-400">
+                            <span className="text-neutral">
                                 {percentage >= 100 ? (
                                     <span className="inline-flex items-center gap-1">
                                         <svg className="w-3 h-3 text-success goal-check-pop" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.5 3.5 6.5-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
@@ -82,9 +82,9 @@ function getProgressColor(percentage: number, isUnderFunded: boolean): string {
                                     <>Target: {formatGoalCurrency(goalTarget || 0)}</>
                                 )}
                             </span>
-                            <span className="text-ghost-300">{percentage}%</span>
+                            <span className="text-neutral">{percentage}%</span>
                         </div>
-                        <div className="h-1.5 bg-midnight-700 rounded-full overflow-hidden">
+                        <div className="h-1.5 bg-background-tertiary rounded-full overflow-hidden">
                             <div 
                                 className={`h-full ${progressColor} transition-all duration-300`}
                                 style={{ width: `${Math.min(percentage, 100)}%` }}
@@ -108,7 +108,7 @@ function getProgressColor(percentage: number, isUnderFunded: boolean): string {
                 return (
                     <div className={`space-y-1 ${percentage >= 100 ? 'goal-complete-glow' : ''}`}>
                         <div className="flex items-center justify-between text-xs">
-                            <span className="text-ghost-400">
+                            <span className="text-neutral">
                                 {percentage >= 100 ? (
                                     <span className="inline-flex items-center gap-1">
                                         <svg className="w-3 h-3 text-success goal-check-pop" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.5 3.5 6.5-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
@@ -118,9 +118,9 @@ function getProgressColor(percentage: number, isUnderFunded: boolean): string {
                                     <>{formatGoalCurrency(goalTarget || 0)} by {dueDate?.toLocaleDateString('en-AU', { month: 'short', year: 'numeric' })}</>
                                 )}
                             </span>
-                            <span className="text-ghost-300">{percentage}%</span>
+                            <span className="text-neutral">{percentage}%</span>
                         </div>
-                        <div className="h-1.5 bg-midnight-700 rounded-full overflow-hidden">
+                        <div className="h-1.5 bg-background-tertiary rounded-full overflow-hidden">
                             <div 
                                 className={`h-full ${progressColor} transition-all duration-300`}
                                 style={{ width: `${Math.min(percentage, 100)}%` }}
@@ -146,15 +146,15 @@ function getProgressColor(percentage: number, isUnderFunded: boolean): string {
                 return (
                     <div className="flex items-center gap-2">
                         {isFunded ? (
-                            <span className="text-xs bg-success/20 text-success px-2 py-0.5 rounded font-medium">
+                            <span className="text-xs whitespace-nowrap bg-success/20 text-success px-2 py-0.5 rounded font-medium">
                                 ✓ Funded
                             </span>
                         ) : (
-                            <span className="text-xs bg-warning/20 text-warning px-2 py-0.5 rounded font-medium">
+                            <span className="text-xs whitespace-nowrap bg-warning/20 text-warning px-2 py-0.5 rounded font-medium">
                                 Needs {formatGoalCurrency(mfNeeded)}
                             </span>
                         )}
-                        <span className="text-xs text-ghost-500">
+                        <span className="hidden sm:inline text-xs whitespace-nowrap text-neutral">
                             Goal: {formatGoalCurrency(goalTarget || 0)}/mo
                         </span>
                     </div>
@@ -166,15 +166,15 @@ function getProgressColor(percentage: number, isUnderFunded: boolean): string {
                 return (
                     <div className="flex items-center gap-2">
                         {needUnderFunded > 0 ? (
-                            <span className="text-xs bg-warning/20 text-warning px-2 py-0.5 rounded font-medium">
+                            <span className="text-xs whitespace-nowrap bg-warning/20 text-warning px-2 py-0.5 rounded font-medium">
                                 Needs {formatGoalCurrency(needUnderFunded)}
                             </span>
                         ) : available >= 0 ? (
-                            <span className="text-xs bg-success/20 text-success px-2 py-0.5 rounded font-medium">
+                            <span className="text-xs whitespace-nowrap bg-success/20 text-success px-2 py-0.5 rounded font-medium">
                                 ✓ Ready
                             </span>
                         ) : (
-                            <span className="text-xs bg-danger/20 text-danger px-2 py-0.5 rounded font-medium">
+                            <span className="text-xs whitespace-nowrap bg-danger/20 text-danger px-2 py-0.5 rounded font-medium">
                                 Overspent {formatGoalCurrency(Math.abs(available))}
                             </span>
                         )}
@@ -190,17 +190,17 @@ function getProgressColor(percentage: number, isUnderFunded: boolean): string {
                 return (
                     <div className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
-                            <span className="text-ghost-400">Debt Progress</span>
-                            <span className="text-ghost-300">{debtPercentage}%</span>
+                            <span className="text-neutral">Debt Progress</span>
+                            <span className="text-neutral">{debtPercentage}%</span>
                         </div>
-                        <div className="h-1.5 bg-midnight-700 rounded-full overflow-hidden">
+                        <div className="h-1.5 bg-background-tertiary rounded-full overflow-hidden">
                             <div 
                                 className="h-full bg-success transition-all duration-300"
                                 style={{ width: `${debtPercentage}%` }}
                             />
                         </div>
                         {remaining > 0 && (
-                            <div className="text-xs text-ghost-400">
+                            <div className="text-xs text-neutral">
                                 {formatGoalCurrency(remaining)} remaining
                             </div>
                         )}
@@ -210,7 +210,7 @@ function getProgressColor(percentage: number, isUnderFunded: boolean): string {
             default:
                 // Fallback for unknown goal types
                 return (
-                    <span className="text-xs bg-gold/20 text-gold px-2 py-0.5 rounded">
+                    <span className="text-xs whitespace-nowrap bg-gold/20 text-gold px-2 py-0.5 rounded">
                         {getGoalLabel(goalType)}
                     </span>
                 );

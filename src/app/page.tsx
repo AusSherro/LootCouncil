@@ -93,8 +93,15 @@ export default function HomePage() {
     const networthQuery = useApi<NetWorthResponse>('/api/networth?months=2', { onError: logDashboardError });
     const budgetQuery = useApi<BudgetResponse>('/api/budget', { onError: logDashboardError });
     const transactionsQuery = useApi<TransactionsResponse>('/api/transactions?limit=5', { onError: logDashboardError });
+    // Count only this month's transactions (the query above has no date filter, so its total is all-time).
+    // Month boundaries use UTC midnight to match how the budget API buckets months.
+    const [monthStart] = useState(() => {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01T00:00:00.000Z`;
+    });
+    const monthCountQuery = useApi<TransactionsResponse>(`/api/transactions?limit=1&startDate=${encodeURIComponent(monthStart)}`, { onError: logDashboardError });
     const aomQuery = useApi<AgeOfMoneyResponse>('/api/age-of-money', { onError: logDashboardError });
-    const queries = [networthQuery, budgetQuery, transactionsQuery, aomQuery];
+    const queries = [networthQuery, budgetQuery, transactionsQuery, monthCountQuery, aomQuery];
 
     const loading = queries.some(q => q.isLoading);
     // Individual sources fall back to zeros; only fail if every source failed.
@@ -126,11 +133,11 @@ export default function HomePage() {
             readyToAssign: budget.totals?.readyToAssign || 0,
             accountsTotal,
             assetsTotal,
-            transactionsThisMonth: transactions.total || 0,
+            transactionsThisMonth: monthCountQuery.data?.total || 0,
             ageOfMoney: aom.ageOfMoney || 0,
             recentTransactions: (transactions.transactions || []).slice(0, 5),
         };
-    }, [networthQuery.data, budgetQuery.data, transactionsQuery.data, aomQuery.data]);
+    }, [networthQuery.data, budgetQuery.data, transactionsQuery.data, monthCountQuery.data, aomQuery.data]);
 
     // Retry handler
     function handleRetry() {

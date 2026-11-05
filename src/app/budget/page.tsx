@@ -200,7 +200,7 @@ function CategoryRow({ category, month, onUpdate, onHide, onRename, onGoalClick,
         <div 
             ref={setNodeRef}
             style={style}
-            className={`grid grid-cols-[1fr_90px_90px] lg:grid-cols-[24px_1fr_120px_120px_140px_40px] items-center border-b border-border/50 group hover:bg-background-tertiary/50 ${isHidden ? 'opacity-50' : ''} ${compactClass}`}
+            className={`grid grid-cols-[minmax(0,1fr)_88px_88px] px-3 lg:px-0 lg:grid-cols-[24px_1fr_120px_120px_140px_40px] items-center border-b border-border/50 group hover:bg-background-tertiary/50 ${isHidden ? 'opacity-50' : ''} ${compactClass}`}
         >
             <div 
                 className="hidden lg:flex items-center justify-center cursor-grab active:cursor-grabbing"
@@ -209,7 +209,7 @@ function CategoryRow({ category, month, onUpdate, onHide, onRename, onGoalClick,
             >
                 <GripVertical className={`${isCompact ? 'w-3 h-3' : 'w-4 h-4'} text-neutral opacity-0 group-hover:opacity-100 transition-opacity`} />
             </div>
-            <div className="flex items-center gap-2 truncate">
+            <div className="flex min-w-0 flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:gap-2">
                 {renaming ? (
                     <input
                         type="text"
@@ -225,7 +225,7 @@ function CategoryRow({ category, month, onUpdate, onHide, onRename, onGoalClick,
                     />
                 ) : (
                     <span 
-                        className="text-foreground cursor-pointer hover:text-gold transition-colors truncate"
+                        className="text-foreground cursor-pointer hover:text-gold transition-colors truncate max-w-full min-w-0"
                         onDoubleClick={() => {
                             setNameInput(category.name);
                             setRenaming(true);
@@ -257,7 +257,7 @@ function CategoryRow({ category, month, onUpdate, onHide, onRename, onGoalClick,
                     <button
                         type="button"
                         onClick={() => onGoalClick(category)}
-                        className="opacity-0 group-hover:opacity-100 text-xs text-neutral hover:text-gold flex items-center gap-1 transition-all flex-shrink-0"
+                        className="hidden sm:flex opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-xs text-neutral hover:text-gold items-center gap-1 transition-all flex-shrink-0"
                     >
                         <Target className="w-3 h-3" />
                         Set Goal
@@ -460,7 +460,7 @@ function CategoryGroupSection({ group, month, onUpdate, onHideCategory, onHideGr
     return (
         <div ref={setNodeRef} style={style} className={`${isCompact ? 'mb-1' : 'mb-2'} ${group.isHidden ? 'opacity-50' : ''}`}>
             <div 
-                className={`grid grid-cols-[1fr_90px_90px] lg:grid-cols-[24px_1fr_120px_120px_140px_40px] items-center bg-background-tertiary sticky top-0 z-10 group cursor-pointer hover:bg-background-tertiary/80 ${compactClass}`}
+                className={`grid grid-cols-[minmax(0,1fr)_88px_88px] px-3 lg:px-0 lg:grid-cols-[24px_1fr_120px_120px_140px_40px] items-center bg-background-tertiary sticky top-0 z-10 group cursor-pointer hover:bg-background-tertiary/80 ${compactClass}`}
             >
                 <div 
                     className="hidden lg:flex items-center justify-center cursor-grab active:cursor-grabbing"
@@ -1149,6 +1149,17 @@ export default function BudgetPage() {
                         <span className="hidden xl:inline whitespace-nowrap">Templates</span>
                     </button>
 
+                    {/* Add category / group (was a floating button that covered the Available column) */}
+                    <button
+                        onClick={() => setShowCreateModal(true)}
+                        className="flex items-center justify-center gap-2 h-9 px-3 rounded-lg text-sm bg-gold text-background hover:bg-gold-light transition-colors"
+                        title="Add category or category group"
+                        aria-label="Add category or category group"
+                    >
+                        <Plus className="w-4 h-4 shrink-0" />
+                        <span className="hidden sm:inline whitespace-nowrap">Add category</span>
+                    </button>
+
                     {/* Show Hidden Toggle */}
                     <button
                         onClick={() => setShowHidden(!showHidden)}
@@ -1170,6 +1181,15 @@ export default function BudgetPage() {
                     g.categories.filter(c => c.available < 0)
                 ) || [];
                 const overspentAmt = overspentCats.reduce((sum, c) => sum + Math.abs(c.available), 0);
+                // Don't render $0.00 / "Every dollar has a job!" before the real numbers arrive
+                if (loading || !budgetData) {
+                    return (
+                        <div className="mb-6 card p-5" aria-busy="true" aria-label="Loading budget summary">
+                            <div className="h-14 w-40 rounded-xl skeleton-shimmer" />
+                            <div className="mt-4 h-2.5 w-full rounded-full skeleton-shimmer" />
+                        </div>
+                    );
+                }
                 return (
                     <div className="mb-6">
                         <BudgetFlowBar
@@ -1188,9 +1208,9 @@ export default function BudgetPage() {
             })()}
 
             {/* Category Table Header */}
-            <div className={`grid grid-cols-[1fr_90px_90px] lg:grid-cols-[24px_1fr_120px_120px_140px_40px] items-center bg-background-tertiary font-medium text-neutral tracking-wide rounded-t-lg ${isCompact ? 'py-1 text-[10px]' : 'py-2 text-xs'}`}>
+            <div className={`grid grid-cols-[minmax(0,1fr)_88px_88px] px-3 lg:px-0 lg:grid-cols-[24px_1fr_120px_120px_140px_40px] items-center bg-background-tertiary font-medium text-neutral tracking-wide rounded-t-lg ${isCompact ? 'py-1 text-[10px]' : 'py-2 text-xs'}`}>
                 <div className="hidden lg:block"></div>
-                <div className="pl-3 lg:pl-0">CATEGORY</div>
+                <div>CATEGORY</div>
                 <div className="text-right">ASSIGNED</div>
                 <div className="hidden lg:block text-right">ACTIVITY</div>
                 <div className="text-right">AVAILABLE</div>
@@ -1248,9 +1268,9 @@ export default function BudgetPage() {
                     
                     {/* Budget Summary Footer */}
                     {!loading && budgetData && budgetData.groups.length > 0 && (
-                        <div className="lc-table-row grid-cols-[1fr_90px_90px] lg:grid-cols-[24px_1fr_120px_120px_140px_40px] bg-background-tertiary border-t border-border font-medium">
+                        <div className="lc-table-row grid-cols-[minmax(0,1fr)_88px_88px] lg:grid-cols-[24px_1fr_120px_120px_140px_40px] px-3 lg:px-0 gap-x-0 bg-background-tertiary border-t border-border font-medium">
                             <div className="hidden lg:block"></div>
-                            <div className="text-neutral pl-3 lg:pl-0">Total</div>
+                            <div className="text-neutral">Total</div>
                             <div className="text-right text-foreground">{formatCurrency(budgetData.totals.assigned)}</div>
                             <div className={`hidden lg:block text-right ${budgetData.totals.activity < 0 ? 'text-danger' : 'text-neutral'}`}>
                                 {formatCurrency(budgetData.totals.activity)}
@@ -1340,15 +1360,6 @@ export default function BudgetPage() {
                     ) || []}
                 />
             )}
-
-            {/* Add Category FAB */}
-            <button
-                onClick={() => setShowCreateModal(true)}
-                className="fixed bottom-24 right-4 md:bottom-6 md:right-6 z-40 w-14 h-14 rounded-full bg-gold text-background flex items-center justify-center shadow-lg hover:bg-gold-light transition-colors"
-                aria-label="Add category or category group"
-            >
-                <Plus className="w-6 h-6" />
-            </button>
         </div>
     );
 }
