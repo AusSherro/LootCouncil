@@ -14,6 +14,7 @@ import {
     Legend,
 } from 'recharts';
 import ChartTooltip from '@/components/ChartTooltip';
+import { SERIES } from '@/lib/chartColors';
 
 interface CategoryTrendData {
     month: string;
@@ -25,10 +26,7 @@ interface Props {
     excludeCategoryNames: Set<string>;
 }
 
-const COLORS = [
-    '#d4a846', '#4ade80', '#f87171', '#60a5fa', '#a78bfa',
-    '#fb923c', '#2dd4bf', '#f472b6', '#818cf8', '#fbbf24',
-];
+
 
 const DATE_RANGE_PRESETS = [
     { label: '3 Months', months: 3 },
@@ -125,12 +123,12 @@ export default function CategoryTrendsTab({ currency, excludeCategoryNames }: Pr
                                     cursor={{ stroke: 'var(--gold)', strokeOpacity: 0.3, strokeDasharray: '4 3' }}
                                 />
                                 <Legend />
-                                {trendCategories.slice(0, 8).map((category, index) => (
+                                {trendCategories.slice(0, SERIES.length).map((category, index) => (
                                     <Line
                                         key={category}
                                         type="monotone"
                                         dataKey={category}
-                                        stroke={COLORS[index % COLORS.length]}
+                                        stroke={SERIES[index]}
                                         strokeWidth={2}
                                         dot={{ r: 3, strokeWidth: 2 }}
                                         activeDot={{ r: 5, strokeWidth: 2, stroke: 'var(--background-secondary)' }}
@@ -147,11 +145,11 @@ export default function CategoryTrendsTab({ currency, excludeCategoryNames }: Pr
             <div className="card">
                 <h3 className="text-lg font-semibold text-foreground mb-4">Categories Tracked</h3>
                 <div className="flex flex-wrap gap-3">
-                    {trendCategories.slice(0, 8).map((category, index) => (
+                    {trendCategories.slice(0, SERIES.length).map((category, index) => (
                         <div key={category} className="flex items-center gap-2 px-3 py-1 bg-background-tertiary rounded-full">
                             <div
                                 className="w-3 h-3 rounded-full"
-                                style={{ backgroundColor: COLORS[index % COLORS.length] }}
+                                style={{ backgroundColor: SERIES[index] }}
                             />
                             <span className="text-sm text-foreground">{category}</span>
                         </div>

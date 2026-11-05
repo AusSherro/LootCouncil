@@ -1,6 +1,6 @@
 'use client';
 
-import { PiggyBank, ChevronRight, ChevronLeft, ChevronDown, Plus, Eye, EyeOff, MoreHorizontal, Edit3, X, GripVertical, Target, FileCheck2, Copy, AlertTriangle, Clock, Calculator, Zap, Search, LayoutGrid, List, DollarSign, ArrowDownUp, TrendingUp } from 'lucide-react';
+import { PiggyBank, Wand2, Undo2, ChevronRight, ChevronLeft, ChevronDown, Plus, Eye, EyeOff, MoreHorizontal, Edit3, X, GripVertical, Target, FileCheck2, Copy, Clock, Calculator, Zap, Search, LayoutGrid, List, DollarSign, ArrowDownUp, TrendingUp } from 'lucide-react';
 import { useState, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import GoalProgress from '@/components/GoalProgress';
@@ -189,8 +189,9 @@ function CategoryRow({ category, month, onUpdate, onHide, onRename, onGoalClick,
         setRenaming(false);
     }
 
-    const availableColor = category.available < 0 ? 'text-danger' :
-        category.available > 0 ? 'text-positive' : 'text-neutral';
+    // Colour means something here: green chip = money to spend, red chip = overspent
+    const availableColor = category.available < 0 ? 'bg-danger/12 text-danger' :
+        category.available > 0 ? 'bg-success/12 text-success' : 'text-neutral';
 
     const compactClass = isCompact 
         ? 'py-1 text-xs min-h-0' 
@@ -334,15 +335,11 @@ function CategoryRow({ category, month, onUpdate, onHide, onRename, onGoalClick,
                     </div>
                 )}
             </div>
-            <div className={`hidden lg:block text-right tabular-nums ${category.activity < 0 ? 'text-danger' : 'text-neutral'}`}>
+            <div className={`hidden lg:block text-right tabular-nums ${category.activity !== 0 ? 'text-foreground' : 'text-neutral'}`}>
                 {formatCurrency(category.activity)}
             </div>
-            <div className={`text-right font-medium ${availableColor} flex items-center justify-end gap-1`}>
-                {category.available < 0 && (
-                    <span title="Overspent">
-                        <AlertTriangle className={`${isCompact ? 'w-2.5 h-2.5' : 'w-3 h-3'} text-danger`} />
-                    </span>
-                )}
+            <div className="flex items-center justify-end">
+                <span className={`inline-flex items-center rounded-full font-medium tabular-nums ${isCompact ? 'px-1.5' : 'px-2 py-0.5'} ${availableColor}`}>
                 {category.available !== 0 ? (
                     <button
                         onClick={() => category.available < 0 ? onCoverOverspent?.(category.id) : onMoveMoney?.(category.id)}
@@ -354,6 +351,7 @@ function CategoryRow({ category, month, onUpdate, onHide, onRename, onGoalClick,
                 ) : (
                     formatCurrency(category.available)
                 )}
+                </span>
             </div>
             <div className="relative hidden lg:block">
                 <button
@@ -448,8 +446,8 @@ function CategoryGroupSection({ group, month, onUpdate, onHideCategory, onHideGr
     // Skip Inflow groups in main display (they're handled separately) 
     if (group.isInflow && !showHidden) return null;
 
-    const availableColor = totalAvailable < 0 ? 'text-danger' :
-        totalAvailable > 0 ? 'text-positive' : 'text-neutral';
+    // Group totals are subtotals: ink, red only when the group is overspent overall
+    const availableColor = totalAvailable < 0 ? 'text-danger' : 'text-foreground';
 
     const categoryIds = group.categories.map(c => c.id);
 
@@ -467,13 +465,13 @@ function CategoryGroupSection({ group, month, onUpdate, onHideCategory, onHideGr
                     {...attributes}
                     {...listeners}
                 >
-                    <GripVertical className={`${isCompact ? 'w-3 h-3' : 'w-4 h-4'} text-gold opacity-0 group-hover:opacity-100 transition-opacity`} />
+                    <GripVertical className={`${isCompact ? 'w-3 h-3' : 'w-4 h-4'} text-neutral opacity-0 group-hover:opacity-100 transition-opacity`} />
                 </div>
                 <div className="flex items-center gap-2" onClick={() => !renaming && setCollapsed(!collapsed)}>
                     {collapsed ? (
-                        <ChevronRight className={`${isCompact ? 'w-3 h-3' : 'w-4 h-4'} text-gold transition-transform`} />
+                        <ChevronRight className={`${isCompact ? 'w-3 h-3' : 'w-4 h-4'} text-neutral transition-transform`} />
                     ) : (
-                        <ChevronDown className={`${isCompact ? 'w-3 h-3' : 'w-4 h-4'} text-gold transition-transform`} />
+                        <ChevronDown className={`${isCompact ? 'w-3 h-3' : 'w-4 h-4'} text-neutral transition-transform`} />
                     )}
                     {renaming ? (
                         <input
@@ -491,7 +489,7 @@ function CategoryGroupSection({ group, month, onUpdate, onHideCategory, onHideGr
                         />
                     ) : (
                         <span 
-                            className="text-gold font-semibold cursor-pointer hover:text-gold-light transition-colors"
+                            className="text-foreground font-semibold cursor-pointer"
                             onDoubleClick={(e) => {
                                 e.stopPropagation();
                                 setNameInput(group.name);
@@ -505,9 +503,10 @@ function CategoryGroupSection({ group, month, onUpdate, onHideCategory, onHideGr
                     {group.isHidden && <EyeOff className={`${isCompact ? 'w-2.5 h-2.5' : 'w-3 h-3'} text-neutral`} />}
                     {group.isInflow && <span className="text-xs bg-info/20 text-info px-2 py-0.5 rounded">Inflow</span>}
                 </div>
-                <div className="text-right">{formatCurrency(totalAssigned)}</div>
-                <div className="hidden lg:block text-right">{formatCurrency(totalActivity)}</div>
-                <div className={`text-right font-medium ${availableColor}`}>{formatCurrency(totalAvailable)}</div>
+                <div className="text-right font-medium tabular-nums">{formatCurrency(totalAssigned)}</div>
+                <div className="hidden lg:block text-right font-medium tabular-nums">{formatCurrency(totalActivity)}</div>
+                {/* pr-2 lines the figure up with the category chips' text */}
+                <div className={`text-right font-semibold tabular-nums pr-2 ${availableColor}`}>{formatCurrency(totalAvailable)}</div>
                 <div className="relative hidden lg:block" onClick={(e) => e.stopPropagation()}>
                     <button
                         onClick={() => setShowMenu(!showMenu)}
@@ -1028,151 +1027,9 @@ export default function BudgetPage() {
 
     return (
         <div className="p-4 lg:p-8 animate-slide-up">
-            {/* Header */}
-            <div className="flex flex-col gap-4 mb-6 lg:mb-8">
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3 lg:gap-4">
-                        <div className="w-10 h-10 lg:w-11 lg:h-11 rounded-xl bg-gold/12 flex items-center justify-center">
-                            <PiggyBank className="w-5 h-5 lg:w-6 lg:h-6 text-gold" />
-                        </div>
-                        <div>
-                            <h1 className="text-xl lg:text-2xl font-semibold text-foreground">Budget</h1>
-                            <p className="text-neutral text-sm">{formatMonth(currentMonth)}</p>
-                        </div>
-                    </div>
-
-                    {/* Month Navigation — always visible */}
-                    <div className="flex items-center gap-1">
-                        <button onClick={prevMonth} aria-label="Previous month" className="flex items-center justify-center h-9 w-9 rounded-lg bg-background-tertiary text-neutral hover:text-foreground transition-colors">
-                            <ChevronLeft className="w-4 h-4" />
-                        </button>
-                        <span className="hidden sm:flex items-center justify-center h-9 px-3 bg-background-tertiary rounded-lg font-medium text-sm min-w-[140px]">
-                            {formatMonth(currentMonth)}
-                        </span>
-                        <button onClick={nextMonth} aria-label="Next month" className="flex items-center justify-center h-9 w-9 rounded-lg bg-background-tertiary text-neutral hover:text-foreground transition-colors">
-                            <ChevronRight className="w-4 h-4" />
-                        </button>
-                    </div>
-                </div>
-
-                {/* Controls — wrap on mobile */}
-                <div className="flex flex-wrap items-center gap-2">
-                    {/* Search */}
-                    <div className="relative">
-                        <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral" />
-                        <input
-                            type="text"
-                            placeholder="Search categories..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="input pl-9 pr-3 h-9 w-48 text-sm"
-                        />
-                        {searchQuery && (
-                            <button 
-                                onClick={() => setSearchQuery('')}
-                                className="absolute right-2 top-1/2 -translate-y-1/2 text-neutral hover:text-foreground"
-                            >
-                                <X className="w-4 h-4" />
-                            </button>
-                        )}
-                    </div>
-
-                    {/* View Toggle */}
-                    <div className="flex items-center bg-background-tertiary rounded-lg h-9 p-1">
-                        <button
-                            onClick={() => setIsCompact(false)}
-                            className={`flex items-center justify-center w-7 h-7 rounded ${!isCompact ? 'bg-background-secondary text-gold' : 'text-neutral hover:text-foreground'}`}
-                            title="Comfortable view"
-                        >
-                            <LayoutGrid className="w-4 h-4" />
-                        </button>
-                        <button
-                            onClick={() => setIsCompact(true)}
-                            className={`flex items-center justify-center w-7 h-7 rounded ${isCompact ? 'bg-background-secondary text-gold' : 'text-neutral hover:text-foreground'}`}
-                            title="Compact view"
-                        >
-                            <List className="w-4 h-4" />
-                        </button>
-                    </div>
-
-                    {/* Copy Last Month */}
-                    <button
-                        onClick={handleCopyLastMonth}
-                        disabled={copyingBudget}
-                        className="flex items-center justify-center gap-2 h-9 px-3 rounded-lg text-sm bg-background-tertiary text-neutral hover:text-foreground transition-colors disabled:opacity-50"
-                        title="Copy last month's budget"
-                    >
-                        <Copy className={`w-4 h-4 shrink-0 ${copyingBudget ? 'animate-spin' : ''}`} />
-                        <span className="hidden xl:inline whitespace-nowrap">{copyingBudget ? 'Copying...' : 'Copy Last Month'}</span>
-                    </button>
-
-                    {/* Forecast */}
-                    <button
-                        onClick={() => setShowForecastModal(true)}
-                        className="flex items-center justify-center gap-2 h-9 px-3 rounded-lg text-sm bg-gold/20 text-gold hover:bg-gold/30 transition-colors"
-                        title="Can you afford it? Forecast your budget"
-                    >
-                        <TrendingUp className="w-4 h-4 shrink-0" />
-                        <span className="hidden xl:inline whitespace-nowrap">Forecast</span>
-                    </button>
-
-                    {/* Move Money */}
-                    <button
-                        onClick={() => { setTransferFromId(undefined); setTransferToId(undefined); setShowTransferModal(true); }}
-                        className="flex items-center justify-center gap-2 h-9 px-3 rounded-lg text-sm bg-background-tertiary text-neutral hover:text-foreground transition-colors"
-                        title="Move money between categories"
-                    >
-                        <ArrowDownUp className="w-4 h-4 shrink-0" />
-                        <span className="hidden xl:inline whitespace-nowrap">Move Money</span>
-                    </button>
-
-                    {/* Fund Underfunded */}
-                    {underfundedCategories.length > 0 && (
-                        <button
-                            onClick={handleFundUnderfunded}
-                            disabled={fundingUnderfunded || (budgetData?.totals?.readyToAssign ?? 0) < totalUnderfunded}
-                            className="flex items-center justify-center gap-2 h-9 px-3 rounded-lg text-sm bg-gold/20 text-gold hover:bg-gold/30 transition-colors disabled:opacity-50"
-                            title={`Fund ${underfundedCategories.length} underfunded categories (${formatCurrency(totalUnderfunded)})`}
-                        >
-                            <DollarSign className={`w-4 h-4 shrink-0 ${fundingUnderfunded ? 'animate-spin' : ''}`} />
-                            <span className="hidden xl:inline whitespace-nowrap">Fund Underfunded ({underfundedCategories.length})</span>
-                        </button>
-                    )}
-
-                    {/* Templates Button */}
-                    <button
-                        onClick={() => setShowTemplates(true)}
-                        className="flex items-center justify-center gap-2 h-9 px-3 rounded-lg text-sm bg-background-tertiary text-neutral hover:text-foreground transition-colors"
-                        title="Budget templates"
-                    >
-                        <FileCheck2 className="w-4 h-4 shrink-0" />
-                        <span className="hidden xl:inline whitespace-nowrap">Templates</span>
-                    </button>
-
-                    {/* Add category / group (was a floating button that covered the Available column) */}
-                    <button
-                        onClick={() => setShowCreateModal(true)}
-                        className="flex items-center justify-center gap-2 h-9 px-3 rounded-lg text-sm bg-gold text-background hover:bg-gold-light transition-colors"
-                        title="Add category or category group"
-                        aria-label="Add category or category group"
-                    >
-                        <Plus className="w-4 h-4 shrink-0" />
-                        <span className="hidden sm:inline whitespace-nowrap">Add category</span>
-                    </button>
-
-                    {/* Show Hidden Toggle */}
-                    <button
-                        onClick={() => setShowHidden(!showHidden)}
-                        className={`flex items-center justify-center h-9 w-9 rounded-lg text-sm transition-colors ${showHidden ? 'bg-gold/20 text-gold' : 'bg-background-tertiary text-neutral hover:text-foreground'}`}
-                        title={showHidden ? 'Hide hidden items' : 'Show hidden items'}
-                    >
-                        {showHidden ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-                    </button>
-                </div>
-            </div>
-
-            {/* Budget Flow Visualization */}
             {(() => {
+                // Toolbar buttons share one quiet style; colour is saved for money states
+                const toolBtn = 'flex items-center justify-center gap-2 h-9 px-3 rounded-lg text-sm border border-border bg-background-secondary text-foreground hover:bg-background-tertiary hover:border-border-hover transition-colors disabled:opacity-50';
                 const rta = budgetData?.totals?.readyToAssign ?? 0;
                 const assignedTotal = budgetData?.totals?.assigned ?? 0;
                 const activityTotal = budgetData?.totals?.activity ?? 0;
@@ -1181,39 +1038,181 @@ export default function BudgetPage() {
                     g.categories.filter(c => c.available < 0)
                 ) || [];
                 const overspentAmt = overspentCats.reduce((sum, c) => sum + Math.abs(c.available), 0);
-                // Don't render $0.00 / "Every dollar has a job!" before the real numbers arrive
-                if (loading || !budgetData) {
-                    return (
-                        <div className="mb-6 card p-5" aria-busy="true" aria-label="Loading budget summary">
-                            <div className="h-14 w-40 rounded-xl skeleton-shimmer" />
-                            <div className="mt-4 h-2.5 w-full rounded-full skeleton-shimmer" />
-                        </div>
-                    );
-                }
+                const summaryReady = !loading && !!budgetData;
+                const rtaLabel = rta < 0 ? 'Assigned more than you have' : rta === 0 ? 'Every dollar has a job' : 'Ready to assign';
+                const rtaColor = rta < 0 ? 'text-danger' : rta > 0 ? 'text-success' : 'text-foreground';
+
                 return (
-                    <div className="mb-6">
-                        <BudgetFlowBar
-                            totalIncome={totalIncome}
-                            assigned={assignedTotal}
-                            readyToAssign={rta}
-                            activity={activityTotal}
-                            overspentTotal={overspentAmt}
-                            overspentCount={overspentCats.length}
-                            onAutoAssign={handleAutoAssign}
-                            autoAssigning={autoAssigning}
-                            onUndoAutoAssign={lastAutoAssign ? handleUndoAutoAssign : undefined}
-                        />
-                    </div>
+                    <>
+                        {/* Header: the month is the title; Ready to Assign is the figure that matters */}
+                        <header className="mb-6 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+                            <div className="flex items-center gap-1 -ml-2">
+                                <button onClick={prevMonth} aria-label="Previous month" className="flex items-center justify-center h-9 w-9 rounded-lg text-neutral hover:text-foreground hover:bg-background-tertiary transition-colors">
+                                    <ChevronLeft className="w-5 h-5" />
+                                </button>
+                                <h1 className="ledger-title text-3xl lg:text-[2.75rem] min-w-[9ch] text-center">
+                                    <span className="sr-only">Budget for </span>{formatMonth(currentMonth)}
+                                </h1>
+                                <button onClick={nextMonth} aria-label="Next month" className="flex items-center justify-center h-9 w-9 rounded-lg text-neutral hover:text-foreground hover:bg-background-tertiary transition-colors">
+                                    <ChevronRight className="w-5 h-5" />
+                                </button>
+                            </div>
+
+                            {summaryReady ? (
+                                <div className="flex items-end gap-3 lg:justify-end">
+                                    <div className="lg:text-right">
+                                        <p className="text-sm text-neutral">{rtaLabel}</p>
+                                        <p className={`font-display text-4xl lg:text-5xl font-semibold leading-tight tabular-nums ${rtaColor}`} style={{ fontVariationSettings: '"opsz" 96' }}>
+                                            <span className="ledger-total">{formatCurrency(rta)}</span>
+                                        </p>
+                                    </div>
+                                    {rta > 0 && (
+                                        <button onClick={handleAutoAssign} disabled={autoAssigning} className={`${toolBtn} mb-1`} title="Assign to goals that still need money">
+                                            <Wand2 className={`w-4 h-4 shrink-0 ${autoAssigning ? 'animate-spin' : ''}`} />
+                                            {autoAssigning ? 'Assigning…' : 'Auto-assign'}
+                                        </button>
+                                    )}
+                                    {lastAutoAssign && (
+                                        <button onClick={handleUndoAutoAssign} className={`${toolBtn} mb-1`} title="Undo last auto-assign">
+                                            <Undo2 className="w-4 h-4 shrink-0" />
+                                            Undo
+                                        </button>
+                                    )}
+                                </div>
+                            ) : (
+                                <div className="flex flex-col gap-2 lg:items-end" aria-busy="true" aria-label="Loading ready to assign">
+                                    <div className="h-4 w-28 rounded skeleton-shimmer" />
+                                    <div className="h-11 w-48 rounded-lg skeleton-shimmer" />
+                                </div>
+                            )}
+                        </header>
+
+                        {/* Where the month's money went */}
+                        <div className="mb-6">
+                            {summaryReady ? (
+                                <BudgetFlowBar
+                                    totalIncome={totalIncome}
+                                    assigned={assignedTotal}
+                                    readyToAssign={rta}
+                                    activity={activityTotal}
+                                    overspentTotal={overspentAmt}
+                                    overspentCount={overspentCats.length}
+                                />
+                            ) : (
+                                <div className="py-4 border-y border-border" aria-hidden="true">
+                                    <div className="h-2.5 w-full rounded-full skeleton-shimmer" />
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Controls — wrap on small screens; on desktop the search box shrinks instead */}
+                        <div className="mb-3 flex flex-wrap xl:flex-nowrap items-center gap-2">
+                            <div className="relative w-56 min-w-28 shrink">
+                                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral" />
+                                <input
+                                    type="text"
+                                    placeholder="Search categories"
+                                    aria-label="Search categories"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    className="input pl-9 pr-3 h-9 w-full text-sm"
+                                />
+                                {searchQuery && (
+                                    <button
+                                        onClick={() => setSearchQuery('')}
+                                        aria-label="Clear search"
+                                        className="absolute right-2 top-1/2 -translate-y-1/2 text-neutral hover:text-foreground"
+                                    >
+                                        <X className="w-4 h-4" />
+                                    </button>
+                                )}
+                            </div>
+
+                            <div className="flex items-center rounded-lg h-9 p-1 border border-border bg-background-secondary" role="group" aria-label="Row density">
+                                <button
+                                    onClick={() => setIsCompact(false)}
+                                    aria-pressed={!isCompact}
+                                    className={`flex items-center justify-center w-7 h-7 rounded ${!isCompact ? 'bg-background-tertiary text-foreground' : 'text-neutral hover:text-foreground'}`}
+                                    title="Comfortable view"
+                                >
+                                    <LayoutGrid className="w-4 h-4" />
+                                </button>
+                                <button
+                                    onClick={() => setIsCompact(true)}
+                                    aria-pressed={isCompact}
+                                    className={`flex items-center justify-center w-7 h-7 rounded ${isCompact ? 'bg-background-tertiary text-foreground' : 'text-neutral hover:text-foreground'}`}
+                                    title="Compact view"
+                                >
+                                    <List className="w-4 h-4" />
+                                </button>
+                            </div>
+
+                            <div className="hidden xl:block w-px h-6 bg-border mx-1" aria-hidden="true" />
+
+                            <button onClick={handleCopyLastMonth} disabled={copyingBudget} className={toolBtn} title="Copy last month's assigned amounts">
+                                <Copy className={`w-4 h-4 shrink-0 text-neutral ${copyingBudget ? 'animate-spin' : ''}`} />
+                                <span className="hidden xl:inline whitespace-nowrap">{copyingBudget ? 'Copying…' : 'Copy last month'}</span>
+                            </button>
+
+                            <button onClick={() => { setTransferFromId(undefined); setTransferToId(undefined); setShowTransferModal(true); }} className={toolBtn} title="Move money between categories">
+                                <ArrowDownUp className="w-4 h-4 shrink-0 text-neutral" />
+                                <span className="hidden xl:inline whitespace-nowrap">Move money</span>
+                            </button>
+
+                            {underfundedCategories.length > 0 && (
+                                <button
+                                    onClick={handleFundUnderfunded}
+                                    disabled={fundingUnderfunded || rta < totalUnderfunded}
+                                    className={toolBtn}
+                                    title={`Fund ${underfundedCategories.length} goals that still need money (${formatCurrency(totalUnderfunded)})`}
+                                >
+                                    <DollarSign className={`w-4 h-4 shrink-0 text-warning ${fundingUnderfunded ? 'animate-spin' : ''}`} />
+                                    <span className="hidden xl:inline whitespace-nowrap">Fund goals <span className="text-warning font-medium">{underfundedCategories.length}</span></span>
+                                </button>
+                            )}
+
+                            <button onClick={() => setShowForecastModal(true)} className={toolBtn} title="Check whether you can afford something">
+                                <TrendingUp className="w-4 h-4 shrink-0 text-neutral" />
+                                <span className="hidden xl:inline whitespace-nowrap">Forecast</span>
+                            </button>
+
+                            <button onClick={() => setShowTemplates(true)} className={toolBtn} title="Budget templates">
+                                <FileCheck2 className="w-4 h-4 shrink-0 text-neutral" />
+                                <span className="hidden xl:inline whitespace-nowrap">Templates</span>
+                            </button>
+
+                            <button
+                                onClick={() => setShowHidden(!showHidden)}
+                                aria-pressed={showHidden}
+                                className={`${toolBtn} w-9 px-0 ${showHidden ? '!bg-background-tertiary !border-border-hover' : ''}`}
+                                title={showHidden ? 'Hide hidden categories' : 'Show hidden categories'}
+                                aria-label={showHidden ? 'Hide hidden categories' : 'Show hidden categories'}
+                            >
+                                {showHidden ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4 text-neutral" />}
+                            </button>
+                        </div>
+                    </>
                 );
             })()}
 
             {/* Category Table Header */}
-            <div className={`grid grid-cols-[minmax(0,1fr)_88px_88px] px-3 lg:px-0 lg:grid-cols-[24px_1fr_120px_120px_140px_40px] items-center bg-background-tertiary font-medium text-neutral tracking-wide rounded-t-lg ${isCompact ? 'py-1 text-[10px]' : 'py-2 text-xs'}`}>
+            <div className={`grid grid-cols-[minmax(0,1fr)_88px_88px] px-3 lg:px-0 lg:grid-cols-[24px_1fr_120px_120px_140px_40px] items-center bg-background-secondary border border-b-0 border-border text-neutral rounded-t-[var(--radius-xl)] ${isCompact ? 'py-1.5 text-xs' : 'py-2.5 text-[0.8125rem]'}`}>
                 <div className="hidden lg:block"></div>
-                <div>CATEGORY</div>
-                <div className="text-right">ASSIGNED</div>
-                <div className="hidden lg:block text-right">ACTIVITY</div>
-                <div className="text-right">AVAILABLE</div>
+                <div className="flex items-center gap-3">
+                    <span>Category</span>
+                    {/* Primary action lives with the thing it adds to */}
+                    <button
+                        onClick={() => setShowCreateModal(true)}
+                        className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-gold font-medium hover:bg-gold/10 transition-colors"
+                        title="Add category or category group"
+                    >
+                        <Plus className="w-3.5 h-3.5" />
+                        Add
+                    </button>
+                </div>
+                <div className="text-right">Assigned</div>
+                <div className="hidden lg:block text-right">Activity</div>
+                <div className="text-right pr-2">Available</div>
                 <div className="hidden lg:block"></div>
             </div>
 
@@ -1270,13 +1269,13 @@ export default function BudgetPage() {
                     {!loading && budgetData && budgetData.groups.length > 0 && (
                         <div className="lc-table-row grid-cols-[minmax(0,1fr)_88px_88px] lg:grid-cols-[24px_1fr_120px_120px_140px_40px] px-3 lg:px-0 gap-x-0 bg-background-tertiary border-t border-border font-medium">
                             <div className="hidden lg:block"></div>
-                            <div className="text-neutral">Total</div>
+                            <div className="text-foreground font-semibold">Total</div>
                             <div className="text-right text-foreground">{formatCurrency(budgetData.totals.assigned)}</div>
-                            <div className={`hidden lg:block text-right ${budgetData.totals.activity < 0 ? 'text-danger' : 'text-neutral'}`}>
+                            <div className="hidden lg:block text-right text-foreground">
                                 {formatCurrency(budgetData.totals.activity)}
                             </div>
-                            <div className={`text-right ${budgetData.totals.available < 0 ? 'text-danger' : budgetData.totals.available > 0 ? 'text-positive' : 'text-neutral'}`}>
-                                {formatCurrency(budgetData.totals.available)}
+                            <div className={`text-right pr-2 font-semibold ${budgetData.totals.available < 0 ? 'text-danger' : 'text-foreground'}`}>
+                                <span className="ledger-total">{formatCurrency(budgetData.totals.available)}</span>
                             </div>
                             <div className="hidden lg:block"></div>
                         </div>

@@ -202,7 +202,7 @@ export default function AssistantPage() {
             case 'warning': return <AlertTriangle className="w-5 h-5 text-orange-400" />;
             case 'success': return <CheckCircle className="w-5 h-5 text-success" />;
             case 'tip': return <Lightbulb className="w-5 h-5 text-gold" />;
-            case 'trend': return <TrendingUp className="w-5 h-5 text-blue-400" />;
+            case 'trend': return <TrendingUp className="w-5 h-5 text-info" />;
             default: return <Sparkles className="w-5 h-5 text-gold" />;
         }
     };
@@ -217,12 +217,9 @@ export default function AssistantPage() {
         <div className="p-6 lg:p-8 h-full flex flex-col">
             {/* Header */}
             <div className="flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                    <Sparkles className="w-5 h-5 text-primary" />
-                </div>
                 <div>
-                    <h1 className="text-2xl font-semibold text-foreground">Assistant</h1>
-                    <p className="text-sm text-neutral">AI-powered financial insights</p>
+                    <h1 className="ledger-title text-3xl lg:text-[2.75rem]">Assistant</h1>
+                    <p className="mt-2 text-neutral">Ask questions about your budget and spending</p>
                 </div>
             </div>
 
@@ -256,16 +253,14 @@ export default function AssistantPage() {
             ) : (
             <>
             {/* Tabs */}
-            <div className="flex gap-1 mb-6 p-1 bg-background-tertiary rounded-lg">
+            <div className="ledger-tabs mb-6" role="tablist">
                 {tabs.map(tab => (
                     <button
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                        className={`flex items-center gap-2 px-4 py-2 rounded-md font-medium transition-colors flex-1 justify-center text-sm ${
-                            activeTab === tab.id
-                                ? 'bg-primary text-primary-foreground'
-                                : 'text-neutral hover:text-foreground hover:bg-background-secondary'
-                        }`}
+                        role="tab"
+                        aria-selected={activeTab === tab.id}
+                        className="ledger-tab"
                     >
                         <tab.icon className="w-4 h-4" />
                         {tab.label}
@@ -287,11 +282,11 @@ export default function AssistantPage() {
                                 >
                                     <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${
                                         msg.role === 'assistant' 
-                                            ? 'bg-gradient-to-br from-purple-500 to-pink-500' 
+                                            ? 'bg-foreground' 
                                             : 'bg-gold'
                                     }`}>
                                         {msg.role === 'assistant' ? (
-                                            <Bot className="w-5 h-5 text-white" />
+                                            <Bot className="w-5 h-5 text-background-secondary" />
                                         ) : (
                                             <User className="w-5 h-5 text-background" />
                                         )}
@@ -307,8 +302,8 @@ export default function AssistantPage() {
                             ))}
                             {chatLoading && (
                                 <div className="flex gap-3">
-                                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
-                                        <Bot className="w-5 h-5 text-white" />
+                                    <div className="w-10 h-10 rounded-xl bg-foreground flex items-center justify-center">
+                                        <Bot className="w-5 h-5 text-background-secondary" />
                                     </div>
                                     <div className="bg-background-tertiary rounded-2xl px-4 py-3">
                                         <div className="flex items-center gap-2 text-neutral">
@@ -369,7 +364,7 @@ export default function AssistantPage() {
                     <div className="space-y-4">
                         {/* Summary Card */}
                         {insightsSummary && (
-                            <div className="card bg-gradient-to-br from-purple-500/10 to-pink-500/10 border-purple-500/20">
+                            <div className="card">
                                 <div className="grid grid-cols-3 gap-6">
                                     <div className="text-center">
                                         <p className="text-sm text-neutral mb-1">This Month&apos;s Income</p>
@@ -442,7 +437,7 @@ export default function AssistantPage() {
                     <div className="space-y-4">
                         {/* Summary Card */}
                         {optimizeSummary && (
-                            <div className="card bg-gradient-to-br from-success/10 to-emerald-500/10 border-success/20">
+                            <div className="card">
                                 <div className="grid grid-cols-3 gap-6">
                                     <div className="text-center">
                                         <p className="text-sm text-neutral mb-1">Monthly Income</p>

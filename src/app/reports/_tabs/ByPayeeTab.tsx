@@ -162,7 +162,7 @@ export default function ByPayeeTab({ currency, excludeCategoryNames }: Props) {
                                     >
                                         <td className="py-2 px-3 text-foreground">{row.payee}</td>
                                         <td className="py-2 px-3 text-right text-neutral">{row.count}</td>
-                                        <td className="py-2 px-3 text-right text-danger">${row.total.toFixed(2)}</td>
+                                        <td className="py-2 px-3 text-right text-foreground">${row.total.toFixed(2)}</td>
                                     </tr>
                                 );
                             })}

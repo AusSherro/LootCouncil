@@ -117,7 +117,7 @@ export default function BudgetVsActualTab({ currency, excludeCategoryNames }: Pr
                 </div>
                 <div className="card">
                     <p className="text-sm text-neutral mb-1">Total Spent</p>
-                    <p className="text-2xl font-bold text-danger">${totals.actual.toFixed(0)}</p>
+                    <p className="text-2xl font-bold text-foreground">${totals.actual.toFixed(0)}</p>
                 </div>
                 <div className="card">
                     <p className="text-sm text-neutral mb-1">Under/Over Budget</p>
@@ -210,7 +210,7 @@ export default function BudgetVsActualTab({ currency, excludeCategoryNames }: Pr
                                     <td className="py-2 px-3 text-foreground">{row.categoryName}</td>
                                     <td className="py-2 px-3 text-neutral text-sm">{row.groupName}</td>
                                     <td className="py-2 px-3 text-right text-foreground">${row.totalBudgeted.toFixed(2)}</td>
-                                    <td className="py-2 px-3 text-right text-danger">${row.totalActual.toFixed(2)}</td>
+                                    <td className="py-2 px-3 text-right text-foreground">${row.totalActual.toFixed(2)}</td>
                                     <td className={`py-2 px-3 text-right font-medium ${row.variance >= 0 ? 'text-success' : 'text-danger'}`}>
                                         {row.variance >= 0 ? '+' : ''}${row.variance.toFixed(2)}
                                     </td>

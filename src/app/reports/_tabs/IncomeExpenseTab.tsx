@@ -215,11 +215,11 @@ export default function IncomeExpenseTab({ currency, excludeCategoryNames }: Pro
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="card">
                     <p className="text-sm text-neutral mb-1">Avg Monthly Income</p>
-                    <p className="text-2xl font-bold text-success">${avgIncome.toFixed(0)}</p>
+                    <p className="text-2xl font-bold text-foreground">${avgIncome.toFixed(0)}</p>
                 </div>
                 <div className="card">
                     <p className="text-sm text-neutral mb-1">Avg Monthly Expense</p>
-                    <p className="text-2xl font-bold text-danger">${avgExpense.toFixed(0)}</p>
+                    <p className="text-2xl font-bold text-foreground">${avgExpense.toFixed(0)}</p>
                 </div>
                 <div className="card">
                     <p className="text-sm text-neutral mb-1">Avg Monthly Savings</p>
@@ -310,8 +310,8 @@ export default function IncomeExpenseTab({ currency, excludeCategoryNames }: Pro
                                     title="View transactions for this month"
                                 >
                                     <td className="py-2 px-3 text-foreground">{row.month}</td>
-                                    <td className="py-2 px-3 text-right text-success">${row.income.toFixed(2)}</td>
-                                    <td className="py-2 px-3 text-right text-danger">${row.expense.toFixed(2)}</td>
+                                    <td className="py-2 px-3 text-right text-foreground">${row.income.toFixed(2)}</td>
+                                    <td className="py-2 px-3 text-right text-foreground">${row.expense.toFixed(2)}</td>
                                     <td className={`py-2 px-3 text-right font-medium ${row.net >= 0 ? 'text-success' : 'text-danger'}`}>
                                         ${row.net.toFixed(2)}
                                     </td>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Check } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
 import { useSettings } from '@/components/SettingsProvider';
 
@@ -145,17 +146,17 @@ function getProgressColor(percentage: number, isUnderFunded: boolean): string {
                 const isFunded = mfNeeded === 0;
                 return (
                     <div className="flex items-center gap-2">
-                        {isFunded ? (
-                            <span className="text-xs whitespace-nowrap bg-success/20 text-success px-2 py-0.5 rounded font-medium">
-                                ✓ Funded
-                            </span>
+                        {/* Only exceptions get a badge. Overspending is already shown by the red
+                            Available chip, and "funded" is the normal state, so it gets a quiet tick. */}
+                        {available < 0 ? null : isFunded ? (
+                            <FundedTick />
                         ) : (
-                            <span className="text-xs whitespace-nowrap bg-warning/20 text-warning px-2 py-0.5 rounded font-medium">
+                            <span className="text-xs whitespace-nowrap bg-warning/12 text-warning px-2 py-0.5 rounded-full font-medium">
                                 Needs {formatGoalCurrency(mfNeeded)}
                             </span>
                         )}
                         <span className="hidden sm:inline text-xs whitespace-nowrap text-neutral">
-                            Goal: {formatGoalCurrency(goalTarget || 0)}/mo
+                            {formatGoalCurrency(goalTarget || 0)}/mo goal
                         </span>
                     </div>
                 );
@@ -166,18 +167,12 @@ function getProgressColor(percentage: number, isUnderFunded: boolean): string {
                 return (
                     <div className="flex items-center gap-2">
                         {needUnderFunded > 0 ? (
-                            <span className="text-xs whitespace-nowrap bg-warning/20 text-warning px-2 py-0.5 rounded font-medium">
+                            <span className="text-xs whitespace-nowrap bg-warning/12 text-warning px-2 py-0.5 rounded-full font-medium">
                                 Needs {formatGoalCurrency(needUnderFunded)}
                             </span>
                         ) : available >= 0 ? (
-                            <span className="text-xs whitespace-nowrap bg-success/20 text-success px-2 py-0.5 rounded font-medium">
-                                ✓ Ready
-                            </span>
-                        ) : (
-                            <span className="text-xs whitespace-nowrap bg-danger/20 text-danger px-2 py-0.5 rounded font-medium">
-                                Overspent {formatGoalCurrency(Math.abs(available))}
-                            </span>
-                        )}
+                            <FundedTick label="Ready to spend" />
+                        ) : null}
                     </div>
                 );
 
@@ -221,5 +216,14 @@ function getProgressColor(percentage: number, isUnderFunded: boolean): string {
         <div className="min-w-[140px]">
             {renderGoalContent()}
         </div>
+    );
+}
+
+function FundedTick({ label = "Goal funded" }: { label?: string }) {
+    return (
+        <span className="inline-flex text-success" title={label}>
+            <Check className="w-3.5 h-3.5" strokeWidth={2.5} aria-hidden="true" />
+            <span className="sr-only">{label}</span>
+        </span>
     );
 }

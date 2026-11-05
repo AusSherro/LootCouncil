@@ -19,7 +19,7 @@ export default function MobileNav() {
                             key={item.name}
                             href={item.href}
                             className={`flex flex-col items-center justify-center flex-1 h-full transition-colors ${
-                                isActive ? 'text-gold' : 'text-neutral hover:text-foreground'
+                                isActive ? 'text-foreground font-medium' : 'text-neutral hover:text-foreground'
                             }`}
                         >
                             <Icon className="w-5 h-5 mb-1" />

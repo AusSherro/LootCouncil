@@ -4,7 +4,7 @@ import React, { useState, useCallback, useMemo } from 'react';
 import {
     TrendingUp, RefreshCw, Plus, DollarSign,
     PieChart, Target, Wallet, ChevronDown, ChevronRight,
-    Trash2, X, AlertCircle, ArrowUpRight, ArrowDownRight, Edit,
+    Trash2, X, AlertCircle, Edit,
     Calculator, Info
 } from 'lucide-react';
 import { formatCurrency, toLocalDateString } from '@/lib/utils';
@@ -25,6 +25,7 @@ import ChartTooltip from '@/components/ChartTooltip';
 import { useConfirmDialog } from '@/components/ConfirmDialog';
 import ModalDialog from '@/components/ModalDialog';
 import { useApi } from '@/lib/useApi';
+import { SERIES, OTHER_COLOR, NET_WORTH_COLORS } from '@/lib/chartColors';
 
 interface Asset {
     id: string;
@@ -103,13 +104,13 @@ interface NetWorthData {
 }
 
 const ASSET_CLASSES = [
-    { value: 'etf', label: 'ETFs', color: '#4ade80' },
-    { value: 'stock', label: 'Stocks', color: '#60a5fa' },
-    { value: 'crypto', label: 'Crypto', color: '#f59e0b' },
-    { value: 'cash', label: 'Cash', color: '#a78bfa' },
-    { value: 'super', label: 'Super', color: '#f472b6' },
-    { value: 'property', label: 'Property', color: '#2dd4bf' },
-    { value: 'other', label: 'Other', color: '#94a3b8' },
+    { value: 'etf', label: 'ETFs', color: SERIES[2] },
+    { value: 'stock', label: 'Stocks', color: SERIES[0] },
+    { value: 'crypto', label: 'Crypto', color: SERIES[3] },
+    { value: 'cash', label: 'Cash', color: SERIES[6] },
+    { value: 'super', label: 'Super', color: SERIES[4] },
+    { value: 'property', label: 'Property', color: SERIES[1] },
+    { value: 'other', label: 'Other', color: OTHER_COLOR },
 ];
 
 function formatCurrencyShort(cents: number, currency = 'AUD'): string {
@@ -124,7 +125,7 @@ function formatPercent(decimal: number): string {
 }
 
 function getAssetClassColor(assetClass: string): string {
-    return ASSET_CLASSES.find(c => c.value === assetClass)?.color || '#94a3b8';
+    return ASSET_CLASSES.find(c => c.value === assetClass)?.color || OTHER_COLOR;
 }
 
 export default function InvestmentsPage() {
@@ -241,17 +242,14 @@ export default function InvestmentsPage() {
     return (
         <div className="p-6 lg:p-8 animate-fade-in">
             {/* Header */}
-            <div className="flex items-center justify-between mb-8">
+            <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                 <div className="flex items-center gap-4">
-                    <div className="w-11 h-11 rounded-xl bg-gold/12 flex items-center justify-center">
-                        <TrendingUp className="w-6 h-6 text-gold" />
-                    </div>
                     <div>
-                        <h1 className="text-2xl font-semibold text-foreground">Investment Portfolio</h1>
-                        <p className="text-neutral">Track your wealth and investments</p>
+                        <h1 className="ledger-title text-3xl lg:text-[2.75rem]">Investments</h1>
+                        <p className="mt-2 text-neutral">Holdings, returns and net worth over time</p>
                     </div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                     {binanceConnected && (
                         <button
                             onClick={handleSyncBinance}
@@ -289,7 +287,7 @@ export default function InvestmentsPage() {
                         className="btn btn-primary"
                     >
                         <Plus className="w-4 h-4" />
-                        Add Asset
+                        Add asset
                     </button>
                 </div>
             </div>
@@ -315,62 +313,56 @@ export default function InvestmentsPage() {
                 </div>
             )}
 
-            {/* Summary Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-                <div className="card">
-                    <p className="text-sm text-neutral mb-1">
-                        Net Worth {excludeSuperFromNetWorth && '(ex. Super)'} (AUD)
-                    </p>
-                    <p className="text-2xl font-bold text-gold">
-                        {fmt(currentNetWorth)}
-                    </p>
+            {/* Summary strip: the parts, then net worth ruled off as the total */}
+            <dl className="mb-8 grid grid-cols-2 lg:grid-cols-[repeat(3,auto)_1fr] items-end gap-x-12 gap-y-4 border-y border-border py-4 text-sm">
+                <div>
+                    <dt className="text-neutral">Investments</dt>
+                    <dd className="font-semibold tabular-nums text-foreground">{fmt(netWorthData?.assetValue || 0)}</dd>
+                    <dd className="text-xs text-neutral">cost {fmt(summary.totalCostBasis)}</dd>
+                </div>
+                <div>
+                    <dt className="text-neutral">Market return</dt>
+                    <dd className={`font-semibold tabular-nums ${isPositive ? 'text-success' : 'text-danger'}`}>
+                        {isPositive ? '+' : ''}{fmt(tradeableReturn)}
+                        <span className="ml-1.5 font-normal">({isPositive ? '+' : ''}{formatPercent(tradeableReturnPct)})</span>
+                    </dd>
+                    {/* Narrower than the Investments figure beside it, so say what's in it */}
+                    <dd className="text-xs text-neutral">
+                        {tradeableAssets.length === 1
+                            ? `${tradeableAssets[0].symbol} only`
+                            : `${tradeableAssets.length} market-priced holdings`}; excludes super, manual and Binance
+                    </dd>
+                </div>
+                <div>
+                    <dt className="text-neutral">Dividends a year</dt>
+                    <dd className="font-semibold tabular-nums text-foreground">{fmt(summary.totalDividends)}</dd>
+                    <dd className="text-xs text-neutral">{fmt(summary.totalDividends / 12)} a month</dd>
+                </div>
+                <div className="col-span-2 lg:col-span-1 lg:text-right">
+                    <dt className="text-neutral">Net worth{excludeSuperFromNetWorth && ', excluding super'}</dt>
+                    <dd className="ledger-title text-4xl tabular-nums">
+                        <span className="ledger-total">{fmt(currentNetWorth)}</span>
+                    </dd>
                     {netWorthData && (
-                        <p className="text-xs text-neutral mt-1">
-                            Cash: {fmt(netWorthData.accountBalance)} + 
-                            Investments: {fmt(investmentsExSuper)}
-                            {superValue > 0 && !excludeSuperFromNetWorth && <> + Super: {fmt(superValue)}</>}
-                            {superValue > 0 && excludeSuperFromNetWorth && <span className="text-neutral/50"> (Super: {fmt(superValue)} excluded)</span>}
-                        </p>
+                        <dd className="mt-2.5 text-xs text-neutral">
+                            Cash {fmt(netWorthData.accountBalance)} + investments {fmt(investmentsExSuper)}
+                            {superValue > 0 && !excludeSuperFromNetWorth && <> + super {fmt(superValue)}</>}
+                            {superValue > 0 && excludeSuperFromNetWorth && <> (super {fmt(superValue)} left out)</>}
+                        </dd>
                     )}
                 </div>
-                <div className="card">
-                    <p className="text-sm text-neutral mb-1">Investments (AUD)</p>
-                    <p className="text-2xl font-bold text-foreground">{fmt(netWorthData?.assetValue || 0)}</p>
-                    <p className="text-xs text-neutral mt-1">Cost: {fmt(summary.totalCostBasis)}</p>
-                </div>
-                <div className="card">
-                    <p className="text-sm text-neutral mb-1">Investment Return (AUD)</p>
-                    <div className="flex items-center gap-2">
-                        {isPositive ? (
-                            <ArrowUpRight className="w-5 h-5 text-positive" />
-                        ) : (
-                            <ArrowDownRight className="w-5 h-5 text-danger" />
-                        )}
-                        <p className={`text-2xl font-bold ${isPositive ? 'text-positive' : 'text-danger'}`}>
-                            {fmt(tradeableReturn)}
-                        </p>
-                    </div>
-                    <p className={`text-xs mt-1 ${isPositive ? 'text-positive' : 'text-danger'}`}>
-                        {isPositive ? '+' : ''}{formatPercent(tradeableReturnPct)}
-                    </p>
-                </div>
-                <div className="card">
-                    <p className="text-sm text-neutral mb-1">Annual Dividends</p>
-                    <p className="text-2xl font-bold text-info">{fmt(summary.totalDividends)}</p>
-                    <p className="text-xs text-neutral mt-1">{fmt(summary.totalDividends / 12)}/month</p>
-                </div>
-            </div>
+            </dl>
 
             {/* Invest Next Recommendation */}
             {allocations?.investNext && (
-                <div className="card bg-gold/10 border-gold/30 mb-6">
+                <div className="card mb-6">
                     <div className="flex items-center gap-3">
-                        <Target className="w-6 h-6 text-gold" />
+                        <Target className="w-6 h-6 text-neutral" />
                         <div>
                             <p className="text-sm text-neutral">Next Investment Recommendation</p>
                             <p className="text-lg font-semibold text-foreground">
-                                Invest <span className="text-gold">{fmt(allocations.investNextAmount)}</span> in{' '}
-                                <span className="text-gold capitalize">{allocations.investNext}</span> to reach target allocation
+                                Invest <span className="tabular-nums">{fmt(allocations.investNextAmount)}</span> in{' '}
+                                <span className="capitalize">{allocations.investNext}</span> to reach target allocation
                             </p>
                         </div>
                     </div>
@@ -378,7 +370,7 @@ export default function InvestmentsPage() {
             )}
 
             {/* Tabs */}
-            <div className="flex items-center gap-2 mb-4 border-b border-border pb-2">
+            <div className="ledger-tabs mb-6" role="tablist">
                 {[
                     { id: 'overview', label: 'Overview', icon: TrendingUp },
                     { id: 'portfolio', label: 'Holdings', icon: Wallet },
@@ -388,11 +380,9 @@ export default function InvestmentsPage() {
                     <button
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                        className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${
-                            activeTab === tab.id
-                                ? 'bg-gold/20 text-gold'
-                                : 'text-neutral hover:text-foreground hover:bg-background-tertiary'
-                        }`}
+                        role="tab"
+                        aria-selected={activeTab === tab.id}
+                        className="ledger-tab"
                     >
                         <tab.icon className="w-4 h-4" />
                         {tab.label}
@@ -415,16 +405,16 @@ export default function InvestmentsPage() {
                                     <AreaChart data={chartData}>
                                         <defs>
                                             <linearGradient id="goldGradient" x1="0" y1="0" x2="0" y2="1">
-                                                <stop offset="5%" stopColor="#d4a846" stopOpacity={0.3} />
-                                                <stop offset="95%" stopColor="#d4a846" stopOpacity={0} />
+                                                <stop offset="5%" stopColor={NET_WORTH_COLORS.netWorth} stopOpacity={0.3} />
+                                                <stop offset="95%" stopColor={NET_WORTH_COLORS.netWorth} stopOpacity={0} />
                                             </linearGradient>
                                             <linearGradient id="accountGradientInv" x1="0" y1="0" x2="0" y2="1">
-                                                <stop offset="5%" stopColor="#60a5fa" stopOpacity={0.15} />
-                                                <stop offset="95%" stopColor="#60a5fa" stopOpacity={0} />
+                                                <stop offset="5%" stopColor={NET_WORTH_COLORS.accounts} stopOpacity={0.15} />
+                                                <stop offset="95%" stopColor={NET_WORTH_COLORS.accounts} stopOpacity={0} />
                                             </linearGradient>
                                             <linearGradient id="assetGradientInv" x1="0" y1="0" x2="0" y2="1">
-                                                <stop offset="5%" stopColor="#34d399" stopOpacity={0.15} />
-                                                <stop offset="95%" stopColor="#34d399" stopOpacity={0} />
+                                                <stop offset="5%" stopColor={NET_WORTH_COLORS.assets} stopOpacity={0.15} />
+                                                <stop offset="95%" stopColor={NET_WORTH_COLORS.assets} stopOpacity={0} />
                                             </linearGradient>
                                         </defs>
                                         <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.5} />
@@ -453,7 +443,7 @@ export default function InvestmentsPage() {
                                             type="monotone"
                                             dataKey="accountBalance"
                                             name="Accounts"
-                                            stroke="#60a5fa"
+                                            stroke={NET_WORTH_COLORS.accounts}
                                             strokeWidth={1.5}
                                             fill="url(#accountGradientInv)"
                                             strokeDasharray="4 2"
@@ -463,7 +453,7 @@ export default function InvestmentsPage() {
                                             type="monotone"
                                             dataKey="assetValue"
                                             name="Assets"
-                                            stroke="#34d399"
+                                            stroke={NET_WORTH_COLORS.assets}
                                             strokeWidth={1.5}
                                             fill="url(#assetGradientInv)"
                                             strokeDasharray="4 2"
@@ -473,7 +463,7 @@ export default function InvestmentsPage() {
                                             type="monotone"
                                             dataKey="netWorth"
                                             name="Net Worth"
-                                            stroke="#d4a846"
+                                            stroke={NET_WORTH_COLORS.netWorth}
                                             strokeWidth={2.5}
                                             fill="url(#goldGradient)"
                                             animationDuration={750}
@@ -810,7 +800,7 @@ function PortfolioView({
                     <p className="text-neutral mb-4">Add your first asset to start tracking your portfolio</p>
                     <button onClick={() => setShowAddModal(true)} className="btn btn-primary">
                         <Plus className="w-4 h-4" />
-                        Add Asset
+                        Add asset
                     </button>
                 </div>
             )}

@@ -122,7 +122,7 @@ export default function SavingsRateTab({ currency, excludeCategoryNames }: Props
             {/* Header + range */}
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                    <PiggyBank className="w-5 h-5 text-gold" />
+                    <PiggyBank className="w-5 h-5 text-neutral" />
                     <h2 className="text-lg font-semibold text-foreground">Savings Rate Over Time</h2>
                 </div>
                 <div className="relative">
@@ -270,8 +270,8 @@ export default function SavingsRateTab({ currency, excludeCategoryNames }: Props
                                             title={`View ${row.monthLabel} transactions`}
                                         >
                                             <td className="py-2 px-3 text-foreground">{row.monthLabel}</td>
-                                            <td className="py-2 px-3 text-right text-success">{formatCurrency(Math.round(row.income * 100), currency)}</td>
-                                            <td className="py-2 px-3 text-right text-danger">{formatCurrency(Math.round(row.expense * 100), currency)}</td>
+                                            <td className="py-2 px-3 text-right text-foreground">{formatCurrency(Math.round(row.income * 100), currency)}</td>
+                                            <td className="py-2 px-3 text-right text-foreground">{formatCurrency(Math.round(row.expense * 100), currency)}</td>
                                             <td className={`py-2 px-3 text-right font-medium ${row.net >= 0 ? 'text-success' : 'text-danger'}`}>
                                                 {formatCurrency(Math.round(row.net * 100), currency)}
                                             </td>
