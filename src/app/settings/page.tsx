@@ -629,7 +629,7 @@ export default function SettingsPage() {
         <div className="settings-section-header">
           <div className="settings-icon"><Link2 className="w-5 h-5" /></div>
           <div>
-            <h2 className="text-base font-semibold text-foreground">Exchange Integrations</h2>
+            <h2 className="text-base font-semibold text-foreground">Exchange integrations</h2>
             <p className="text-xs text-neutral">Connect external accounts</p>
           </div>
         </div>
@@ -672,7 +672,7 @@ export default function SettingsPage() {
                   className="btn btn-primary"
                 >
                   {binanceLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
-                  Sync Holdings
+                  Sync holdings
                 </button>
                 <button
                   onClick={disconnectBinance}
@@ -734,7 +734,7 @@ export default function SettingsPage() {
         <div className="settings-section-header">
           <div className="settings-icon"><Database className="w-5 h-5" /></div>
           <div>
-            <h2 className="text-base font-semibold text-foreground">Data Management</h2>
+            <h2 className="text-base font-semibold text-foreground">Data management</h2>
             <p className="text-xs text-neutral">Import, export & backup</p>
           </div>
         </div>
@@ -760,7 +760,7 @@ export default function SettingsPage() {
                 className="btn btn-primary"
               >
                 {syncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
-                Sync Now
+                Sync now
               </button>
             </div>
             {syncResult && (
@@ -864,7 +864,7 @@ export default function SettingsPage() {
 
         {/* Export */}
         <div className="mb-6">
-          <h3 className="font-medium text-foreground mb-2">Export Data</h3>
+          <h3 className="font-medium text-foreground mb-2">Export data</h3>
           <p className="text-sm text-neutral mb-3">
             Download all your data as a backup.
           </p>
@@ -959,7 +959,7 @@ export default function SettingsPage() {
 
         {/* Danger Zone */}
         <div className="pt-4 border-t border-border">
-          <h3 className="font-medium text-danger mb-2">Danger Zone</h3>
+          <h3 className="font-medium text-danger mb-2">Danger zone</h3>
           <div className="space-y-4">
             <div>
               <p className="text-sm text-neutral mb-2">

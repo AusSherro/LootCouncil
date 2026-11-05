@@ -789,7 +789,7 @@ function TransactionsPageContent() {
                     <div className="flex items-center justify-between mb-4">
                         <h3 className="font-semibold text-foreground">Filters</h3>
                         <button onClick={clearFilters} className="text-sm text-gold hover:text-gold-light">
-                            Clear All
+                            Clear all
                         </button>
                     </div>
 
@@ -943,7 +943,7 @@ function TransactionsPageContent() {
 
             {/* Bulk Edit Modal */}
             {showBulkEdit && (
-                <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-[70] p-4 animate-fade-in" onClick={() => setShowBulkEdit(false)}>
+                <div className="fixed inset-0 modal-backdrop flex items-end sm:items-center justify-center z-[70] p-4 animate-fade-in" onClick={() => setShowBulkEdit(false)}>
                     <ModalDialog
                         isOpen={showBulkEdit}
                         onClose={() => setShowBulkEdit(false)}

@@ -164,7 +164,7 @@ export default function BudgetTemplatesModal({ isOpen, onClose, onApply, current
     const totalCurrentBudgeted = currentBudgets.reduce((sum, b) => sum + b.budgeted, 0);
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center modal-backdrop p-4">
             <ModalDialog
                 isOpen={isOpen}
                 onClose={onClose}
@@ -173,11 +173,11 @@ export default function BudgetTemplatesModal({ isOpen, onClose, onApply, current
             >
                 <div className="flex items-center justify-between p-6 border-b border-border">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-gold/20 flex items-center justify-center">
-                            <FileCheck2 className="w-6 h-6 text-gold" />
+                        <div className="w-10 h-10 rounded-lg bg-background-tertiary flex items-center justify-center">
+                            <FileCheck2 className="w-6 h-6 text-foreground" />
                         </div>
                         <div>
-                            <h2 className="text-lg font-semibold text-foreground">Budget Templates</h2>
+                            <h2 className="text-lg font-semibold text-foreground">Budget templates</h2>
                             <p className="text-sm text-neutral">Save and apply monthly budget templates</p>
                         </div>
                     </div>
@@ -258,7 +258,7 @@ export default function BudgetTemplatesModal({ isOpen, onClose, onApply, current
 
                     {/* Existing Templates */}
                     <div>
-                        <h3 className="font-medium text-foreground mb-3">Saved Templates</h3>
+                        <h3 className="font-medium text-foreground mb-3">Saved templates</h3>
                         
                         {loading ? (
                             <div className="text-center py-8 text-neutral">Loading templates...</div>

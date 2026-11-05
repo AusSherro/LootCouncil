@@ -337,14 +337,14 @@ export default function AccountsPage() {
 
             {/* Add Account Modal */}
             {showAddForm && (
-                <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[70] animate-fade-in">
+                <div className="fixed inset-0 modal-backdrop flex items-center justify-center z-[70] animate-fade-in">
                     <ModalDialog
                         isOpen={showAddForm}
                         onClose={() => setShowAddForm(false)}
                         aria-label="Add account"
                         className="bg-background-secondary border border-border rounded-xl w-full max-w-md mx-4 p-6"
                     >
-                        <h2 className="text-lg font-semibold text-foreground mb-4">Add Account</h2>
+                        <h2 className="text-lg font-semibold text-foreground mb-4">Add account</h2>
                         <form onSubmit={handleAddAccount} className="space-y-4">
                             <div>
                                 <label className="block text-sm text-neutral mb-1">Account Name</label>

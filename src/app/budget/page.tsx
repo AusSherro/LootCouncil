@@ -261,7 +261,7 @@ function CategoryRow({ category, month, onUpdate, onHide, onRename, onGoalClick,
                         className="hidden sm:flex opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-xs text-neutral hover:text-gold items-center gap-1 transition-all flex-shrink-0"
                     >
                         <Target className="w-3 h-3" />
-                        Set Goal
+                        Set goal
                     </button>
                 ) : null}
                 {isHidden && <EyeOff className={`${isCompact ? 'w-2.5 h-2.5' : 'w-3 h-3'} text-neutral flex-shrink-0`} />}
@@ -367,7 +367,7 @@ function CategoryRow({ category, month, onUpdate, onHide, onRename, onGoalClick,
                             className="w-full px-3 py-2 text-left text-sm hover:bg-background-tertiary flex items-center gap-2"
                         >
                             <ArrowDownUp className="w-4 h-4" />
-                            Move Money
+                            Move money
                         </button>
                         <button
                             onClick={handleRenameClick}
@@ -610,7 +610,7 @@ function CreateModal({ isOpen, onClose, groups, onCreated }: CreateModalProps) {
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[70] animate-fade-in" onClick={onClose}>
+        <div className="fixed inset-0 modal-backdrop flex items-center justify-center z-[70] animate-fade-in" onClick={onClose}>
             <ModalDialog
                 isOpen={isOpen}
                 onClose={onClose}
@@ -618,7 +618,7 @@ function CreateModal({ isOpen, onClose, groups, onCreated }: CreateModalProps) {
                 className="bg-background-secondary rounded-xl p-6 w-full max-w-96 mx-4 shadow-xl animate-scale-in"
             >
                 <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-semibold text-foreground">Create New</h3>
+                    <h3 className="text-lg font-semibold text-foreground">Create new</h3>
                     <button onClick={onClose} aria-label="Close" className="text-neutral hover:text-foreground">
                         <X className="w-5 h-5" />
                     </button>

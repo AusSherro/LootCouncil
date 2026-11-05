@@ -156,7 +156,7 @@ export default function GoalEditorModal({
     const needsDueDate = goalType === 'TBD';
 
     return (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[70] animate-fade-in">
+        <div className="fixed inset-0 modal-backdrop flex items-center justify-center z-[70] animate-fade-in">
             <ModalDialog
                 isOpen={isOpen}
                 onClose={onClose}
@@ -166,11 +166,11 @@ export default function GoalEditorModal({
                 {/* Header */}
                 <div className="flex items-center justify-between p-4 border-b border-border">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-gold/20 flex items-center justify-center">
-                            <Target className="w-5 h-5 text-gold" />
+                        <div className="w-10 h-10 rounded-lg bg-background-tertiary flex items-center justify-center">
+                            <Target className="w-5 h-5 text-foreground" />
                         </div>
                         <div>
-                            <h2 className="text-lg font-semibold text-foreground">Set Goal</h2>
+                            <h2 className="text-lg font-semibold text-foreground">Set goal</h2>
                             <p className="text-sm text-neutral">{categoryName}</p>
                         </div>
                     </div>

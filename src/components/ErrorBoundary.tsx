@@ -55,7 +55,7 @@ class ErrorBoundary extends Component<Props, State> {
                     </p>
                     <button onClick={this.handleRetry} className="btn btn-primary">
                         <RefreshCw className="w-5 h-5" />
-                        Try Again
+                        Try again
                     </button>
                 </div>
             );

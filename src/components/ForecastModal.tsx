@@ -204,7 +204,7 @@ export default function ForecastModal({
     const minTargetMonth = getMonthOffset(currentMonth, 1);
 
     return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[70] animate-fade-in" onClick={onClose}>
+        <div className="fixed inset-0 modal-backdrop flex items-center justify-center z-[70] animate-fade-in" onClick={onClose}>
             <ModalDialog
                 isOpen={isOpen}
                 onClose={onClose}
@@ -214,11 +214,11 @@ export default function ForecastModal({
                 {/* Header */}
                 <div className="flex items-center justify-between p-6 pb-4 border-b border-border">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-gold/20 flex items-center justify-center">
-                            <TrendingUp className="w-5 h-5 text-gold" />
+                        <div className="w-10 h-10 rounded-lg bg-background-tertiary flex items-center justify-center">
+                            <TrendingUp className="w-5 h-5 text-foreground" />
                         </div>
                         <div>
-                            <h2 className="text-lg font-semibold text-foreground">Budget Forecast</h2>
+                            <h2 className="text-lg font-semibold text-foreground">Budget forecast</h2>
                             <p className="text-sm text-neutral">Can you afford it? Let&apos;s find out.</p>
                         </div>
                     </div>
@@ -232,7 +232,7 @@ export default function ForecastModal({
                     {/* Monthly Income */}
                     <div>
                         <label className="block text-sm font-medium text-foreground mb-1.5">
-                            <DollarSign className="w-4 h-4 inline mr-1.5 text-positive" />
+                            <DollarSign className="w-4 h-4 inline mr-1.5 text-neutral" />
                             Monthly take-home income
                         </label>
                         <div className="relative">
@@ -254,7 +254,7 @@ export default function ForecastModal({
                     <div className="grid grid-cols-2 gap-4">
                         <div>
                             <label className="block text-sm font-medium text-foreground mb-1.5">
-                                <Calendar className="w-4 h-4 inline mr-1.5 text-gold" />
+                                <Calendar className="w-4 h-4 inline mr-1.5 text-neutral" />
                                 Forecast until
                                 <span className="relative inline-block ml-1 group/tip">
                                     <Info className="w-3.5 h-3.5 inline text-neutral cursor-help" />
@@ -273,7 +273,7 @@ export default function ForecastModal({
                         </div>
                         <div>
                             <label className="block text-sm font-medium text-foreground mb-1.5">
-                                <Calendar className="w-4 h-4 inline mr-1.5 text-gold" />
+                                <Calendar className="w-4 h-4 inline mr-1.5 text-neutral" />
                                 Expense hits in
                                 <span className="relative inline-block ml-1 group/tip">
                                     <Info className="w-3.5 h-3.5 inline text-neutral cursor-help" />
@@ -295,7 +295,7 @@ export default function ForecastModal({
                     {/* Expense Type Toggle */}
                     <div>
                         <label className="block text-sm font-medium text-foreground mb-2">
-                            <DollarSign className="w-4 h-4 inline mr-1.5 text-gold" />
+                            <DollarSign className="w-4 h-4 inline mr-1.5 text-neutral" />
                             What are you planning?
                         </label>
                         <div className="flex gap-2 mb-3">
@@ -307,7 +307,7 @@ export default function ForecastModal({
                                         : 'bg-background-tertiary text-foreground hover:bg-background-tertiary/80'
                                 }`}
                             >
-                                Custom Expense
+                                Custom expense
                             </button>
                             <button
                                 onClick={() => setExpenseType('category')}
@@ -317,7 +317,7 @@ export default function ForecastModal({
                                         : 'bg-background-tertiary text-foreground hover:bg-background-tertiary/80'
                                 }`}
                             >
-                                From Category Goal
+                                From a category goal
                             </button>
                         </div>
 
@@ -387,7 +387,7 @@ export default function ForecastModal({
                         ) : (
                             <>
                                 <Sparkles className="w-4 h-4" />
-                                {hasQueried ? 'Update Forecast' : 'Generate Forecast'}
+                                {hasQueried ? 'Update forecast' : 'Run forecast'}
                             </>
                         )}
                     </button>
@@ -591,13 +591,13 @@ export default function ForecastModal({
                                                 <tr
                                                     key={p.month}
                                                     className={`border-t border-border/30 ${
-                                                        p.isTarget ? 'bg-gold/5' : ''
+                                                        p.isTarget ? 'bg-background-tertiary/70' : ''
                                                     } ${p.isCurrent ? 'bg-info/5' : ''}`}
                                                 >
                                                     <td className="px-4 py-2 text-foreground">
                                                         {p.label}
                                                         {p.isTarget && (
-                                                            <span className="ml-1.5 text-[10px] bg-gold/20 text-gold px-1.5 py-0.5 rounded">
+                                                            <span className="ml-1.5 text-[10px] bg-foreground/10 text-foreground px-1.5 py-0.5 rounded">
                                                                 TARGET
                                                             </span>
                                                         )}

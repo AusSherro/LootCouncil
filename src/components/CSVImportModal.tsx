@@ -156,7 +156,7 @@ export default function CSVImportModal({ isOpen, onClose, onSuccess, accounts }:
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[70] animate-fade-in" onClick={handleClose}>
+        <div className="fixed inset-0 modal-backdrop flex items-center justify-center z-[70] animate-fade-in" onClick={handleClose}>
             <ModalDialog
                 isOpen={isOpen}
                 onClose={handleClose}
@@ -166,8 +166,8 @@ export default function CSVImportModal({ isOpen, onClose, onSuccess, accounts }:
                 {/* Header */}
                 <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-gold/20 flex items-center justify-center">
-                            <FileSpreadsheet className="w-5 h-5 text-gold" />
+                        <div className="w-10 h-10 rounded-lg bg-background-tertiary flex items-center justify-center">
+                            <FileSpreadsheet className="w-5 h-5 text-foreground" />
                         </div>
                         <div>
                             <h2 className="text-lg font-semibold text-foreground">Import Bank CSV</h2>
@@ -231,7 +231,7 @@ export default function CSVImportModal({ isOpen, onClose, onSuccess, accounts }:
                         {/* File Info */}
                         <div className="p-3 rounded-lg bg-background flex items-center justify-between">
                             <div className="flex items-center gap-3">
-                                <FileSpreadsheet className="w-5 h-5 text-gold" />
+                                <FileSpreadsheet className="w-5 h-5 text-neutral" />
                                 <div>
                                     <p className="font-medium text-foreground">{selectedFile?.name}</p>
                                     <p className="text-sm text-neutral">
@@ -319,7 +319,7 @@ export default function CSVImportModal({ isOpen, onClose, onSuccess, accounts }:
                         <div className="space-y-1 text-neutral mb-6">
                             <p><span className="text-success font-medium">{result.imported}</span> transactions imported</p>
                             {!!result.categorized && (
-                                <p><span className="text-gold font-medium">{result.categorized}</span> categorised by your rules</p>
+                                <p><span className="text-foreground font-semibold tabular-nums">{result.categorized}</span> categorised by your rules</p>
                             )}
                             {result.duplicates > 0 && (
                                 <p><span className="text-warning font-medium">{result.duplicates}</span> duplicates skipped</p>

@@ -375,7 +375,7 @@ export default function InvestmentsPage() {
                     { id: 'overview', label: 'Overview', icon: TrendingUp },
                     { id: 'portfolio', label: 'Holdings', icon: Wallet },
                     { id: 'allocation', label: 'Allocation', icon: PieChart },
-                    { id: 'cgt', label: 'Capital Gains', icon: DollarSign },
+                    { id: 'cgt', label: 'Capital gains', icon: DollarSign },
                 ].map(tab => (
                     <button
                         key={tab.id}
@@ -477,7 +477,7 @@ export default function InvestmentsPage() {
                     {/* Quick Allocation Summary */}
                     {allocations && allocations.allocations.length > 0 && (
                         <div className="card">
-                            <h3 className="text-lg font-semibold text-foreground mb-4">Asset Allocation</h3>
+                            <h3 className="text-lg font-semibold text-foreground mb-4">Asset allocation</h3>
                             <div className="flex flex-wrap items-center gap-4 mb-4">
                                 {allocations.allocations.map(alloc => (
                                     <div key={alloc.assetClass} className="flex items-center gap-2">
@@ -871,7 +871,7 @@ function AllocationView({
             {/* Pie Chart Visualization */}
             <div className="card">
                 <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-semibold text-foreground">Asset Allocation</h3>
+                    <h3 className="text-lg font-semibold text-foreground">Asset allocation</h3>
                     <button
                         onClick={() => setShowSettings(!showSettings)}
                         className="btn btn-ghost text-sm"
@@ -1081,7 +1081,7 @@ function CapitalGainsView({ assets, formatMoney }: { assets: Asset[]; formatMone
 
             {/* Lots Table */}
             <div className="card">
-                <h3 className="text-lg font-semibold text-foreground mb-4">All Holdings</h3>
+                <h3 className="text-lg font-semibold text-foreground mb-4">All holdings</h3>
                 <div className="overflow-x-auto">
                     <table className="w-full">
                         <thead>
@@ -1680,7 +1680,7 @@ function AddAssetModal({ onClose, onAdded }: { onClose: () => void; onAdded: () 
     }
 
     return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 animate-fade-in" onClick={onClose}>
+        <div className="fixed inset-0 modal-backdrop flex items-center justify-center z-50 animate-fade-in" onClick={onClose}>
             <ModalDialog
                 isOpen={true}
                 onClose={onClose}
@@ -1689,7 +1689,7 @@ function AddAssetModal({ onClose, onAdded }: { onClose: () => void; onAdded: () 
             >
                 <div className="flex items-center justify-between mb-4">
                     <h2 className="text-lg font-semibold text-foreground">
-                        {step === 'asset' ? 'Add Asset' : 'Add Purchase'}
+                        {step === 'asset' ? 'Add asset' : 'Add purchase'}
                     </h2>
                     <button onClick={onClose} aria-label="Close" className="text-neutral hover:text-foreground transition-colors">
                         <X className="w-5 h-5" />
@@ -1875,7 +1875,7 @@ function AddAssetModal({ onClose, onAdded }: { onClose: () => void; onAdded: () 
                                 disabled={saving || !units || !unitPrice}
                                 className="btn btn-primary flex-1"
                             >
-                                {saving ? 'Adding...' : 'Add Purchase'}
+                                {saving ? 'Adding...' : 'Add purchase'}
                             </button>
                         </div>
                     </div>
@@ -1917,7 +1917,7 @@ function AddLotModal({ asset, onClose, onAdded }: { asset: Asset; onClose: () =>
     }
 
     return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 animate-fade-in" onClick={onClose}>
+        <div className="fixed inset-0 modal-backdrop flex items-center justify-center z-50 animate-fade-in" onClick={onClose}>
             <ModalDialog
                 isOpen={true}
                 onClose={onClose}
@@ -2040,7 +2040,7 @@ function UpdateManualAssetModal({
     const changePct = previousValue > 0 ? (change / previousValue) * 100 : 0;
 
     return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 animate-fade-in" onClick={onClose}>
+        <div className="fixed inset-0 modal-backdrop flex items-center justify-center z-50 p-4 animate-fade-in" onClick={onClose}>
             <ModalDialog
                 isOpen={true}
                 onClose={onClose}

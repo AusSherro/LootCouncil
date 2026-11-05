@@ -205,7 +205,7 @@ function getProgressColor(percentage: number, isUnderFunded: boolean): string {
             default:
                 // Fallback for unknown goal types
                 return (
-                    <span className="text-xs whitespace-nowrap bg-gold/20 text-gold px-2 py-0.5 rounded">
+                    <span className="text-xs whitespace-nowrap bg-background-tertiary text-neutral px-2 py-0.5 rounded-full">
                         {getGoalLabel(goalType)}
                     </span>
                 );

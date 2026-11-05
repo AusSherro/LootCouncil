@@ -164,7 +164,7 @@ export default function BudgetTransferModal({
     const amountCents = Math.round((parseFloat(amount) || 0) * 100);
 
     return (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[70] animate-fade-in" onClick={onClose}>
+        <div className="fixed inset-0 modal-backdrop flex items-center justify-center z-[70] animate-fade-in" onClick={onClose}>
             <ModalDialog
                 isOpen={isOpen}
                 onClose={onClose}
@@ -174,8 +174,8 @@ export default function BudgetTransferModal({
                 {/* Header */}
                 <div className="flex items-center justify-between p-4 border-b border-border">
                     <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
-                        <ArrowDownUp className="w-5 h-5 text-gold" />
-                        Move Money
+                        <ArrowDownUp className="w-5 h-5 text-foreground" />
+                        Move money
                     </h2>
                     <button onClick={onClose} className="p-1 hover:bg-background-tertiary rounded-lg transition-colors" aria-label="Close">
                         <X className="w-5 h-5 text-neutral" />
@@ -204,7 +204,7 @@ export default function BudgetTransferModal({
                                 >
                                     {fromCategory ? (
                                         <div className="truncate flex items-center gap-1.5">
-                                            {fromCategoryId === READY_TO_ASSIGN_ID && <PiggyBank className="w-3.5 h-3.5 text-gold flex-shrink-0" />}
+                                            {fromCategoryId === READY_TO_ASSIGN_ID && <PiggyBank className="w-3.5 h-3.5 text-success flex-shrink-0" />}
                                             <span className="text-foreground text-sm">{fromCategory.name}</span>
                                             {fromCategory.groupName && <span className="text-neutral text-xs">({fromCategory.groupName})</span>}
                                         </div>
@@ -238,7 +238,7 @@ export default function BudgetTransferModal({
                                                     className={`w-full px-3 py-2.5 text-left text-sm hover:bg-background-tertiary flex items-center justify-between border-b border-border/50 ${fromCategoryId === READY_TO_ASSIGN_ID ? 'bg-gold/10 text-gold' : 'text-foreground'}`}
                                                 >
                                                     <span className="flex items-center gap-1.5 font-medium">
-                                                        <PiggyBank className="w-4 h-4 text-gold" />
+                                                        <PiggyBank className="w-4 h-4 text-success" />
                                                         Ready to Assign
                                                     </span>
                                                     <span className={`text-xs tabular-nums ml-2 flex-shrink-0 ${readyToAssign < 0 ? 'text-danger' : readyToAssign > 0 ? 'text-positive' : 'text-neutral'}`}>
@@ -248,7 +248,7 @@ export default function BudgetTransferModal({
                                             )}
                                             {Object.entries(getGroupedCategories(fromSearch, toCategoryId)).map(([groupName, cats]) => (
                                                 <div key={groupName}>
-                                                    <div className="px-3 py-1.5 text-xs font-semibold text-gold bg-background-tertiary/50 sticky top-0">
+                                                    <div className="px-3 py-1.5 text-xs font-semibold text-neutral bg-background-tertiary sticky top-0">
                                                         {groupName}
                                                     </div>
                                                     {cats.map(cat => (
@@ -291,7 +291,7 @@ export default function BudgetTransferModal({
                             className="mt-7 p-2 hover:bg-background-tertiary rounded-lg transition-colors flex-shrink-0"
                             title="Swap categories"
                         >
-                            <ArrowDownUp className="w-4 h-4 text-gold" />
+                            <ArrowDownUp className="w-4 h-4 text-neutral" />
                         </button>
 
                         {/* To Category */}
@@ -307,7 +307,7 @@ export default function BudgetTransferModal({
                                 >
                                     {toCategory ? (
                                         <div className="truncate flex items-center gap-1.5">
-                                            {toCategoryId === READY_TO_ASSIGN_ID && <PiggyBank className="w-3.5 h-3.5 text-gold flex-shrink-0" />}
+                                            {toCategoryId === READY_TO_ASSIGN_ID && <PiggyBank className="w-3.5 h-3.5 text-success flex-shrink-0" />}
                                             <span className="text-foreground text-sm">{toCategory.name}</span>
                                             {toCategory.groupName && <span className="text-neutral text-xs">({toCategory.groupName})</span>}
                                         </div>
@@ -341,7 +341,7 @@ export default function BudgetTransferModal({
                                                     className={`w-full px-3 py-2.5 text-left text-sm hover:bg-background-tertiary flex items-center justify-between border-b border-border/50 ${toCategoryId === READY_TO_ASSIGN_ID ? 'bg-gold/10 text-gold' : 'text-foreground'}`}
                                                 >
                                                     <span className="flex items-center gap-1.5 font-medium">
-                                                        <PiggyBank className="w-4 h-4 text-gold" />
+                                                        <PiggyBank className="w-4 h-4 text-success" />
                                                         Ready to Assign
                                                     </span>
                                                     <span className={`text-xs tabular-nums ml-2 flex-shrink-0 ${readyToAssign < 0 ? 'text-danger' : readyToAssign > 0 ? 'text-positive' : 'text-neutral'}`}>
@@ -351,7 +351,7 @@ export default function BudgetTransferModal({
                                             )}
                                             {Object.entries(getGroupedCategories(toSearch, fromCategoryId)).map(([groupName, cats]) => (
                                                 <div key={groupName}>
-                                                    <div className="px-3 py-1.5 text-xs font-semibold text-gold bg-background-tertiary/50 sticky top-0">
+                                                    <div className="px-3 py-1.5 text-xs font-semibold text-neutral bg-background-tertiary sticky top-0">
                                                         {groupName}
                                                     </div>
                                                     {cats.map(cat => (
@@ -394,7 +394,7 @@ export default function BudgetTransferModal({
                                     </div>
                                 )}
                             </div>
-                            <ArrowRight className="w-5 h-5 text-gold flex-shrink-0" />
+                            <ArrowRight className="w-5 h-5 text-neutral flex-shrink-0" />
                             <div className="text-center">
                                 <div className="text-sm font-medium text-foreground">{toCategory.name}</div>
                                 {amountCents > 0 && (
@@ -445,7 +445,7 @@ export default function BudgetTransferModal({
                             disabled={loading || !fromCategoryId || !toCategoryId || !amount || parseFloat(amount) <= 0}
                             className="flex-1 py-2.5 rounded-lg text-sm font-medium bg-gold text-background hover:bg-gold-light transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            {loading ? 'Moving...' : 'Move Money'}
+                            {loading ? 'Moving...' : 'Move money'}
                         </button>
                     </div>
                 </form>

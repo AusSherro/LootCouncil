@@ -1130,3 +1130,26 @@ body {
   border-bottom-color: var(--foreground);
 }
 }
+
+/* ===================================== */
+/* MODALS                                */
+/* ===================================== */
+@layer components {
+.modal-backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+/* Ledger: the page dims under an ink wash instead of going black */
+.theme-finance .modal-backdrop {
+  background: rgba(27, 34, 48, 0.38);
+  backdrop-filter: blur(1.5px);
+}
+.theme-finance [role="dialog"][aria-modal="true"] {
+  box-shadow: var(--shadow-lg);
+}
+/* Modal titles use the display face, like section headings */
+.theme-finance [role="dialog"] h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-variation-settings: "wdth" 92, "opsz" 24;
+}
+}

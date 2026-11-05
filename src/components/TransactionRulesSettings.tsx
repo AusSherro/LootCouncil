@@ -179,7 +179,7 @@ export default function TransactionRulesSettings() {
                 <div className="flex items-center gap-3">
                     <Wand2 className="w-6 h-6 text-secondary" />
                     <div>
-                        <h2 className="text-lg font-semibold text-foreground">Transaction Rules</h2>
+                        <h2 className="text-lg font-semibold text-foreground">Transaction rules</h2>
                         <p className="text-sm text-neutral">Auto-categorize transactions based on payee patterns</p>
                     </div>
                 </div>
@@ -331,7 +331,7 @@ export default function TransactionRulesSettings() {
                                     <div className="text-sm text-neutral">
                                         {rule.matchField} <span className="text-secondary">{rule.matchType}</span> &ldquo;{rule.matchValue}&rdquo;
                                         {rule.category && (
-                                            <span> → <span className="text-gold">{rule.category.name}</span></span>
+                                            <span> → <span className="text-foreground font-medium">{rule.category.name}</span></span>
                                         )}
                                     </div>
                                 </div>

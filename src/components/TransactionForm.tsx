@@ -299,7 +299,7 @@ export default function TransactionForm({ isOpen, onClose, onSuccess, defaultAcc
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[70] animate-fade-in">
+        <div className="fixed inset-0 modal-backdrop flex items-center justify-center z-[70] animate-fade-in">
             <div
                 ref={dialogRef}
                 className="bg-background-secondary border border-border rounded-xl w-full max-w-lg mx-4 shadow-lg animate-scale-in"
@@ -311,7 +311,7 @@ export default function TransactionForm({ isOpen, onClose, onSuccess, defaultAcc
                 {/* Header */}
                 <div className="flex items-center justify-between p-4 border-b border-border">
                     <h2 id={dialogTitleId} className="text-lg font-semibold text-foreground">
-                        {isEditing ? 'Edit Transaction' : 'Add Transaction'}
+                        {isEditing ? 'Edit transaction' : 'Add transaction'}
                     </h2>
                     <button onClick={onClose} className="p-1 hover:bg-background-tertiary rounded-lg transition-colors" aria-label="Close transaction form">
                         <X className="w-5 h-5 text-neutral" />
@@ -371,7 +371,7 @@ export default function TransactionForm({ isOpen, onClose, onSuccess, defaultAcc
                                 <button
                                     type="button"
                                     onClick={() => setIsOutflow(true)}
-                                    className={`px-4 py-2 text-sm font-medium transition-colors ${isOutflow ? 'bg-danger/20 text-danger' : 'text-neutral hover:bg-background-tertiary'
+                                    className={`px-4 py-2 text-sm font-medium transition-colors ${isOutflow ? 'bg-foreground text-background-secondary' : 'text-neutral hover:bg-background-tertiary'
                                         }`}
                                 >
                                     Outflow
@@ -379,7 +379,7 @@ export default function TransactionForm({ isOpen, onClose, onSuccess, defaultAcc
                                 <button
                                     type="button"
                                     onClick={() => setIsOutflow(false)}
-                                    className={`px-4 py-2 text-sm font-medium transition-colors ${!isOutflow ? 'bg-success/20 text-success' : 'text-neutral hover:bg-background-tertiary'
+                                    className={`px-4 py-2 text-sm font-medium transition-colors ${!isOutflow ? 'bg-foreground text-background-secondary' : 'text-neutral hover:bg-background-tertiary'
                                         }`}
                                 >
                                     Inflow
@@ -541,7 +541,7 @@ export default function TransactionForm({ isOpen, onClose, onSuccess, defaultAcc
                             disabled={loading || optionsLoading || !accountId || !amount}
                             className="btn btn-primary flex-1"
                         >
-                            {loading ? 'Saving...' : isEditing ? 'Update' : 'Add Transaction'}
+                            {loading ? 'Saving...' : isEditing ? 'Update' : 'Add transaction'}
                         </button>
                     </div>
                 </form>
