@@ -37,7 +37,6 @@ Request columns list query params as `?name` and JSON body fields as `{ name }`.
 | | DELETE | `?id` | `{ success, message }` — closes the account if it has transactions, otherwise deletes it |
 | `/api/budget` | GET | `?month` (YYYY-MM, default current local month), `?showHidden` | `{ month, groups, totals: { readyToAssign, assigned, activity, available, accountBalance } }` |
 | | POST | `{ categoryId, month, amount }` (assign one category) | MonthlyBudget plus recomputed `activity`, `available` |
-| | PUT | — | Recalculates MonthlyBudget activity/available for every category and month: `{ success, message, records, created }` |
 | `/api/budget/auto-assign` | GET | `?month` | Preview: `{ readyToAssign, totalNeeded, totalWouldAssign, shortfall, categories }` |
 | | POST | `{ month }` | `{ success, assigned, remaining, categories, message }` |
 | | DELETE | `{ month, categories }` (JSON body) | Reverses an auto-assign: `{ success, reversed, message }` |

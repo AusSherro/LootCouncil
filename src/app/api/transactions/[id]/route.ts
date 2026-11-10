@@ -3,6 +3,7 @@ import prisma from '@/lib/prisma';
 import { getProfileId } from '@/lib/profile';
 import { applyCategoryActivityDelta } from '@/lib/budgetHelpers';
 import { findOwnedCategory, findOwnedTransaction } from '@/lib/profileOwnership';
+import { findTransferSiblings, reverseDeletedLegActivity, syncTransferSibling, transferEditError } from '@/lib/transferLegs';
 import { z } from 'zod';
 import { boundedText, isoDate, moneyAmount, nullableId, parseBody, toCents } from '@/lib/validation';
 
@@ -74,6 +75,18 @@ export async function PATCH(
             updateData.date = body.date;
         }
 
+        // Editing one leg of a transfer must carry over to the other leg.
+        const [transferSibling] = await findTransferSiblings(prisma, profileId, [existing]);
+        if (transferSibling) {
+            const transferError = transferEditError(existing, transferSibling, {
+                amount: body.amount !== undefined ? toCents(body.amount) : existing.amount,
+                accountId: existing.accountId,
+            });
+            if (transferError) {
+                return NextResponse.json({ error: transferError }, { status: 400 });
+            }
+        }
+
         const transaction = await prisma.$transaction(async (tx) => {
             const updated = await tx.transaction.update({
                 where: { id, account: { profileId } },
@@ -142,6 +155,10 @@ export async function PATCH(
                 });
             }
 
+            if (transferSibling) {
+                await syncTransferSibling(tx, transferSibling, updated);
+            }
+
             return updated;
         });
 
@@ -180,14 +197,11 @@ export async function DELETE(
 
         await prisma.$transaction(async (tx) => {
             if (existing.transferId) {
-                const siblingLegs = await tx.transaction.findMany({
-                    where: {
-                        transferId: existing.transferId,
-                        id: { not: id },
-                        account: { profileId },
-                    },
-                });
+                // Only the true opposite leg — see findTransferSiblings for why
+                // "same transferId" is not enough.
+                const siblingLegs = await findTransferSiblings(tx, profileId, [existing]);
                 for (const sibling of siblingLegs) {
+                    await reverseDeletedLegActivity(tx, sibling);
                     await tx.transaction.delete({ where: { id: sibling.id } });
                     await tx.account.update({
                         where: { id: sibling.accountId },
@@ -198,7 +212,10 @@ export async function DELETE(
                     });
                 }
                 await tx.transfer.deleteMany({
-                    where: { id: existing.transferId, profileId },
+                    where: {
+                        profileId,
+                        OR: [{ sourceTransactionId: id }, { destTransactionId: id }],
+                    },
                 });
             }
 

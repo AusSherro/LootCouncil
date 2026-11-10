@@ -5,6 +5,8 @@ import { getProfileId } from '@/lib/profile';
 import { findOwnedAccount } from '@/lib/profileOwnership';
 import { z } from 'zod';
 import { idString, isoDate, moneyAmount, nullableId, parseBody, requiredText, toCents } from '@/lib/validation';
+import { STARTING_BALANCE_PAYEE } from '@/lib/budgetUtils';
+import { toLocalDateString } from '@/lib/utils';
 
 const accountName = requiredText(100);
 const accountType = requiredText(50);
@@ -68,15 +70,35 @@ export async function POST(request: NextRequest) {
         const { name, type, onBudget, balance } = parsed.data;
         const balanceCents = balance ? toCents(balance) : 0;
 
-        const account = await prisma.account.create({
-            data: {
-                name,
-                type,
-                onBudget: onBudget ?? true,
-                balance: balanceCents,
-                clearedBalance: balanceCents,
-                profileId,
-            },
+        // The opening balance is recorded as a cleared transaction, not just a
+        // number on the account. Reconciliation and running balances are summed
+        // from transactions, so a balance with no transaction behind it would
+        // look like a discrepancy and get "adjusted" a second time.
+        const account = await prisma.$transaction(async (tx) => {
+            const created = await tx.account.create({
+                data: {
+                    name,
+                    type,
+                    onBudget: onBudget ?? true,
+                    balance: balanceCents,
+                    clearedBalance: balanceCents,
+                    profileId,
+                },
+            });
+            if (balanceCents !== 0) {
+                await tx.transaction.create({
+                    data: {
+                        // Today's local date, stored as UTC midnight like every other transaction.
+                        date: new Date(toLocalDateString()),
+                        amount: balanceCents,
+                        payee: STARTING_BALANCE_PAYEE,
+                        accountId: created.id,
+                        cleared: true,
+                        approved: true,
+                    },
+                });
+            }
+            return created;
         });
 
         return NextResponse.json(account, { status: 201 });

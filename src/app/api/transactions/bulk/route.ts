@@ -3,6 +3,7 @@ import prisma from '@/lib/prisma';
 import { getProfileId } from '@/lib/profile';
 import { applyCategoryActivityDelta } from '@/lib/budgetHelpers';
 import { findOwnedCategory } from '@/lib/profileOwnership';
+import { findTransferSiblings } from '@/lib/transferLegs';
 import { z } from 'zod';
 import { boundedText, idString, nullableId, parseBody } from '@/lib/validation';
 
@@ -178,19 +179,14 @@ export async function DELETE(request: NextRequest) {
                 },
             });
 
-            // Expand to include any sibling transfer legs so transfers are deleted whole
-            const transferIds = [
-                ...new Set(
-                    selectedTransactions
-                        .map(t => t.transferId)
-                        .filter((id): id is string => Boolean(id))
-                ),
-            ];
-            const siblingLegs = transferIds.length > 0
+            // Expand to include the opposite leg of each transfer so transfers are
+            // deleted whole. Only true pairs — see findTransferSiblings for why
+            // "same transferId" is not enough.
+            const siblingIds = (await findTransferSiblings(tx, profileId, selectedTransactions)).map(t => t.id);
+            const siblingLegs = siblingIds.length > 0
                 ? await tx.transaction.findMany({
                     where: {
-                        transferId: { in: transferIds },
-                        id: { notIn: selectedTransactions.map(t => t.id) },
+                        id: { in: siblingIds },
                         account: { profileId },
                     },
                     select: {
@@ -231,11 +227,15 @@ export async function DELETE(request: NextRequest) {
                 });
             }
 
-            if (transferIds.length > 0) {
-                await tx.transfer.deleteMany({
-                    where: { id: { in: transferIds }, profileId },
-                });
-            }
+            await tx.transfer.deleteMany({
+                where: {
+                    profileId,
+                    OR: [
+                        { sourceTransactionId: { in: allIdsToDelete } },
+                        { destTransactionId: { in: allIdsToDelete } },
+                    ],
+                },
+            });
 
             const deleted = await tx.transaction.deleteMany({
                 where: { id: { in: allIdsToDelete }, account: { profileId } },

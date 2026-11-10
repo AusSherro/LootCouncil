@@ -157,7 +157,7 @@ Monthly allocation for a category.
 
 **Unique:** `[month, categoryId]`
 
-`activity` and `available` are derived from transactions and split lines. `PUT /api/budget` rebuilds them, and the budget routes compute live values with the helpers in `src/lib/budgetHelpers.ts`.
+`activity` and `available` are derived from transactions and split lines. The budget routes compute live values with the helpers in `src/lib/budgetHelpers.ts`.
 
 ---
 
