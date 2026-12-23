@@ -1,10 +1,11 @@
 'use client';
 
-import { ScrollText, Plus, Search, Filter, Check, RefreshCw, Calendar, Upload, Download, CheckSquare, Square, Trash2, Tag, Inbox, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ScrollText, Plus, Search, Filter, Check, RefreshCw, Calendar, CircleHelp, Upload, Download, CheckSquare, Square, Trash2, Tag, Inbox, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState, useEffect, useCallback, useRef, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import TransactionForm from '@/components/TransactionForm';
 import ScheduledTransactions from '@/components/ScheduledTransactions';
+import UpReviewPanel from '@/components/UpReviewPanel';
 import CSVImportModal from '@/components/CSVImportModal';
 import { useToast } from '@/components/Toast';
 import { useConfirmDialog } from '@/components/ConfirmDialog';
@@ -187,10 +188,12 @@ function TransactionRow({
     );
 }
 
+type TransactionsTab = 'all' | 'needs-category' | 'scheduled';
+
 const EMPTY_TRANSACTIONS: Transaction[] = [];
 
 interface TransactionsUrlState {
-    tab: 'all' | 'scheduled' | null;
+    tab: TransactionsTab | null;
     openNewForm: boolean;
     drillDown: Partial<Filters> | null;
     q: string;
@@ -203,7 +206,7 @@ function parseTransactionsUrl(params: URLSearchParams | null): TransactionsUrlSt
     if (!params) return state;
 
     const tab = params.get('tab');
-    if (tab === 'scheduled' || tab === 'all') {
+    if (tab === 'scheduled' || tab === 'all' || tab === 'needs-category') {
         state.tab = tab;
         state.shouldCleanUrl = true;
     }
@@ -271,7 +274,7 @@ function TransactionsPageContent() {
     // URL params (e.g. a Reports drill-down) seed the initial state once.
     const searchParams = useSearchParams();
     const [urlState] = useState(() => parseTransactionsUrl(searchParams));
-    const [activeTab, setActiveTab] = useState<'all' | 'scheduled'>(urlState.tab ?? 'all');
+    const [activeTab, setActiveTab] = useState<TransactionsTab>(urlState.tab ?? 'all');
     const [showForm, setShowForm] = useState(urlState.openNewForm);
     const [showImport, setShowImport] = useState(false);
     const [editTransaction, setEditTransaction] = useState<Transaction | null>(null);
@@ -474,9 +477,10 @@ function TransactionsPageContent() {
             },
         });
     }
+    const needsCategoryTab = activeTab === 'needs-category';
     const activeFiltersCount = [
         filters.accountId,
-        filters.categoryId,
+        !needsCategoryTab && filters.categoryId,
         filters.startDate,
         filters.endDate,
         filters.minAmount,
@@ -486,11 +490,13 @@ function TransactionsPageContent() {
 
     // FEAT-4: reset to first page when filters/search/visibility toggle changes
     // (adjusting state during render rather than in an effect).
-    const queryKey = JSON.stringify([filters, debouncedSearch, hideReconciliationAdjustments]);
+    const queryKey = JSON.stringify([activeTab, filters, debouncedSearch, hideReconciliationAdjustments]);
     const [prevQueryKey, setPrevQueryKey] = useState(queryKey);
     if (queryKey !== prevQueryKey) {
         setPrevQueryKey(queryKey);
         setOffset(0);
+        // Bulk actions must only ever apply to rows the user can see
+        setSelectedIds(new Set());
     }
 
     const transactionsParams = new URLSearchParams({
@@ -498,7 +504,8 @@ function TransactionsPageContent() {
         offset: String(offset),
     });
     if (filters.accountId) transactionsParams.set('accountId', filters.accountId);
-    if (filters.categoryId) transactionsParams.set('categoryId', filters.categoryId);
+    if (needsCategoryTab) transactionsParams.set('needsCategory', 'true');
+    else if (filters.categoryId) transactionsParams.set('categoryId', filters.categoryId);
     if (filters.startDate) transactionsParams.set('startDate', filters.startDate);
     if (filters.endDate) transactionsParams.set('endDate', filters.endDate);
     if (filters.minAmount) transactionsParams.set('minAmount', filters.minAmount);
@@ -515,6 +522,11 @@ function TransactionsPageContent() {
     const total = typeof transactionsQuery.data?.total === 'number'
         ? transactionsQuery.data.total
         : transactions.length;
+    const { data: needsCategoryData } = useApi<{ total?: number }>(
+        '/api/transactions?needsCategory=true&hideReconciliationAdjustments=true&limit=1',
+        { onError: err => console.error('Failed to count uncategorised transactions:', err) }
+    );
+    const needsCategoryCount = needsCategoryData?.total ?? 0;
     // Skeleton on the first load of a page/filter; spinner on any refresh.
     const loading = transactionsQuery.isLoading;
     const refreshing = transactionsQuery.isValidating;
@@ -554,8 +566,8 @@ function TransactionsPageContent() {
                         : t
                 ),
             }, { revalidate: false });
-            // Category activity changed
-            void revalidateApi('/api/budget');
+            // Category activity changed, and the needs-category list and count with it
+            void revalidateApi('/api/budget', '/api/transactions');
         } catch (err) {
             console.error('Failed to update category:', err);
             showToast('Failed to update category', 'error');
@@ -614,7 +626,7 @@ function TransactionsPageContent() {
             action: selectAll,
             description: 'Select all',
         },
-    ], activeTab === 'all' && !showForm);
+    ], activeTab !== 'scheduled' && !showForm);
 
     function handleEdit(transaction: Transaction) {
         setEditTransaction(transaction);
@@ -640,7 +652,8 @@ function TransactionsPageContent() {
         try {
             const params = new URLSearchParams({ limit: '500', offset: '0' });
             if (filters.accountId) params.set('accountId', filters.accountId);
-            if (filters.categoryId) params.set('categoryId', filters.categoryId);
+            if (needsCategoryTab) params.set('needsCategory', 'true');
+            else if (filters.categoryId) params.set('categoryId', filters.categoryId);
             if (filters.startDate) params.set('startDate', filters.startDate);
             if (filters.endDate) params.set('endDate', filters.endDate);
             if (filters.minAmount) params.set('minAmount', filters.minAmount);
@@ -739,6 +752,15 @@ function TransactionsPageContent() {
                     All transactions
                 </button>
                 <button
+                    onClick={() => setActiveTab('needs-category')}
+                    role="tab"
+                    aria-selected={needsCategoryTab}
+                    className="ledger-tab"
+                >
+                    <CircleHelp className="w-4 h-4" />
+                    Needs a category{needsCategoryCount > 0 && ` (${needsCategoryCount})`}
+                </button>
+                <button
                     onClick={() => setActiveTab('scheduled')}
                     role="tab"
                     aria-selected={activeTab === 'scheduled'}
@@ -755,8 +777,10 @@ function TransactionsPageContent() {
             )}
 
             {/* All Transactions Tab */}
-            {activeTab === 'all' && (
+            {activeTab !== 'scheduled' && (
             <>
+            <UpReviewPanel currency={currency} />
+
             {/* Search & Filter Bar */}
             <div className="flex items-center gap-2 sm:gap-4 mb-4">
                 <div className="relative flex-1">
@@ -910,8 +934,16 @@ function TransactionsPageContent() {
             {!loading && transactions.length === 0 && (
                 <div className="card text-center py-12">
                     <ScrollText className="w-12 h-12 text-neutral mx-auto mb-4 opacity-60" />
-                    <h3 className="text-lg font-semibold text-foreground mb-2">Your transactions live here</h3>
-                    <p className="text-neutral mb-4">Add your first one manually or import from YNAB</p>
+                    <h3 className="text-lg font-semibold text-foreground mb-2">
+                        {needsCategoryTab ? 'Nothing needs a category' : 'Your transactions live here'}
+                    </h3>
+                    <p className="text-neutral mb-4">
+                        {!needsCategoryTab
+                            ? 'Add your first one manually or import from YNAB'
+                            : debouncedSearch || activeFiltersCount > 0
+                                ? 'Your search or filters may be hiding some'
+                                : 'Every transaction has been sorted'}
+                    </p>
                     <button onClick={() => setShowForm(true)} className="btn btn-primary">
                         <Plus className="w-5 h-5" />
                         Add transaction

@@ -351,6 +351,12 @@ Cached currency conversion rates.
 ### ApiIntegration
 Stored API credentials (Binance, etc.): `provider`, `apiKey`, `apiSecret`, `enabled`, `lastSynced`, `profileId`. **Unique:** `[provider, profileId]`. Keys are stored as plain text; `GET /api/integrations` masks them and Binance credentials are never returned to the client.
 
+### UpLink
+Links one account to one Up account: `accountId` (**unique**, cascades), `upAccountId`, `upAccountName`, `syncFrom`, `lastSyncedAt`, `upBalance` (cents, without pending purchases). The access token is in `ApiIntegration` under provider `up`. Links are not part of backups.
+
+### UpTransaction
+One row for each settled Up transaction the sync has handled: `linkId`, `upId`, `status` (`imported`, `matched` or `review`), `date`, `amount`, `payee`, `memo`, `transactionId`. The row stays when the ledger transaction is deleted, so it is not imported again. **Unique:** `[linkId, upId]`, `transactionId`.
+
 ---
 
 ## Migration History
@@ -358,6 +364,7 @@ Stored API credentials (Binance, etc.): `provider`, `apiKey`, `apiSecret`, `enab
 | Migration | Date | Description |
 |-----------|------|-------------|
 | `20260726120000_init` | 2026-07-26 | Squashed baseline generated from the current 20-model schema |
+| `20261223081645_up_bank_sync` | 2026-12-23 | Adds `UpLink` and `UpTransaction`; existing tables are unchanged |
 
 The earlier `20260202034301_init` migration no longer matched the schema and was replaced by this baseline (ISSUES.md CRIT-6). `npm test` builds the test database with `prisma migrate deploy` and fails if `schema.prisma` has changes with no migration, so every schema change needs `npx prisma migrate dev --name <change>`.
 

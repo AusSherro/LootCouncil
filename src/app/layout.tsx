@@ -7,6 +7,7 @@ import { ToastProvider } from "@/components/Toast";
 import { SettingsProvider } from "@/components/SettingsProvider";
 import { ProfileProvider } from "@/components/ProfileProvider";
 import { DataProvider } from "@/components/DataProvider";
+import { UpAutoSync } from "@/components/UpAutoSync";
 import { KeyboardShortcutsProvider } from "@/components/KeyboardShortcutsProvider";
 import { AutoResetErrorBoundary } from "@/components/ErrorBoundary";
 
@@ -60,6 +61,7 @@ export default function RootLayout({
         <ToastProvider>
           <ProfileProvider>
             <DataProvider>
+              <UpAutoSync />
               <SettingsProvider>
                 <KeyboardShortcutsProvider>
                   <div className="flex min-h-screen">

@@ -7,6 +7,7 @@ import { useProfile } from '@/components/ProfileProvider';
 import { useToast } from '@/components/Toast';
 import { useConfirmDialog } from '@/components/ConfirmDialog';
 import TransactionRulesSettings from '@/components/TransactionRulesSettings';
+import UpBankSettings from '@/components/UpBankSettings';
 import PayeeManagement from '@/components/PayeeManagement';
 import { toLocalDateString } from '@/lib/utils';
 
@@ -623,6 +624,8 @@ export default function SettingsPage() {
         </div>
         </div>
       </section>
+
+      <UpBankSettings key={activeProfile?.id} />
 
       {/* Exchange Integrations */}
       <section className="settings-section mb-6">

@@ -53,6 +53,7 @@ model Account {
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
   transactions      Transaction[]
+  upLink            UpLink?
 
   @@unique([profileId, ynabId])
   @@index([linkedAccountId])
@@ -154,6 +155,7 @@ model Transaction {
   transferId      String?          // Links two transactions for transfers
   ynabId          String?          // Original YNAB transaction ID for delta sync
   subTransactions SubTransaction[]
+  upTransaction   UpTransaction?
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
 
@@ -455,4 +457,43 @@ model BudgetTemplateItem {
   updatedAt  DateTime       @updatedAt
 
   @@index([templateId])
+}
+
+// ==========================================
+// UP BANK SYNC
+// ==========================================
+/// Links one Loot Council account to one Up account (see src/lib/upSync.ts).
+/// The access token lives in ApiIntegration (provider "up").
+model UpLink {
+  id            String          @id @default(cuid())
+  accountId     String          @unique
+  account       Account         @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  upAccountId   String
+  upAccountName String
+  syncFrom      DateTime        // Nothing dated before this day is ever imported
+  lastSyncedAt  DateTime?       // Start time of the last sync that finished
+  upBalance     Int?            // Balance Up reported at the last sync, less pending purchases (cents)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  transactions  UpTransaction[]
+}
+
+/// Every settled Up transaction the sync has dealt with. Rows outlive the
+/// ledger transaction, so deleting an import does not bring it back.
+model UpTransaction {
+  id            String       @id @default(cuid())
+  linkId        String
+  link          UpLink       @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  upId          String       // Up's own transaction id
+  status        String       // imported, matched, review
+  date          DateTime
+  amount        Int          // Cents
+  payee         String
+  memo          String?
+  transactionId String?      @unique
+  transaction   Transaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+  createdAt     DateTime     @default(now())
+
+  @@unique([linkId, upId])
+  @@index([linkId, status])
 }
