@@ -17,7 +17,7 @@ The application has **31 React component files** in `src/components/`. Component
 | Component | File | Description |
 |-----------|------|-------------|
 | Sidebar | `Sidebar.tsx` | Desktop-only sidebar (shown from the `md` breakpoint) with 7 items + Settings and the profile switcher menu; items come from `src/lib/navigation.ts` |
-| MobileNav | `MobileNav.tsx` | Bottom navigation bar for mobile (5 items: Budget, Transactions, Accounts, Reports, Settings) |
+| MobileNav | `MobileNav.tsx` | Bottom navigation bar for mobile (Budget, Transactions, Accounts, Reports, plus a More sheet for the other pages) |
 
 ### Modal Components
 

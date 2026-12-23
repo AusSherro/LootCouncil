@@ -548,7 +548,7 @@ Theme is stored in `localStorage` as `loot-council-theme`.
 ## 📱 Mobile Support
 
 - Breakpoint: `md:` (768px) for the desktop sidebar (`hidden md:flex`)
-- Mobile gets the bottom nav (`MobileNav`, `md:hidden`): Budget, Transactions, Accounts, Reports, Settings
+- Mobile gets the bottom nav (`MobileNav`, `md:hidden`): Budget, Transactions, Accounts, Reports, and a More sheet with Overview, Investments, FIRE, Assistant and Settings
 - Main content has `pt-16 md:pt-0 pb-20 md:pb-0` for mobile chrome
 
 ---

@@ -7,6 +7,7 @@ import {
     Flame,
     Sparkles,
     Settings,
+    House,
 } from 'lucide-react';
 
 interface NavItem {
@@ -30,7 +31,13 @@ export const settingsItem: NavItem = {
     name: 'Settings',
     href: '/settings',
     icon: Settings,
-    mobileVisible: true,
 };
 
-export const mobileNavigation = [...navigation.filter(item => item.mobileVisible), settingsItem];
+/** Phone tab bar: the everyday pages. Everything else is behind its More button. */
+export const mobileNavigation = navigation.filter(item => item.mobileVisible);
+
+export const mobileMoreNavigation: NavItem[] = [
+    { name: 'Overview', href: '/', icon: House },
+    ...navigation.filter(item => !item.mobileVisible),
+    settingsItem,
+];
