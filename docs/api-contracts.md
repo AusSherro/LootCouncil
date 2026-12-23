@@ -69,7 +69,8 @@ Request columns list query params as `?name` and JSON body fields as `{ name }`.
 | Route | Method | Request | Response |
 |-------|--------|---------|----------|
 | `/api/rules` | GET | — | `{ rules }` |
-| | POST | `{ name, matchField, matchType, matchValue, categoryId?, payeeRename?, memoTemplate?, priority? }`, or `{ action: 'apply', payee, memo, amount }` to test rules against a transaction | `{ rule }`, or the apply result |
+| | POST | `{ name, matchField, matchType, matchValue, categoryId?, payeeRename?, memoTemplate?, priority?, isActive? }`, or `{ action: 'apply', payee, memo, amount }` to test rules against a transaction | `{ rule }`, or the apply result |
+| | PUT | — | Categorises existing uncategorised transactions with the active rules (skips splits and transfers): `{ applied }` |
 | | PATCH | `{ id, ...fields, isActive? }` | `{ rule }` |
 | | DELETE | `?id` | `{ success }` |
 | `/api/templates` | GET | — | `{ templates }` |
