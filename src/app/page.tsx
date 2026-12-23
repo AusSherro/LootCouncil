@@ -175,7 +175,7 @@ export default function HomePage() {
                 subtitle={`${greeting}${activeProfile?.name ? `, ${activeProfile.name}` : ''}.`}
             />
 
-            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-x-12 gap-y-10">
+            <div className="animate-stagger grid grid-cols-1 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-x-12 gap-y-10">
                 {/* Balance sheet: what you have, ruled off to a net worth total */}
                 <section aria-labelledby="balance-heading">
                     <SectionHeading id="balance-heading" title="Balance sheet" />

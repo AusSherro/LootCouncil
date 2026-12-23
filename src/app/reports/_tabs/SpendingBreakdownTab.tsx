@@ -174,7 +174,7 @@ export default function SpendingBreakdownTab({ currency, excludeCategoryNames }:
                                 {formatMonthYear(selectedDate)}
                             </button>
                             {showYearPicker && (
-                                <div className="absolute right-0 top-full mt-1 bg-background-secondary border border-border rounded-lg shadow-lg z-20 p-2 min-w-[200px]">
+                                <div className="animate-slide-down absolute right-0 top-full mt-1 bg-background-secondary border border-border rounded-lg shadow-lg z-20 p-2 min-w-[200px]">
                                     <div className="text-xs text-neutral font-medium mb-2 px-2">Jump to Year</div>
                                     <div className="grid grid-cols-3 gap-1">
                                         {availableYears.map(year => (
@@ -313,7 +313,7 @@ export default function SpendingBreakdownTab({ currency, excludeCategoryNames }:
                                     </div>
                                     <div className="h-1.5 bg-background-tertiary rounded-full overflow-hidden">
                                         <div
-                                            className="h-full rounded-full transition-all"
+                                            className="h-full rounded-full transition-all animate-progress-fill"
                                             style={{
                                                 width: `${percent}%`,
                                                 backgroundColor: cat.color,

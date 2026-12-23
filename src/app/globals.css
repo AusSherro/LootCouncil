@@ -243,17 +243,35 @@ body {
   animation: progressFill 0.6s var(--ease-out-expo);
 }
 
-/* Staggered entrance for child elements */
+/* Staggered entrance for child elements. `backwards` (not `forwards`) so no
+   transform is left behind: that would trap menus and fixed overlays inside. */
 .animate-stagger > * {
-  opacity: 0;
-  animation: slideUp 0.3s var(--ease-out-quart) forwards;
+  animation: slideUp 0.35s var(--ease-out-quart) backwards;
 }
-.animate-stagger > *:nth-child(1) { animation-delay: 0ms; }
-.animate-stagger > *:nth-child(2) { animation-delay: 50ms; }
-.animate-stagger > *:nth-child(3) { animation-delay: 100ms; }
-.animate-stagger > *:nth-child(4) { animation-delay: 150ms; }
-.animate-stagger > *:nth-child(5) { animation-delay: 200ms; }
-.animate-stagger > *:nth-child(6) { animation-delay: 250ms; }
+.animate-stagger > *:nth-child(2) { animation-delay: 45ms; }
+.animate-stagger > *:nth-child(3) { animation-delay: 90ms; }
+.animate-stagger > *:nth-child(4) { animation-delay: 135ms; }
+.animate-stagger > *:nth-child(5) { animation-delay: 180ms; }
+.animate-stagger > *:nth-child(n + 6) { animation-delay: 225ms; }
+
+/* Turning the ledger to another month: the title arrives from that side */
+@keyframes pageForward {
+  from { opacity: 0; transform: translateX(16px); }
+}
+@keyframes pageBack {
+  from { opacity: 0; transform: translateX(-16px); }
+}
+.animate-page-forward {
+  animation: pageForward 0.35s var(--ease-out-expo);
+}
+.animate-page-back {
+  animation: pageBack 0.35s var(--ease-out-expo);
+}
+
+/* Ruling a line from left to right (total rules, selected tab) */
+@keyframes ruleOff {
+  from { transform: scaleX(0); }
+}
 
 /* ===================================== */
 /* TABLE STYLES                          */
@@ -490,8 +508,18 @@ body {
 /* Accountant’s double rule: drawn under a final total. Used for Ready to Assign
    and the budget Total row only, so it keeps its meaning. */
 .ledger-total {
+  position: relative;
+  display: inline-block;
+  padding-bottom: calc(0.125rem + 3px);
+}
+/* The rule is its own element so it can be drawn in after the figure */
+.ledger-total::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
   border-bottom: 3px double currentColor;
-  padding-bottom: 0.125rem;
+  transform-origin: left;
+  animation: ruleOff 0.5s var(--ease-out-expo) 0.15s backwards;
 }
 
 /* ---------- Ledger vocabulary (shared by every page) ---------- */
@@ -775,6 +803,7 @@ body {
 
 .sidebar-active-indicator {
   position: absolute;
+  top: 0;
   left: 0;
   width: 2px;
   height: 28px;
@@ -873,6 +902,7 @@ body {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
@@ -898,16 +928,25 @@ body {
   padding: 0.5rem 0 0.625rem;
   margin-bottom: -1px;
   border-bottom: 2px solid transparent;
+  position: relative;
   color: var(--neutral);
   font-weight: 500;
   font-size: 0.9375rem;
   white-space: nowrap;
-  transition: color 0.15s, border-color 0.15s;
+  transition: color 0.15s;
 }
 .ledger-tab:hover { color: var(--foreground); }
 .ledger-tab[aria-selected="true"] {
   color: var(--foreground);
-  border-bottom-color: var(--foreground);
+}
+.ledger-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 2px;
+  background: var(--foreground);
+  transform-origin: left;
+  animation: ruleOff 0.3s var(--ease-out-expo);
 }
 }
 

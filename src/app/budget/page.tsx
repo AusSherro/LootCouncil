@@ -15,6 +15,7 @@ import { useToast } from '@/components/Toast';
 import { formatCurrency, toLocalMonthString } from '@/lib/utils';
 import GoldCoinSpinner from '@/components/GoldCoinSpinner';
 import ModalDialog from '@/components/ModalDialog';
+import AnimatedNumber from '@/components/AnimatedNumber';
 import { useApi } from '@/lib/useApi';
 import {
     DndContext,
@@ -79,6 +80,9 @@ function formatMonth(monthStr: string): string {
 }
 
 import { getMonthOffset } from '@/lib/budgetUtils';
+
+// AnimatedNumber passes in-between values, so round to whole cents before formatting
+const formatCents = (cents: number) => formatCurrency(Math.round(cents));
 
 interface CategoryRowProps {
     category: Category;
@@ -301,7 +305,7 @@ function CategoryRow({ category, month, onUpdate, onHide, onRename, onGoalClick,
                     </div>
                 )}
                 {showQuickActions && (
-                    <div className="absolute right-0 top-full z-[60] bg-background-secondary border border-border rounded-lg shadow-lg py-1 min-w-[180px] mt-1">
+                    <div className="animate-slide-down absolute right-0 top-full z-[60] bg-background-secondary border border-border rounded-lg shadow-lg py-1 min-w-[180px] mt-1">
                         <button
                             onClick={() => handleQuickAction('lastMonth')}
                             className="w-full px-3 py-2 text-left text-sm hover:bg-background-tertiary flex items-center gap-2"
@@ -346,7 +350,7 @@ function CategoryRow({ category, month, onUpdate, onHide, onRename, onGoalClick,
                         className="hover:underline cursor-pointer transition-colors"
                         title={category.available < 0 ? 'Cover overspending' : 'Move money'}
                     >
-                        {formatCurrency(category.available)}
+                        <AnimatedNumber value={category.available} formatFn={formatCents} />
                     </button>
                 ) : (
                     formatCurrency(category.available)
@@ -361,7 +365,7 @@ function CategoryRow({ category, month, onUpdate, onHide, onRename, onGoalClick,
                     <MoreHorizontal className="w-4 h-4 text-neutral" />
                 </button>
                 {showMenu && (
-                    <div className="absolute right-0 top-full z-[60] bg-background-secondary border border-border rounded-lg shadow-lg py-1 min-w-[140px]">
+                    <div className="animate-slide-down absolute right-0 top-full z-[60] bg-background-secondary border border-border rounded-lg shadow-lg py-1 min-w-[140px]">
                         <button
                             onClick={() => { onMoveMoney?.(category.id); setShowMenu(false); }}
                             className="w-full px-3 py-2 text-left text-sm hover:bg-background-tertiary flex items-center gap-2"
@@ -468,11 +472,7 @@ function CategoryGroupSection({ group, month, onUpdate, onHideCategory, onHideGr
                     <GripVertical className={`${isCompact ? 'w-3 h-3' : 'w-4 h-4'} text-neutral opacity-0 group-hover:opacity-100 transition-opacity`} />
                 </div>
                 <div className="flex items-center gap-2" onClick={() => !renaming && setCollapsed(!collapsed)}>
-                    {collapsed ? (
-                        <ChevronRight className={`${isCompact ? 'w-3 h-3' : 'w-4 h-4'} text-neutral transition-transform`} />
-                    ) : (
-                        <ChevronDown className={`${isCompact ? 'w-3 h-3' : 'w-4 h-4'} text-neutral transition-transform`} />
-                    )}
+                    <ChevronDown className={`${isCompact ? 'w-3 h-3' : 'w-4 h-4'} text-neutral transition-transform ${collapsed ? '-rotate-90' : ''}`} />
                     {renaming ? (
                         <input
                             type="text"
@@ -515,7 +515,7 @@ function CategoryGroupSection({ group, month, onUpdate, onHideCategory, onHideGr
                         <MoreHorizontal className="w-4 h-4 text-neutral" />
                     </button>
                     {showMenu && (
-                        <div className="absolute right-0 top-full z-[60] bg-background-secondary border border-border rounded-lg shadow-lg py-1 min-w-[140px]">
+                        <div className="animate-slide-down absolute right-0 top-full z-[60] bg-background-secondary border border-border rounded-lg shadow-lg py-1 min-w-[140px]">
                             <button
                                 onClick={handleRenameClick}
                                 className="w-full px-3 py-2 text-left text-sm hover:bg-background-tertiary flex items-center gap-2"
@@ -724,8 +724,9 @@ export default function BudgetPage() {
         })
     );
 
-    const prevMonth = () => setCurrentMonth(getMonthOffset(currentMonth, -1));
-    const nextMonth = () => setCurrentMonth(getMonthOffset(currentMonth, 1));
+    const [monthDirection, setMonthDirection] = useState<'back' | 'forward' | null>(null);
+    const prevMonth = () => { setMonthDirection('back'); setCurrentMonth(getMonthOffset(currentMonth, -1)); };
+    const nextMonth = () => { setMonthDirection('forward'); setCurrentMonth(getMonthOffset(currentMonth, 1)); };
 
     async function handleAutoAssign() {
         if (autoAssigning) return;
@@ -1051,7 +1052,10 @@ export default function BudgetPage() {
                                     <ChevronLeft className="w-5 h-5" />
                                 </button>
                                 <h1 className="ledger-title text-3xl lg:text-[2.75rem] min-w-[9ch] text-center">
-                                    <span className="sr-only">Budget for </span>{formatMonth(currentMonth)}
+                                    <span className="sr-only">Budget for </span>
+                                    <span key={currentMonth} className={`inline-block ${monthDirection ? `animate-page-${monthDirection}` : ''}`}>
+                                        {formatMonth(currentMonth)}
+                                    </span>
                                 </h1>
                                 <button onClick={nextMonth} aria-label="Next month" className="flex items-center justify-center h-9 w-9 rounded-lg text-neutral hover:text-foreground hover:bg-background-tertiary transition-colors">
                                     <ChevronRight className="w-5 h-5" />
@@ -1063,7 +1067,7 @@ export default function BudgetPage() {
                                     <div className="lg:text-right">
                                         <p className="text-sm text-neutral">{rtaLabel}</p>
                                         <p className={`font-display text-4xl lg:text-5xl font-semibold leading-tight tabular-nums ${rtaColor}`} style={{ fontVariationSettings: '"opsz" 96' }}>
-                                            <span className="ledger-total">{formatCurrency(rta)}</span>
+                                            <span className="ledger-total"><AnimatedNumber value={rta} formatFn={formatCents} /></span>
                                         </p>
                                     </div>
                                     {rta > 0 && (

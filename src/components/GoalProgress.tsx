@@ -87,7 +87,7 @@ function getProgressColor(percentage: number, isUnderFunded: boolean): string {
                         </div>
                         <div className="h-1.5 bg-background-tertiary rounded-full overflow-hidden">
                             <div 
-                                className={`h-full ${progressColor} transition-all duration-300`}
+                                className={`h-full ${progressColor} transition-all duration-300 animate-progress-fill`}
                                 style={{ width: `${Math.min(percentage, 100)}%` }}
                             />
                         </div>
@@ -123,7 +123,7 @@ function getProgressColor(percentage: number, isUnderFunded: boolean): string {
                         </div>
                         <div className="h-1.5 bg-background-tertiary rounded-full overflow-hidden">
                             <div 
-                                className={`h-full ${progressColor} transition-all duration-300`}
+                                className={`h-full ${progressColor} transition-all duration-300 animate-progress-fill`}
                                 style={{ width: `${Math.min(percentage, 100)}%` }}
                             />
                         </div>
@@ -190,7 +190,7 @@ function getProgressColor(percentage: number, isUnderFunded: boolean): string {
                         </div>
                         <div className="h-1.5 bg-background-tertiary rounded-full overflow-hidden">
                             <div 
-                                className="h-full bg-success transition-all duration-300"
+                                className="h-full bg-success transition-all duration-300 animate-progress-fill"
                                 style={{ width: `${debtPercentage}%` }}
                             />
                         </div>

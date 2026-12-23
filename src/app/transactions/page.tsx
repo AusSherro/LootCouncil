@@ -785,7 +785,7 @@ function TransactionsPageContent() {
 
             {/* Filters Panel */}
             {showFilters && (
-                <div className="card mb-6 p-4">
+                <div className="card mb-6 p-4 animate-slide-down">
                     <div className="flex items-center justify-between mb-4">
                         <h3 className="font-semibold text-foreground">Filters</h3>
                         <button onClick={clearFilters} className="text-sm text-gold hover:text-gold-light">
@@ -921,7 +921,7 @@ function TransactionsPageContent() {
 
             {/* Bulk Action Bar */}
             {selectedIds.size > 0 && (
-                <div className="mb-4 p-3 bg-gold/10 border border-gold/30 rounded-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                <div className="animate-slide-down mb-4 p-3 bg-gold/10 border border-gold/30 rounded-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-3">
                         <span className="text-gold font-medium">{selectedIds.size} selected</span>
                         <button onClick={() => setSelectedIds(new Set())} className="text-sm text-neutral hover:text-foreground">

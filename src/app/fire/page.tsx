@@ -188,7 +188,7 @@ export default function FIREPage() {
                 {/* Progress Bar */}
                 <div className="h-4 bg-background-tertiary rounded-full overflow-hidden mb-4">
                     <div
-                        className="h-full bg-foreground/70 rounded-full transition-all duration-500"
+                        className="h-full bg-foreground/70 rounded-full transition-all duration-500 animate-progress-fill"
                         style={{ width: `${progressPct}%` }}
                     />
                 </div>
@@ -381,7 +381,7 @@ export default function FIREPage() {
                                     </div>
                                     <div className="h-3 bg-background rounded-full overflow-hidden">
                                         <div
-                                            className="h-full bg-foreground/70 rounded-full transition-all duration-500"
+                                            className="h-full bg-foreground/70 rounded-full transition-all duration-500 animate-progress-fill"
                                             style={{ width: `${Math.min(100, (data?.calculations?.coastFireProgress || 0) * 100)}%` }}
                                         />
                                     </div>
@@ -400,7 +400,7 @@ export default function FIREPage() {
                                     </div>
                                     <div className="h-3 bg-background rounded-full overflow-hidden">
                                         <div
-                                            className="h-full bg-foreground/70 rounded-full transition-all duration-500"
+                                            className="h-full bg-foreground/70 rounded-full transition-all duration-500 animate-progress-fill"
                                             style={{ width: `${Math.min(100, (data?.calculations?.fireProgress || 0) * 100)}%` }}
                                         />
                                     </div>

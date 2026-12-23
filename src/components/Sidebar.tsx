@@ -39,7 +39,7 @@ export default function Sidebar() {
             if (!target) return;
             const navRect = navEl.getBoundingClientRect();
             const targetRect = target.getBoundingClientRect();
-            setIndicatorY(targetRect.top - navRect.top + (targetRect.height - 32) / 2);
+            setIndicatorY(targetRect.top - navRect.top + (targetRect.height - 28) / 2);
         };
 
         const rafId = requestAnimationFrame(update);
@@ -93,7 +93,7 @@ export default function Sidebar() {
                 </button>
 
                 {showProfileMenu && profiles.length > 1 && (
-                    <div className="mt-1 py-1 bg-background-secondary border border-border rounded-lg shadow-lg z-50">
+                    <div className="animate-slide-down mt-1 py-1 bg-background-secondary border border-border rounded-lg shadow-lg z-50">
                         {profiles.map((profile) => (
                             <button
                                 key={profile.id}

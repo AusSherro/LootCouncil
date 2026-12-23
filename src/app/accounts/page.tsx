@@ -78,7 +78,7 @@ function AccountRow({ account, onReconcile, onClose, onReopen, onDeposit, onTran
                         <MoreVertical className="w-4 h-4" />
                     </button>
                     {showMenu && (
-                        <div className="absolute right-0 top-full z-[60] bg-background-secondary border border-border rounded-lg shadow-lg py-1 min-w-[150px]">
+                        <div className="animate-slide-down absolute right-0 top-full z-[60] bg-background-secondary border border-border rounded-lg shadow-lg py-1 min-w-[150px]">
                             <button
                                 onClick={() => { if (account.closed) { onReopen(account.id); } else { onClose(account.id); } setShowMenu(false); }}
                                 className="w-full px-3 py-2 text-left text-sm hover:bg-background-tertiary flex items-center gap-2"

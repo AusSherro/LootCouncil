@@ -147,7 +147,7 @@ export default function ReportsPage() {
                             : 'Exclude categories'}
                     </button>
                     {showExcludeDropdown && (
-                        <div className="absolute right-0 top-full mt-1 bg-background-secondary border border-border rounded-lg shadow-lg z-20 py-2 min-w-[220px] max-h-[60vh] overflow-y-auto">
+                        <div className="animate-slide-down absolute right-0 top-full mt-1 bg-background-secondary border border-border rounded-lg shadow-lg z-20 py-2 min-w-[220px] max-h-[60vh] overflow-y-auto">
                             <div className="px-3 py-1 text-xs text-neutral font-medium">Exclude from all reports</div>
                             {allCategoryNames.length === 0 ? (
                                 <div className="px-3 py-2 text-sm text-neutral">Loading…</div>
@@ -197,30 +197,33 @@ export default function ReportsPage() {
                 ))}
             </div>
 
-            {activeTab === 'spending' && (
-                <SpendingBreakdownTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
-            )}
-            {activeTab === 'top-movers' && (
-                <TopMoversTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
-            )}
-            {activeTab === 'income' && (
-                <IncomeExpenseTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
-            )}
-            {activeTab === 'savings-rate' && (
-                <SavingsRateTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
-            )}
-            {activeTab === 'budget-actual' && (
-                <BudgetVsActualTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
-            )}
-            {activeTab === 'networth' && (
-                <NetWorthTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
-            )}
-            {activeTab === 'payees' && (
-                <ByPayeeTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
-            )}
-            {activeTab === 'trends' && (
-                <CategoryTrendsTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
-            )}
+            {/* Keyed so each report fades in when its tab is picked */}
+            <div key={activeTab} className="animate-fade-in">
+                {activeTab === 'spending' && (
+                    <SpendingBreakdownTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
+                )}
+                {activeTab === 'top-movers' && (
+                    <TopMoversTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
+                )}
+                {activeTab === 'income' && (
+                    <IncomeExpenseTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
+                )}
+                {activeTab === 'savings-rate' && (
+                    <SavingsRateTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
+                )}
+                {activeTab === 'budget-actual' && (
+                    <BudgetVsActualTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
+                )}
+                {activeTab === 'networth' && (
+                    <NetWorthTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
+                )}
+                {activeTab === 'payees' && (
+                    <ByPayeeTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
+                )}
+                {activeTab === 'trends' && (
+                    <CategoryTrendsTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
+                )}
+            </div>
         </div>
     );
 }

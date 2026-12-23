@@ -69,17 +69,19 @@ export default function BudgetFlowBar({
       </dl>
 
       {totalPool > 0 && (
-        <div className="h-2 rounded-full overflow-hidden flex bg-background-tertiary" aria-hidden="true">
-          {healthyAssignedPercent > 0 && (
-            <div className="h-full bg-foreground/70" style={{ width: `${healthyAssignedPercent}%` }} />
-          )}
-          {overspentPercent > 0 && (
-            // min width so a few dollars overspent is still visible
-            <div className="h-full bg-danger min-w-1" style={{ width: `${overspentPercent}%` }} />
-          )}
-          {unassignedPercent > 0 && (
-            <div className="h-full bg-success" style={{ width: `${unassignedPercent}%` }} />
-          )}
+        <div className="h-2 rounded-full overflow-hidden bg-background-tertiary" aria-hidden="true">
+          <div className="h-full w-full flex animate-progress-fill">
+            {healthyAssignedPercent > 0 && (
+              <div className="h-full bg-foreground/70 transition-[width] duration-500" style={{ width: `${healthyAssignedPercent}%` }} />
+            )}
+            {overspentPercent > 0 && (
+              // min width so a few dollars overspent is still visible
+              <div className="h-full bg-danger min-w-1 transition-[width] duration-500" style={{ width: `${overspentPercent}%` }} />
+            )}
+            {unassignedPercent > 0 && (
+              <div className="h-full bg-success transition-[width] duration-500" style={{ width: `${unassignedPercent}%` }} />
+            )}
+          </div>
         </div>
       )}
     </section>

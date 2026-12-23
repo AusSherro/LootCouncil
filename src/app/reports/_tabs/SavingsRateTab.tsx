@@ -134,7 +134,7 @@ export default function SavingsRateTab({ currency, excludeCategoryNames }: Props
                         {RANGE_PRESETS.find(p => p.months === months)?.label || `${months} months`}
                     </button>
                     {showRangeDropdown && (
-                        <div className="absolute right-0 top-full mt-1 bg-background-secondary border border-border rounded-lg shadow-lg z-10 py-1 min-w-[140px]">
+                        <div className="animate-slide-down absolute right-0 top-full mt-1 bg-background-secondary border border-border rounded-lg shadow-lg z-10 py-1 min-w-[140px]">
                             {RANGE_PRESETS.map(preset => (
                                 <button
                                     key={preset.months}
