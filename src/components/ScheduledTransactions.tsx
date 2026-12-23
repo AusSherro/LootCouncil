@@ -9,6 +9,7 @@ import { formatCurrency, toLocalDateString } from '@/lib/utils';
 import { useToast } from '@/components/Toast';
 import { useConfirmDialog } from '@/components/ConfirmDialog';
 import ModalDialog from './ModalDialog';
+import { daysUntilDue } from '@/lib/scheduleDates';
 import { revalidateApi, useApi } from '@/lib/useApi';
 
 interface ScheduledTransaction {
@@ -42,14 +43,18 @@ interface Category {
 
 function formatDate(dateStr: string): string {
     const date = new Date(dateStr);
-    return date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
+    return date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
 
-function getDaysUntil(dateStr: string): number {
-    const date = new Date(dateStr);
-    const now = new Date();
-    now.setHours(0, 0, 0, 0);
-    return Math.ceil((date.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+function plural(count: number, unit: string): string {
+    return `${count} ${unit}${count === 1 ? '' : 's'}`;
+}
+
+function describeDue(daysUntil: number): string {
+    if (daysUntil < 0) return `${plural(-daysUntil, 'day')} overdue`;
+    if (daysUntil === 0) return 'Due today';
+    if (daysUntil === 1) return 'Due tomorrow';
+    return `Due in ${plural(daysUntil, 'day')}`;
 }
 
 const frequencyLabels: Record<string, string> = {
@@ -156,7 +161,7 @@ export default function ScheduledTransactions({ compact, limit, onViewAll }: Sch
         return (
             <div>
                 {displayItems.map(item => {
-                    const daysUntil = getDaysUntil(item.nextDueDate);
+                    const daysUntil = daysUntilDue(item.nextDueDate);
                     const isOverdue = daysUntil < 0;
                     const isSoon = daysUntil <= item.reminderDays;
 
@@ -169,7 +174,7 @@ export default function ScheduledTransactions({ compact, limit, onViewAll }: Sch
                                 <div>
                                     <p className="text-sm text-foreground">{item.name}</p>
                                     <p className={`text-xs ${isOverdue ? 'text-danger font-medium' : isSoon ? 'text-warning font-medium' : 'text-neutral'}`}>
-                                        {isOverdue ? 'Overdue' : isSoon ? `Due in ${daysUntil} day${daysUntil === 1 ? '' : 's'}` : formatDate(item.nextDueDate)}
+                                        {isOverdue ? 'Overdue' : isSoon ? describeDue(daysUntil) : formatDate(item.nextDueDate)}
                                     </p>
                                 </div>
                             </div>
@@ -232,7 +237,7 @@ export default function ScheduledTransactions({ compact, limit, onViewAll }: Sch
             ) : (
                 <div className="space-y-2">
                     {scheduled.map(item => {
-                        const daysUntil = getDaysUntil(item.nextDueDate);
+                        const daysUntil = daysUntilDue(item.nextDueDate);
                         const isOverdue = daysUntil < 0;
                         const isSoon = daysUntil <= item.reminderDays && daysUntil >= 0;
 
@@ -286,10 +291,7 @@ export default function ScheduledTransactions({ compact, limit, onViewAll }: Sch
                                         isSoon ? 'text-warning' :
                                         'text-neutral'
                                     }`}>
-                                        {isOverdue ? `${Math.abs(daysUntil)} days overdue` :
-                                         daysUntil === 0 ? 'Due today' :
-                                         daysUntil === 1 ? 'Due tomorrow' :
-                                         `In ${daysUntil} days`}
+                                        {describeDue(daysUntil)}
                                     </p>
                                     <p className="text-xs text-neutral">{formatDate(item.nextDueDate)}</p>
                                 </div>

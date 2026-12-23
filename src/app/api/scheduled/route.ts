@@ -7,7 +7,7 @@ import {
     findOwnedScheduledTransaction,
 } from '@/lib/profileOwnership';
 import { applyCategoryActivityDelta } from '@/lib/budgetHelpers';
-import { calculateNextDueDate } from '@/lib/scheduleDates';
+import { calculateNextDueDate, daysUntilDue } from '@/lib/scheduleDates';
 import { z } from 'zod';
 import {
     boundedText,
@@ -81,11 +81,10 @@ export async function GET(request: NextRequest) {
 
         const upcoming = scheduled
             .filter(s => s.nextDueDate <= cutoff)
-            .map(s => ({
-                ...s,
-                daysUntilDue: Math.ceil((s.nextDueDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)),
-                isOverdue: s.nextDueDate < now,
-            }));
+            .map(s => {
+                const days = daysUntilDue(s.nextDueDate, now);
+                return { ...s, daysUntilDue: days, isOverdue: days < 0 };
+            });
 
         // Fetch account and category names for display
         const accountIds = [...new Set(scheduled.map(s => s.accountId))];
