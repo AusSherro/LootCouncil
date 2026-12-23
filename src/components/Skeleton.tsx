@@ -15,7 +15,7 @@ function SkeletonText({ width = 'w-full', height = 'h-4' }: { width?: string; he
 }
 
 // Card skeleton
-export function SkeletonCard({ children, className = '' }: { children?: ReactNode; className?: string }) {
+function SkeletonCard({ children, className = '' }: { children?: ReactNode; className?: string }) {
     return (
         <div className={`card ${className}`}>
             {children}

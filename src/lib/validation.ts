@@ -115,7 +115,7 @@ export function formatZodError(error: z.ZodError): string {
 }
 
 /** Wraps a schema's error as the standard 400 response. */
-export function validationError(error: z.ZodError): NextResponse {
+function validationError(error: z.ZodError): NextResponse {
     return NextResponse.json({ error: `Invalid request: ${formatZodError(error)}` }, { status: 400 });
 }
 

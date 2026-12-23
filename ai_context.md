@@ -41,7 +41,6 @@ src/
 │   │   │   ├── chat/           # Financial advisor chat
 │   │   │   ├── insights/       # Spending insights
 │   │   │   └── optimize/       # Budget optimization
-│   │   ├── assets/             # Asset value management
 │   │   ├── binance/            # Binance wallet sync
 │   │   ├── budget/             # Budget operations (GET month, POST assign, PUT recalculate)
 │   │   │   ├── auto-assign/    # Auto-assign goal funding (GET preview, POST, DELETE reverse)
@@ -70,7 +69,6 @@ src/
 │   │   │   ├── manage/         # Payee CRUD, merge, rename
 │   │   │   └── similar/        # Find similar payees
 │   │   ├── profiles/           # Profile CRUD (multi-profile)
-│   │   ├── quote/              # Live stock/crypto quotes (Yahoo Finance)
 │   │   ├── reconcile/          # Account reconciliation
 │   │   ├── reports/
 │   │   │   └── advanced/       # Advanced reporting
