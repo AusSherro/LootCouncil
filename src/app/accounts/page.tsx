@@ -23,8 +23,9 @@ interface Account {
     lastReconciled?: string;
 }
 
-// Desktop: Account | Last reconciled | Cleared | Working balance | actions. Mobile: name + balance.
-const ACCOUNT_COLS = 'grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_130px_130px_150px_232px]';
+// Wide: Account | Last reconciled | Cleared | Working balance | actions. Last reconciled drops
+// out first when space is tight; phones show name + balance.
+const ACCOUNT_COLS = 'grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_110px_130px_264px] xl:grid-cols-[minmax(0,1fr)_120px_120px_150px_276px]';
 
 function AccountRow({ account, onReconcile, onClose, onReopen, onDeposit, onTransfer }: {
     account: Account;
@@ -49,7 +50,7 @@ function AccountRow({ account, onReconcile, onClose, onReopen, onDeposit, onTran
                     )}
                 </p>
             </div>
-            <div className="hidden lg:block text-sm text-neutral tabular-nums">
+            <div className="hidden xl:block text-sm text-neutral tabular-nums">
                 {account.lastReconciled ? (
                     <span className="inline-flex items-center gap-1" title={`Last reconciled ${new Date(account.lastReconciled).toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' })}`}>
                         <Lock className="w-3 h-3" aria-hidden="true" />
@@ -106,7 +107,7 @@ function AccountTable({ title, accounts, total, rowProps }: {
             <SectionHeading title={title} />
             <div className={`hidden lg:grid ${ACCOUNT_COLS} gap-x-3 px-4 py-2 text-[0.8125rem] text-neutral`}>
                 <div>Account</div>
-                <div>Reconciled</div>
+                <div className="hidden xl:block">Reconciled</div>
                 <div className="text-right">Cleared</div>
                 <div className="text-right">Working balance</div>
                 <div />
@@ -116,7 +117,7 @@ function AccountTable({ title, accounts, total, rowProps }: {
                 {total !== undefined && (
                     <div className={`lc-table-row ${ACCOUNT_COLS} border-b-0 bg-background-tertiary/60`}>
                         <div className="font-semibold text-foreground">Total</div>
-                        <div className="hidden lg:block" />
+                        <div className="hidden xl:block" />
                         <div className="hidden lg:block" />
                         <div className={`text-right font-semibold tabular-nums ${total < 0 ? 'text-danger' : 'text-foreground'}`}>
                             <span className="ledger-total">{formatCurrency(total)}</span>

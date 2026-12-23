@@ -13,6 +13,7 @@ import {
     Tooltip,
     Legend,
 } from 'recharts';
+import { formatAxisDollars, formatDollars } from '@/lib/utils';
 import ChartTooltip from '@/components/ChartTooltip';
 import { NET_WORTH_COLORS } from '@/lib/chartColors';
 
@@ -270,16 +271,13 @@ export default function NetWorthTab({ currency, excludeCategoryNames: _excludeCa
                                 fontSize={11}
                                 tickLine={false}
                                 axisLine={false}
-                                tickFormatter={(value) => {
-                                    if (Math.abs(value) >= 1000) return `$${(value / 1000).toFixed(0)}k`;
-                                    return `$${value.toFixed(0)}`;
-                                }}
+                                tickFormatter={(value) => formatAxisDollars(value, currency)}
                             />
                             <Tooltip
                                 content={
                                     <ChartTooltip
                                         currency={currency}
-                                        formatValue={(value) => `$${value.toLocaleString('en-AU', { minimumFractionDigits: 2 })}`}
+                                        formatValue={(value) => formatDollars(value, currency)}
                                         labelFormatter={(label) => label}
                                     />
                                 }

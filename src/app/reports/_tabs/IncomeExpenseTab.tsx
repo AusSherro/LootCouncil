@@ -14,6 +14,7 @@ import {
     Legend,
 } from 'recharts';
 import { useRouter } from 'next/navigation';
+import { formatAxisDollars, formatDollars } from '@/lib/utils';
 import ChartTooltip from '@/components/ChartTooltip';
 import { RECONCILIATION_ADJUSTMENT_PAYEE } from '@/lib/budgetUtils';
 
@@ -215,16 +216,16 @@ export default function IncomeExpenseTab({ currency, excludeCategoryNames }: Pro
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="card">
                     <p className="text-sm text-neutral mb-1">Avg Monthly Income</p>
-                    <p className="text-2xl font-bold text-foreground">${avgIncome.toFixed(0)}</p>
+                    <p className="text-2xl font-bold text-foreground">{formatDollars(avgIncome, currency, { whole: true })}</p>
                 </div>
                 <div className="card">
                     <p className="text-sm text-neutral mb-1">Avg Monthly Expense</p>
-                    <p className="text-2xl font-bold text-foreground">${avgExpense.toFixed(0)}</p>
+                    <p className="text-2xl font-bold text-foreground">{formatDollars(avgExpense, currency, { whole: true })}</p>
                 </div>
                 <div className="card">
                     <p className="text-sm text-neutral mb-1">Avg Monthly Savings</p>
                     <p className={`text-2xl font-bold ${avgNet >= 0 ? 'text-success' : 'text-danger'}`}>
-                        ${Math.abs(avgNet).toFixed(0)}
+                        {formatDollars(avgNet, currency, { whole: true })}
                         <span className="text-sm font-normal text-neutral ml-1">
                             ({avgIncome > 0 ? ((avgNet / avgIncome) * 100).toFixed(0) : 0}% rate)
                         </span>
@@ -257,13 +258,13 @@ export default function IncomeExpenseTab({ currency, excludeCategoryNames }: Pro
                                     fontSize={11}
                                     tickLine={false}
                                     axisLine={false}
-                                    tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`}
+                                    tickFormatter={(value) => formatAxisDollars(value, currency)}
                                 />
                                 <Tooltip
                                     content={
                                         <ChartTooltip
                                             currency={currency}
-                                            formatValue={(value) => `$${value.toFixed(2)}`}
+                                            formatValue={(value) => formatDollars(value, currency)}
                                         />
                                     }
                                     cursor={{ fill: 'var(--gold)', fillOpacity: 0.06 }}
@@ -310,10 +311,10 @@ export default function IncomeExpenseTab({ currency, excludeCategoryNames }: Pro
                                     title="View transactions for this month"
                                 >
                                     <td className="py-2 px-3 text-foreground">{row.month}</td>
-                                    <td className="py-2 px-3 text-right text-foreground">${row.income.toFixed(2)}</td>
-                                    <td className="py-2 px-3 text-right text-foreground">${row.expense.toFixed(2)}</td>
+                                    <td className="py-2 px-3 text-right text-foreground">{formatDollars(row.income, currency)}</td>
+                                    <td className="py-2 px-3 text-right text-foreground">{formatDollars(row.expense, currency)}</td>
                                     <td className={`py-2 px-3 text-right font-medium ${row.net >= 0 ? 'text-success' : 'text-danger'}`}>
-                                        ${row.net.toFixed(2)}
+                                        {formatDollars(row.net, currency)}
                                     </td>
                                 </tr>
                             ))}

@@ -16,7 +16,7 @@ import {
     ReferenceLine,
 } from 'recharts';
 import ChartTooltip from '@/components/ChartTooltip';
-import { formatCurrency } from '@/lib/utils';
+import { formatCurrency, formatDollars } from '@/lib/utils';
 
 interface SavingsRow {
     month: string;
@@ -208,7 +208,7 @@ export default function SavingsRateTab({ currency, excludeCategoryNames }: Props
                                             currency={currency}
                                             formatValue={(value, name) => {
                                                 if (name === 'savingsRate') return `${typeof value === 'number' ? value.toFixed(1) : value}%`;
-                                                return typeof value === 'number' ? `$${value.toFixed(2)}` : String(value);
+                                                return typeof value === 'number' ? formatDollars(value, currency) : String(value);
                                             }}
                                         />
                                     }

@@ -13,6 +13,7 @@ import {
     Tooltip,
 } from 'recharts';
 import { useRouter } from 'next/navigation';
+import { formatAxisDollars, formatDollars } from '@/lib/utils';
 import ChartTooltip from '@/components/ChartTooltip';
 
 interface PayeeSpendingData {
@@ -109,13 +110,13 @@ export default function ByPayeeTab({ currency, excludeCategoryNames }: Props) {
                         <ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{ width: 1, height: 1 }}>
                             <BarChart data={data.slice(0, 15)} layout="vertical">
                                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.5} />
-                                <XAxis type="number" stroke="var(--neutral)" fontSize={11} tickLine={false} tickFormatter={(value) => `$${value}`} />
+                                <XAxis type="number" stroke="var(--neutral)" fontSize={11} tickLine={false} tickFormatter={(value) => formatAxisDollars(value, currency)} />
                                 <YAxis type="category" dataKey="payee" stroke="var(--neutral)" fontSize={11} width={120} tickLine={false} />
                                 <Tooltip
                                     content={
                                         <ChartTooltip
                                             currency={currency}
-                                            formatValue={(value, name) => [name === 'total' ? 'Total Spent' : name, `$${typeof value === 'number' ? value.toFixed(2) : value}`].reverse().join('')}
+                                            formatValue={(value, name) => [name === 'total' ? 'Total Spent' : name, formatDollars(value, currency)].reverse().join('')}
                                         />
                                     }
                                     cursor={{ fill: 'var(--gold)', fillOpacity: 0.06 }}
@@ -162,7 +163,7 @@ export default function ByPayeeTab({ currency, excludeCategoryNames }: Props) {
                                     >
                                         <td className="py-2 px-3 text-foreground">{row.payee}</td>
                                         <td className="py-2 px-3 text-right text-neutral">{row.count}</td>
-                                        <td className="py-2 px-3 text-right text-foreground">${row.total.toFixed(2)}</td>
+                                        <td className="py-2 px-3 text-right text-foreground">{formatDollars(row.total, currency)}</td>
                                     </tr>
                                 );
                             })}

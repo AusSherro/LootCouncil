@@ -13,6 +13,7 @@ import {
     Tooltip,
     Legend,
 } from 'recharts';
+import { formatAxisDollars, formatDollars } from '@/lib/utils';
 import ChartTooltip from '@/components/ChartTooltip';
 import { SERIES } from '@/lib/chartColors';
 
@@ -112,12 +113,12 @@ export default function CategoryTrendsTab({ currency, excludeCategoryNames }: Pr
                             <LineChart data={data}>
                                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.5} />
                                 <XAxis dataKey="month" stroke="var(--neutral)" fontSize={11} tickLine={false} />
-                                <YAxis stroke="var(--neutral)" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value}`} />
+                                <YAxis stroke="var(--neutral)" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(value) => formatAxisDollars(value, currency)} />
                                 <Tooltip
                                     content={
                                         <ChartTooltip
                                             currency={currency}
-                                            formatValue={(value) => `$${typeof value === 'number' ? value.toFixed(2) : value}`}
+                                            formatValue={(value) => formatDollars(value, currency)}
                                         />
                                     }
                                     cursor={{ stroke: 'var(--gold)', strokeOpacity: 0.3, strokeDasharray: '4 3' }}
