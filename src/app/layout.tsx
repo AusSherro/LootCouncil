@@ -50,14 +50,13 @@ export default function RootLayout({
     })();
   `;
 
+  // Font variables sit on <html> because the Tailwind theme reads them at :root
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" className={`dark ${publicSans.variable} ${bricolage.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body
-        className={`${publicSans.variable} ${bricolage.variable} ${geistMono.variable} antialiased`}
-      >
+      <body className="antialiased">
         <ToastProvider>
           <ProfileProvider>
             <DataProvider>
