@@ -9,6 +9,8 @@ import { DELETE as disconnect, GET as getStatus, POST as saveToken, PUT as saveL
 import { POST as syncRoute } from '@/app/api/up/sync/route';
 import { GET as getReviews, POST as resolve } from '@/app/api/up/review/route';
 import { GET as getTransactions } from '@/app/api/transactions/route';
+import { PATCH as patchTransaction } from '@/app/api/transactions/[id]/route';
+import { POST as autoCategorize } from '@/app/api/transactions/auto-categorize/route';
 
 const API = 'https://api.up.com.au/api/v1';
 const TOKEN = 'up:test:token';
@@ -233,6 +235,40 @@ describe('Up sync', () => {
         const path = '/api/transactions?needsCategory=true&hideReconciliationAdjustments=true';
         const list = await (await getTransactions(request(path))).json();
         expect(list.transactions.map((t: { payee: string | null }) => t.payee)).toEqual([null, 'Mystery']);
+    });
+
+    it('learns categories from past purchases, for new imports and existing ones', async () => {
+        const group = await prisma.categoryGroup.create({ data: { name: 'Home', profileId } });
+        const [food, rent] = await Promise.all(['Food', 'Rent'].map(name =>
+            prisma.category.create({ data: { name, groupId: group.id } })));
+        await type('2026-10-01', -1000, 'Harris Farm', { categoryId: food.id });
+        await type('2026-10-08', -1100, 'Harris Farm', { categoryId: food.id });
+        await type('2026-10-09', 5000, 'Flatmate', { categoryId: rent.id });
+        bank = [
+            { id: 'h', day: '2026-12-02', cents: -2000, payee: 'Harris Farm Markets' },
+            { id: 'l1', day: '2026-12-03', cents: -60000, payee: 'Landlord Group' },
+            { id: 'l2', day: '2026-12-10', cents: -60000, payee: 'Landlord Group' },
+            { id: 'in', day: '2026-12-11', cents: 5000, payee: 'Flatmate' },
+        ];
+        await connect();
+        expect(await sync()).toMatchObject({ imported: 4, categorized: 1 });
+
+        const autoCategorise = async () =>
+            (await (await autoCategorize(request('/api/transactions/auto-categorize', 'POST'))).json()).applied;
+        expect(await autoCategorise()).toBe(0);
+
+        // Sorting one by hand teaches the rest.
+        const [first] = await prisma.transaction.findMany({ where: { accountId, payee: 'Landlord Group' }, orderBy: { date: 'asc' } });
+        await patchTransaction(request(`/api/transactions/${first.id}`, 'PATCH', { categoryId: rent.id }), {
+            params: Promise.resolve({ id: first.id }),
+        });
+        expect(await autoCategorise()).toBe(1);
+        const december = (await ledger()).filter(t => t.date >= new Date('2026-12-01'));
+        expect(december.map(t => t.categoryId)).toEqual([food.id, rent.id, rent.id, null]);
+        const budget = await prisma.monthlyBudget.findUniqueOrThrow({
+            where: { month_categoryId: { month: '2026-12', categoryId: rent.id } },
+        });
+        expect(budget.available).toBe(-120000);
     });
 
     it('saves nothing when a page fails, then catches up', async () => {

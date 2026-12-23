@@ -1,6 +1,6 @@
 'use client';
 
-import { ScrollText, Plus, Search, Filter, Check, RefreshCw, Calendar, CircleHelp, Upload, Download, CheckSquare, Square, Trash2, Tag, Inbox, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ScrollText, Plus, Search, Filter, Check, RefreshCw, Calendar, CircleHelp, Upload, Download, CheckSquare, Square, Trash2, Tag, Inbox, ChevronLeft, ChevronRight, Wand2 } from 'lucide-react';
 import { useState, useEffect, useCallback, useRef, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import TransactionForm from '@/components/TransactionForm';
@@ -574,6 +574,26 @@ function TransactionsPageContent() {
         }
     }, [categories, mutateTransactions, showToast]);
 
+    const [autoCategorising, setAutoCategorising] = useState(false);
+    async function handleAutoCategorise() {
+        setAutoCategorising(true);
+        try {
+            const res = await fetch('/api/transactions/auto-categorize', { method: 'POST' });
+            if (!res.ok) throw new Error('Server returned an error');
+            const { applied } = await res.json();
+            showToast(applied === 0
+                ? 'No past transactions to go by. Categorise one from a payee, then try again.'
+                : `Categorised ${applied} transaction${applied === 1 ? '' : 's'}`,
+            applied === 0 ? 'info' : 'success');
+            await revalidateApi();
+        } catch (err) {
+            console.error('Auto-categorise failed:', err);
+            showToast('Could not categorise the transactions. Please try again.', 'error');
+        } finally {
+            setAutoCategorising(false);
+        }
+    }
+
     const filteredTransactions = transactions;
 
     // Keyboard shortcuts
@@ -780,6 +800,17 @@ function TransactionsPageContent() {
             {activeTab !== 'scheduled' && (
             <>
             <UpReviewPanel currency={currency} />
+            {needsCategoryTab && needsCategoryCount > 0 && (
+                <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <p className="text-sm text-neutral">
+                        Purchases can take the category you usually give that payee. Money in is left for you.
+                    </p>
+                    <button onClick={handleAutoCategorise} disabled={autoCategorising} className="btn btn-secondary flex-shrink-0">
+                        <Wand2 className="w-4 h-4" />
+                        {autoCategorising ? 'Categorising…' : 'Use past categories'}
+                    </button>
+                </div>
+            )}
 
             {/* Search & Filter Bar */}
             <div className="flex items-center gap-2 sm:gap-4 mb-4">
