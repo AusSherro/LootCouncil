@@ -7,8 +7,8 @@ import { idString, parseBody } from '@/lib/validation';
 
 const resolveSchema = z.object({
     id: idString,
-    /** The entry it is the same as, or null to import it as a new transaction. */
-    transactionId: idString.nullable(),
+    /** The entry (or two) it is the same as. Empty to import it as a new transaction. */
+    transactionIds: z.array(idString).max(2),
 });
 
 // GET - Up transactions that might already be in the ledger
@@ -22,6 +22,6 @@ export const POST = withErrorHandler(async (request: NextRequest) => {
     const profileId = await getProfileId(request);
     const parsed = await parseBody(request, resolveSchema);
     if (!parsed.success) return parsed.response;
-    const error = await resolveReview(profileId, parsed.data.id, parsed.data.transactionId);
+    const error = await resolveReview(profileId, parsed.data.id, parsed.data.transactionIds);
     return error ? NextResponse.json({ error }, { status: 409 }) : NextResponse.json({ success: true });
 }, 'Resolve Up match');

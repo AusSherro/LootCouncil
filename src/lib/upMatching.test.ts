@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decideMatches, samePayee, type MatchableTransaction } from './upMatching';
+import { decideMatches, findPairs, samePayee, type MatchableTransaction } from './upMatching';
 
 function row(id: string, day: string, amount: number, payee: string | null): MatchableTransaction {
     return { id, date: new Date(`${day}T00:00:00.000Z`), amount, payee };
@@ -51,6 +51,20 @@ describe('decideMatches', () => {
             [row('typed', '2026-12-10', -450, 'Cafe')],
         );
         expect([...decisions.values()].filter(decision => decision.kind === 'match')).toHaveLength(0);
+    });
+});
+
+describe('findPairs', () => {
+    const transfer = row('up', '2026-12-10', 190000, 'Transfer');
+
+    it('finds two entries that add up, and nothing looser', () => {
+        const rent = row('rent', '2026-12-10', 150000, 'Rent');
+        const food = row('food', '2026-12-11', 40000, 'Food');
+        expect(findPairs(transfer, [rent, food])).toEqual([[rent, food]]);
+        expect(findPairs(transfer, [rent, { ...food, amount: 40001 }])).toEqual([]);
+        expect(findPairs(transfer, [rent, { ...food, date: new Date('2026-12-14') }])).toEqual([]);
+        // Money out never makes up part of money in.
+        expect(findPairs(transfer, [row('in', '2026-12-10', 200000, 'A'), row('out', '2026-12-10', -10000, 'B')])).toEqual([]);
     });
 });
 

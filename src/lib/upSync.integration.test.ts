@@ -92,6 +92,12 @@ const type = async (day: string, amount: number, payee: string, extra: { categor
     });
 };
 
+const answer = (id: string, ...transactionIds: string[]) =>
+    resolve(request('/api/up/review', 'POST', { id, transactionIds }));
+
+const candidateIds = (review: { candidates: { id: string }[][] }) =>
+    review.candidates.map(entries => entries.map(entry => entry.id));
+
 const ledger = () => prisma.transaction.findMany({ where: { accountId }, orderBy: { date: 'asc' } });
 
 async function expectBalances(balance: number, clearedBalance: number) {
@@ -190,17 +196,36 @@ describe('Up sync', () => {
 
         const { reviews } = await (await getReviews(request('/api/up/review'))).json();
         const [two, one] = reviews;
-        expect(one.candidates.map((c: { id: string }) => c.id)).toEqual([typed.id]);
+        expect(candidateIds(one)).toEqual([[typed.id]]);
 
-        const answer = (id: string, transactionId: string | null) =>
-            resolve(request('/api/up/review', 'POST', { id, transactionId }));
+        
         expect((await answer(one.id, typed.id)).status).toBe(200);
         expect((await answer(two.id, typed.id)).status).toBe(409);
-        expect((await answer(two.id, null)).status).toBe(200);
-        expect((await answer(two.id, null)).status).toBe(409);
+        expect((await answer(two.id)).status).toBe(200);
+        expect((await answer(two.id)).status).toBe(409);
         expect((await ledger()).map(t => t.payee)).toEqual(['Coffee', 'Cafe Two']);
         await expectBalances(-900, -900);
         expect(await sync()).toMatchObject({ imported: 0, needsReview: 0 });
+    });
+
+    it('can link one transfer to the two entries it was typed in as', async () => {
+        const rent = await type('2026-12-02', 150000, 'Flatmate rent');
+        const food = await type('2026-12-02', 40000, 'Flatmate food');
+        bank = [{ id: 't', day: '2026-12-03', cents: 190000, payee: 'Transfer from flatmate' }];
+        await connect();
+        expect(await sync()).toMatchObject({ imported: 0, matched: 0, needsReview: 1 });
+
+        const { reviews: [review] } = await (await getReviews(request('/api/up/review'))).json();
+        expect(candidateIds(review)).toHaveLength(1);
+        expect(candidateIds(review)[0].sort()).toEqual([rent.id, food.id].sort());
+        expect((await answer(review.id, rent.id)).status).toBe(409);
+        expect((await answer(review.id, food.id, rent.id)).status).toBe(200);
+        expect(await ledger()).toMatchObject([{ cleared: true }, { cleared: true }]);
+        await expectBalances(190000, 190000);
+
+        // Both entries are spoken for, so an identical transfer is a new one.
+        bank.push({ id: 'u', day: '2026-12-04', cents: 190000, payee: 'Transfer from flatmate' });
+        expect(await sync()).toMatchObject({ imported: 1, needsReview: 0 });
     });
 
     it('does not bring back an import the user deleted', async () => {
