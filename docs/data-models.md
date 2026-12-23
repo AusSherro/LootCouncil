@@ -355,7 +355,7 @@ Stored API credentials (Binance, etc.): `provider`, `apiKey`, `apiSecret`, `enab
 Links one account to one Up account: `accountId` (**unique**, cascades), `upAccountId`, `upAccountName`, `syncFrom`, `lastSyncedAt`, `upBalance` (cents, without pending purchases). The access token is in `ApiIntegration` under provider `up`. Links are not part of backups.
 
 ### UpTransaction
-One row for each settled Up transaction the sync has handled: `linkId`, `upId`, `status` (`imported`, `matched` or `review`), `date`, `amount`, `payee`, `memo`, `transactionId`. The row stays when the ledger transaction is deleted, so it is not imported again. **Unique:** `[linkId, upId]`, `transactionId`.
+One row for each settled Up transaction the sync has handled: `linkId`, `upId`, `status` (`imported`, `matched` or `review`), `date`, `amount`, `payee`, `memo`, `transactionId`. The row stays when the ledger transaction is deleted, so it is not imported again. A transaction matched to two entries has a second row whose `upId` ends in `#2`. **Unique:** `[linkId, upId]`, `transactionId`.
 
 ---
 

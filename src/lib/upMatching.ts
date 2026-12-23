@@ -29,6 +29,21 @@ export function couldBeSame(a: MatchableTransaction, b: MatchableTransaction): b
     return a.amount === b.amount && daysApart(a.date, b.date) <= MATCH_WINDOW_DAYS;
 }
 
+/**
+ * Two entries that together make up one bank transaction, such as a transfer
+ * covering rent and food that was typed in as one entry for each.
+ */
+export function findPairs<T extends MatchableTransaction>(row: MatchableTransaction, entries: readonly T[]): [T, T][] {
+    const parts = entries.filter(entry =>
+        Math.sign(entry.amount) === Math.sign(row.amount)
+        && Math.abs(entry.amount) < Math.abs(row.amount)
+        && daysApart(row.date, entry.date) <= MATCH_WINDOW_DAYS);
+    return parts.flatMap((first, index) => parts
+        .slice(index + 1)
+        .filter(second => first.amount + second.amount === row.amount && daysApart(first.date, second.date) <= 1)
+        .map((second): [T, T] => [first, second]));
+}
+
 function normalisePayee(payee: string | null): string {
     return (payee ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
 }
@@ -80,7 +95,9 @@ export function decideMatches(
         && undecided.filter(row => couldBeSame(row, b)).length === 1);
 
     for (const row of openIncoming) {
-        const resembles = openExisting.some(entry => couldBeSame(row, entry));
+        // Two amounts can add up by chance, so a pair is always left for the user.
+        const resembles = openExisting.some(entry => couldBeSame(row, entry))
+            || findPairs(row, openExisting).length > 0;
         decisions.set(row.id, { kind: resembles ? 'review' : 'new' });
     }
     return decisions;

@@ -3,7 +3,7 @@ import prisma from '@/lib/prisma';
 import { loadHistoryPicker, loadRuleMatcher } from '@/lib/categorise';
 import { createImportedTransaction } from '@/lib/importTransaction';
 import { fetchUpAccounts, fetchUpTransactions, UpApiError, type UpBankTransaction } from '@/lib/upApi';
-import { couldBeSame, decideMatches, MATCH_WINDOW_DAYS } from '@/lib/upMatching';
+import { couldBeSame, decideMatches, findPairs, MATCH_WINDOW_DAYS, type MatchableTransaction } from '@/lib/upMatching';
 
 /**
  * Pulls settled transactions from Up into the linked account.
@@ -199,16 +199,20 @@ export async function listReviews(linkId: string) {
     if (reviews.length === 0) return [];
     const entries = await findUnlinkedEntries(prisma, reviews[0].link.accountId, reviews);
     return reviews.map(({ id, date, amount, payee, memo }) => ({
-        id, date, amount, payee, memo,
-        candidates: entries.filter(entry => couldBeSame({ id, date, amount, payee }, entry)),
+        id, date, amount, payee, memo, candidates: findCandidates({ id, date, amount, payee }, entries),
     }));
 }
 
+/** Each candidate is the entry, or the two entries, a bank transaction might be. */
+function findCandidates<T extends MatchableTransaction>(row: MatchableTransaction, entries: T[]): T[][] {
+    return [...entries.filter(entry => couldBeSame(row, entry)).map(entry => [entry]), ...findPairs(row, entries)];
+}
+
 /**
- * Settle one held-back transaction: link it to `transactionId`, or import it
- * as new when that is null. Returns an error message when it cannot be done.
+ * Settle one held-back transaction: link it to the given entries, or import it
+ * as new when there are none. Returns an error message when it cannot be done.
  */
-export async function resolveReview(profileId: string, reviewId: string, transactionId: string | null): Promise<string | null> {
+export async function resolveReview(profileId: string, reviewId: string, transactionIds: string[]): Promise<string | null> {
     return prisma.$transaction(async tx => {
         const review = await tx.upTransaction.findFirst({
             where: { id: reviewId, status: 'review', link: { account: { profileId } } },
@@ -216,14 +220,28 @@ export async function resolveReview(profileId: string, reviewId: string, transac
         });
         if (!review) return 'That transaction has already been dealt with.';
 
-        if (transactionId) {
+        if (transactionIds.length > 0) {
+            const wanted = new Set(transactionIds);
             const entries = await findUnlinkedEntries(tx, review.link.accountId, [review]);
-            const entry = entries.find(candidate => candidate.id === transactionId);
-            if (!entry || !couldBeSame(review, entry)) {
-                return 'That entry no longer matches this transaction.';
+            const candidate = findCandidates(review, entries).find(group =>
+                group.length === wanted.size && group.every(entry => wanted.has(entry.id)));
+            if (!candidate) return 'That entry no longer matches this transaction.';
+
+            const [first, second] = candidate;
+            for (const entry of candidate) await clearEntry(tx, entry.id);
+            await tx.upTransaction.update({
+                where: { id: review.id },
+                data: { status: 'matched', transactionId: first.id },
+            });
+            if (second) {
+                // A row claims one entry, so the second part gets a row of its own.
+                await tx.upTransaction.create({
+                    data: {
+                        linkId: review.linkId, upId: `${review.upId}#2`, status: 'matched', transactionId: second.id,
+                        date: review.date, amount: second.amount, payee: review.payee, memo: review.memo,
+                    },
+                });
             }
-            await clearEntry(tx, transactionId);
-            await tx.upTransaction.update({ where: { id: review.id }, data: { status: 'matched', transactionId } });
             return null;
         }
 

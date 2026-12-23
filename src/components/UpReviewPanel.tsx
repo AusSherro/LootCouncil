@@ -13,8 +13,18 @@ interface Entry {
     memo: string | null;
 }
 
+interface Candidate extends Entry {
+    category: { name: string } | null;
+}
+
 interface Review extends Entry {
-    candidates: Array<Entry & { category: { name: string } | null }>;
+    /** Each is one entry, or two that add up to the transaction. */
+    candidates: Candidate[][];
+}
+
+function describe(entry: Candidate): string {
+    const name = entry.payee || entry.memo || 'entry with no payee';
+    return `${name}, ${formatDay(entry.date)}${entry.category ? ` (${entry.category.name})` : ''}`;
 }
 
 function formatDay(date: string): string {
@@ -31,13 +41,13 @@ export default function UpReviewPanel({ currency }: { currency: string }) {
     const reviews = data?.reviews ?? [];
     if (reviews.length === 0) return null;
 
-    async function resolve(id: string, transactionId: string | null) {
+    async function resolve(id: string, transactionIds: string[]) {
         setSavingId(id);
         try {
             const res = await fetch('/api/up/review', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id, transactionId }),
+                body: JSON.stringify({ id, transactionIds }),
             });
             if (!res.ok) {
                 const body = await res.json().catch(() => ({}));
@@ -73,19 +83,20 @@ export default function UpReviewPanel({ currency }: { currency: string }) {
                             </span>
                         </div>
                         <div className="mt-2 flex flex-wrap gap-2">
-                            {review.candidates.map(entry => (
+                            {review.candidates.map(entries => (
                                 <button
-                                    key={entry.id}
-                                    onClick={() => resolve(review.id, entry.id)}
+                                    key={entries.map(entry => entry.id).join()}
+                                    onClick={() => resolve(review.id, entries.map(entry => entry.id))}
                                     disabled={savingId !== null}
-                                    className="btn btn-secondary text-sm"
+                                    className="btn btn-secondary text-sm text-left"
                                 >
-                                    Same as {entry.payee || entry.memo || 'entry with no payee'}, {formatDay(entry.date)}
-                                    {entry.category && ` (${entry.category.name})`}
+                                    Same as {entries.map(entry => entries.length > 1
+                                        ? `${describe(entry)} ${formatCurrency(entry.amount, currency)}`
+                                        : describe(entry)).join(' + ')}
                                 </button>
                             ))}
                             <button
-                                onClick={() => resolve(review.id, null)}
+                                onClick={() => resolve(review.id, [])}
                                 disabled={savingId !== null}
                                 className="btn btn-ghost text-sm"
                             >
