@@ -129,6 +129,13 @@ All AI routes return a helpful message instead of failing when `OPENAI_API_KEY` 
 | | POST | `{ token }` | Delta sync: `{ success, serverKnowledge, stats }` |
 | `/api/import/csv` | GET | — | `{ supportedFormats }` |
 | | POST | multipart: `file`, `accountId`, `action` (`preview` or `import`) | Preview rows, or `{ success, imported, skipped, duplicates, total }` |
+| `/api/up` | GET | `?accounts=true` also lists Up's accounts | `{ hasToken, link, needsReview, upAccounts? }` (never the token) |
+| | POST | `{ token }` | Checks the token with Up, saves it, returns `{ upAccounts }` |
+| | PUT | `{ upAccountId, accountId, syncFrom }` | `{ success }`; nothing dated before `syncFrom` is imported |
+| | DELETE | — | `{ success }`; forgets the token, keeps the link and its history |
+| `/api/up/sync` | POST | `{ force? }` | `{ skipped, imported, matched, categorized, needsReview }`; without `force`, skipped within 15 minutes of the last sync |
+| `/api/up/review` | GET | — | `{ reviews }`: Up transactions that may already be in the ledger, each with `candidates` |
+| | POST | `{ id, transactionId }` | `{ success }`; `transactionId: null` imports it as new |
 | `/api/import/backup` | POST | Backup JSON from `/api/export` | `{ success, message, stats, restoredFrom }` — replaces the active profile's data with the backup, in one transaction |
 | `/api/export` | GET | — | File download `loot-council-backup-YYYY-MM-DD.json` with all profile data (integration metadata only, no credentials) |
 | `/api/reset` | DELETE | — | `{ success }` — deletes all data for the active profile |

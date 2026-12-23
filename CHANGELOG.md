@@ -6,6 +6,14 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Up Bank Sync
+
+- **Up Bank connection** in Settings: paste a personal access token, choose the Up account (2Up included), the Loot Council account and an "Import from" date. New settled transactions then arrive whenever the app opens. Pending purchases wait until they settle.
+- Imports are matched to entries typed in by hand; unclear ones are held back under "Already entered?" on Transactions.
+- **Needs a category** tab on Transactions.
+- Fixed transactions with no payee being hidden from the Transactions list while reconciliation adjustments were hidden.
+- Existing databases need the new tables: back up, then run `npx prisma db push` (or `prisma migrate deploy` if you use migrations).
+
 ### Reliability, Accessibility & Responsive Fixes
 
 - Enforced active-profile ownership across transactions, accounts, categories, rules, payees, templates, assets, transfers, Binance sync, budget rebuilds, scheduled processing, and YNAB full/delta imports; payee names are now unique per profile rather than globally.

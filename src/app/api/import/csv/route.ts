@@ -4,7 +4,7 @@ import { nullableId, parseFormBody, uploadedFile } from '@/lib/validation';
 import prisma from '@/lib/prisma';
 import { getProfileId } from '@/lib/profile';
 import { findMatchingRule } from '@/lib/ruleEngine';
-import { applyCategoryActivityDelta } from '@/lib/budgetHelpers';
+import { createImportedTransaction } from '@/lib/importTransaction';
 
 interface CSVRow {
     [key: string]: string;
@@ -171,33 +171,10 @@ export async function POST(request: NextRequest) {
                     continue;
                 }
 
-                // Create the transaction
-                await tx.transaction.create({
-                    data: {
-                        date: t.date,
-                        amount: t.amount,
-                        payee,
-                        memo: memo || null,
-                        accountId,
-                        categoryId,
-                        cleared: true,
-                        approved: false, // Mark as unapproved for review
-                    },
+                await createImportedTransaction(tx, {
+                    accountId, date: t.date, amount: t.amount, payee, memo: memo || null, categoryId,
                 });
-
-                // Update account balance (cleared: true, so update both)
-                await tx.account.update({
-                    where: { id: accountId },
-                    data: {
-                        balance: { increment: t.amount },
-                        clearedBalance: { increment: t.amount },
-                    },
-                });
-
-                if (categoryId) {
-                    await applyCategoryActivityDelta(tx, categoryId, t.date.toISOString().slice(0, 7), t.amount);
-                    categorized++;
-                }
+                if (categoryId) categorized++;
 
                 imported++;
             }

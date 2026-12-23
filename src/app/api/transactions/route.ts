@@ -5,7 +5,7 @@ import prisma from '@/lib/prisma';
 import { withErrorHandler } from '@/lib/apiHandler';
 import { getProfileId } from '@/lib/profile';
 import { findMatchingRule } from '@/lib/ruleEngine';
-import { RECONCILIATION_ADJUSTMENT_PAYEE } from '@/lib/budgetUtils';
+import { RECONCILIATION_ADJUSTMENT_PAYEE, STARTING_BALANCE_PAYEE } from '@/lib/budgetUtils';
 import { applyCategoryActivityDelta } from '@/lib/budgetHelpers';
 import { findOwnedAccount, findOwnedCategory, findOwnedTransaction } from '@/lib/profileOwnership';
 import { findTransferSiblings, reverseDeletedLegActivity, syncTransferSibling, transferEditError } from '@/lib/transferLegs';
@@ -71,6 +71,16 @@ export const GET = withErrorHandler(async (request: NextRequest) => {
             where.categoryId = categoryId;
         }
 
+        // Budget spending or income still waiting for a category. Transfers and
+        // splits have no category of their own, and tracking accounts need none.
+        if (searchParams.get('needsCategory') === 'true') {
+            where.categoryId = null;
+            where.isSplit = false;
+            where.transferId = null;
+            where.account = { profileId, onBudget: true };
+            andFilters.push({ OR: [{ payee: null }, { payee: { not: STARTING_BALANCE_PAYEE } }] });
+        }
+
         if (cleared === 'true') {
             where.cleared = true;
         } else if (cleared === 'false') {
@@ -106,10 +116,12 @@ export const GET = withErrorHandler(async (request: NextRequest) => {
 
         if (hideReconciliationAdjustments) {
             andFilters.push({
-                NOT: {
+                OR: [
+                    // SQL leaves a NULL payee out of NOT (...), so ask for those by name.
+                    { payee: null },
                     // Matches the actual payee created by /api/reconcile.
-                    payee: { contains: RECONCILIATION_ADJUSTMENT_PAYEE },
-                },
+                    { NOT: { payee: { contains: RECONCILIATION_ADJUSTMENT_PAYEE } } },
+                ],
             });
         }
 

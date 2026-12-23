@@ -142,6 +142,7 @@ Most budgeting apps want your data in their cloud and a monthly subscription fee
 <td width="50%" valign="top">
 
 ### ⚡ Smart Automation
+- **Up Bank sync** — new transactions import when the app opens
 - Auto-categorize via payee pattern rules
 - Budget templates — save & reuse setups
 - Quick actions — last month / average / underfunded
