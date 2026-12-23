@@ -19,10 +19,8 @@
   
   /* Semantic Colors */
   --success: #5cb882;
-  --success-muted: #1a4a2e;
   --warning: #d4a540;
   --danger: #d97070;
-  --danger-muted: #7a2020;
   --info: #6a9fd6;
   
   /* Budget Colors */
@@ -36,15 +34,6 @@
   --border-hover: #2d2d40;
   --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.35);
   --shadow-lg: 0 16px 32px -12px rgba(0, 0, 0, 0.4);
-  --shadow-gold: 0 0 24px rgba(201, 160, 78, 0.08);
-  
-  /* Spacing Scale */
-  --space-xs: 0.25rem;   /* 4px */
-  --space-sm: 0.5rem;    /* 8px */
-  --space-md: 1rem;      /* 16px */
-  --space-lg: 1.5rem;    /* 24px */
-  --space-xl: 2rem;      /* 32px */
-  --space-2xl: 3rem;     /* 48px */
   
   /* Radii */
   --radius: 0.5rem;
@@ -71,8 +60,12 @@
   --color-neutral: var(--neutral);
   --color-assigned: var(--assigned);
   --color-border: var(--border);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-public-sans);
+  --font-display: var(--font-bricolage);
   --font-mono: var(--font-geist-mono);
+  --color-rule: var(--border);
+  --color-rule-strong: var(--border-hover);
+  --color-underfunded: var(--warning);
 }
 
 /* ===================================== */
@@ -93,16 +86,13 @@ body {
 /* UTILITY CLASSES                       */
 /* ===================================== */
 
+@layer components {
 .card {
   background: var(--background-secondary);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   padding: 1.5rem;
   transition: border-color 0.2s var(--ease-out-quart), box-shadow 0.2s var(--ease-out-quart);
-}
-
-.card-hover:hover {
-  border-color: var(--border-hover);
 }
 
 .btn {
@@ -161,15 +151,7 @@ body {
   color: var(--foreground);
 }
 
-.btn-danger {
-  background: var(--danger);
-  color: white;
 }
-
-.btn-danger:hover {
-  background: #dc2626;
-}
-
 /* ===================================== */
 /* TYPOGRAPHY                            */
 /* ===================================== */
@@ -184,20 +166,6 @@ body {
 
 .text-negative {
   color: var(--negative);
-}
-
-.text-muted {
-  color: var(--neutral);
-}
-
-/* Heading line-height — tighter for all heading sizes */
-.leading-heading {
-  line-height: 1.2;
-}
-
-/* Prose max-width for long-form text (assistant chat, descriptions) */
-.max-w-prose {
-  max-width: 65ch;
 }
 
 /* ===================================== */
@@ -218,19 +186,9 @@ body {
   to { opacity: 1; }
 }
 
-@keyframes fadeOut {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-
 @keyframes scaleIn {
   from { opacity: 0; transform: scale(0.95); }
   to { opacity: 1; transform: scale(1); }
-}
-
-@keyframes scaleOut {
-  from { opacity: 1; transform: scale(1); }
-  to { opacity: 0; transform: scale(0.95); }
 }
 
 @keyframes slideUp {
@@ -253,16 +211,6 @@ body {
   to { opacity: 0; transform: translateY(16px); }
 }
 
-@keyframes overlayFadeIn {
-  from { background-color: rgba(0, 0, 0, 0); }
-  to { background-color: rgba(0, 0, 0, 0.5); }
-}
-
-@keyframes expandHeight {
-  from { opacity: 0; max-height: 0; }
-  to { opacity: 1; max-height: 500px; }
-}
-
 @keyframes progressFill {
   from { width: 0; }
 }
@@ -271,16 +219,8 @@ body {
   animation: fadeIn 0.3s var(--ease-out-quart);
 }
 
-.animate-fade-out {
-  animation: fadeOut 0.2s var(--ease-out-quart) forwards;
-}
-
 .animate-scale-in {
   animation: scaleIn 0.25s var(--ease-out-expo);
-}
-
-.animate-scale-out {
-  animation: scaleOut 0.15s var(--ease-out-expo) forwards;
 }
 
 .animate-slide-up {
@@ -299,39 +239,54 @@ body {
   animation: slideOutToBottom 0.2s var(--ease-out-expo) forwards;
 }
 
-.animate-overlay {
-  animation: overlayFadeIn 0.25s var(--ease-out-quart) forwards;
-}
-
-.animate-expand {
-  animation: expandHeight 0.3s var(--ease-out-quart);
-  overflow: hidden;
-}
-
 .animate-progress-fill {
   animation: progressFill 0.6s var(--ease-out-expo);
 }
 
-/* Staggered entrance for child elements */
+/* Staggered entrance for child elements. `backwards` (not `forwards`) so no
+   transform is left behind: that would trap menus and fixed overlays inside. */
 .animate-stagger > * {
-  opacity: 0;
-  animation: slideUp 0.3s var(--ease-out-quart) forwards;
+  animation: slideUp 0.35s var(--ease-out-quart) backwards;
 }
-.animate-stagger > *:nth-child(1) { animation-delay: 0ms; }
-.animate-stagger > *:nth-child(2) { animation-delay: 50ms; }
-.animate-stagger > *:nth-child(3) { animation-delay: 100ms; }
-.animate-stagger > *:nth-child(4) { animation-delay: 150ms; }
-.animate-stagger > *:nth-child(5) { animation-delay: 200ms; }
-.animate-stagger > *:nth-child(6) { animation-delay: 250ms; }
+.animate-stagger > *:nth-child(2) { animation-delay: 45ms; }
+.animate-stagger > *:nth-child(3) { animation-delay: 90ms; }
+.animate-stagger > *:nth-child(4) { animation-delay: 135ms; }
+.animate-stagger > *:nth-child(5) { animation-delay: 180ms; }
+.animate-stagger > *:nth-child(n + 6) { animation-delay: 225ms; }
+
+/* Turning the ledger to another month: the title arrives from that side */
+@keyframes pageForward {
+  from { opacity: 0; transform: translateX(16px); }
+}
+@keyframes pageBack {
+  from { opacity: 0; transform: translateX(-16px); }
+}
+.animate-page-forward {
+  animation: pageForward 0.35s var(--ease-out-expo);
+}
+.animate-page-back {
+  animation: pageBack 0.35s var(--ease-out-expo);
+}
+
+/* Ruling a line from left to right (total rules, selected tab) */
+@keyframes ruleOff {
+  from { transform: scaleX(0); }
+}
 
 /* ===================================== */
 /* TABLE STYLES                          */
 /* ===================================== */
 
+@layer components {
 .lc-table-row:not(.hidden) {
   display: grid;
+}
+
+/* Layout lives here (not on :not(.hidden)) so rows using `hidden lg:grid` get it too */
+.lc-table-row {
   align-items: center;
-  padding: 0.75rem 1rem;
+  column-gap: 0.75rem;
+  padding: 0.625rem 1rem;
   border-bottom: 1px solid var(--border);
   transition: background 0.15s var(--ease-out-quart), box-shadow 0.15s var(--ease-out-quart);
 }
@@ -344,10 +299,9 @@ body {
 .table-header {
   background: var(--background-tertiary);
   font-weight: 500;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: 0.8125rem;
   color: var(--neutral);
+}
 }
 
 /* ===================================== */
@@ -390,47 +344,6 @@ body {
     padding-right: 2.5rem;
   }
 }
-
-/* ===================================== */
-/* BADGES                                */
-/* ===================================== */
-
-/* Badge styles */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.25rem 0.625rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  border-radius: 9999px;
-  letter-spacing: 0.01em;
-}
-
-.badge-gold {
-  background: rgba(201, 160, 78, 0.1);
-  color: var(--gold);
-  border: 1px solid rgba(201, 160, 78, 0.2);
-}
-
-.badge-success {
-  background: rgba(92, 184, 130, 0.1);
-  color: var(--success);
-  border: 1px solid rgba(92, 184, 130, 0.2);
-}
-
-.badge-danger {
-  background: rgba(217, 112, 112, 0.1);
-  color: var(--danger);
-  border: 1px solid rgba(217, 112, 112, 0.2);
-}
-
-.badge-info {
-  background: rgba(106, 159, 214, 0.1);
-  color: var(--info);
-  border: 1px solid rgba(106, 159, 214, 0.2);
-}
-
 
 /* ===================================== */
 /* THEME VARIANTS                        */
@@ -518,10 +431,8 @@ body {
   --gold-dark: #b84070;
   --gold-glow: rgba(232, 115, 158, 0.2);
   --success: #82e8a0;
-  --success-muted: #1a4030;
   --warning: #e8b870;
   --danger: #e87272;
-  --danger-muted: #5c1a1a;
   --info: #f0b3cc;
   --positive: #82e8a0;
   --negative: #e87272;
@@ -529,53 +440,51 @@ body {
   --assigned: #d69ecf;
   --shadow: 0 4px 18px -12px rgba(232, 115, 158, 0.1);
   --shadow-lg: 0 22px 44px -24px rgba(232, 115, 158, 0.15);
-  --shadow-gold: 0 0 20px rgba(232, 115, 158, 0.12);
 }
 
+@layer components {
 .theme-kawaii .card {
   background: rgba(42, 20, 32, 0.95);
   border: 1px solid rgba(232, 115, 158, 0.12);
 }
 
-.theme-kawaii .card-hover:hover {
-  border-color: #e8739e;
 }
 
-/* Finance Theme */
+/* Finance Theme — "ledger book"
+   Pale green-grey ruled paper, blue-black ink. Colour is reserved for meaning:
+   green = money available, red = overspent, amber = goal still needs money,
+   pen blue = something you can click. Everything else is ink. */
 .theme-finance {
-  --background: #f6f8fc;
-  --foreground: #0f172a;
-  --background-secondary: #ffffff;
-  --background-tertiary: #eef2f7;
-  --border: #d8e1ec;
-  --border-hover: #bfd0e3;
-  --gold: #2563eb;
-  --gold-light: #60a5fa;
-  --gold-dark: #1d4ed8;
-  --gold-glow: rgba(37, 99, 235, 0.15);
-  --success: #16a34a;
-  --success-muted: #14532d;
-  --warning: #d97706;
-  --danger: #dc2626;
-  --danger-muted: #7f1d1d;
-  --info: #0891b2;
-  --positive: #16a34a;
-  --negative: #dc2626;
-  --neutral: #607084;
-  --assigned: #0f766e;
-  --shadow: 0 4px 18px -12px rgba(15, 23, 42, 0.12);
-  --shadow-lg: 0 22px 44px -24px rgba(15, 23, 42, 0.18);
-  --shadow-gold: 0 0 20px rgba(37, 99, 235, 0.1);
+  --background: #eef1ea;          /* paper */
+  --foreground: #1b2230;          /* ink */
+  --background-secondary: #fbfcf8;/* sheet */
+  --background-tertiary: #e4e9df; /* tinted band: group rows, inputs, chips */
+  --border: #d3dacb;              /* ruling */
+  --border-hover: #b5bfac;        /* heavy ruling */
+  --gold: #2b4c9b;                /* pen blue: actions, focus, selection */
+  --gold-light: #3c5fb5;
+  --gold-dark: #213b7a;
+  --gold-glow: rgba(43, 76, 155, 0.14);
+  --success: #23744f;             /* money green */
+  --warning: #a8650a;             /* underfunded amber (AA on sheet) */
+  --danger: #b42318;              /* ledger red */
+  --info: #2f6b7e;
+  --positive: #23744f;
+  --negative: #b42318;
+  --neutral: #5d6773;             /* muted ink */
+  --assigned: #2b4c9b;
+  --shadow: none;
+  --shadow-lg: 0 18px 40px -24px rgba(27, 34, 48, 0.22);
+  --radius: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.625rem;
 }
 
 /* Finance-specific component overrides */
+@layer components {
 .theme-finance .card {
-  background: #ffffff;
-  border: 1px solid #d8e1ec;
-}
-
-.theme-finance .card-hover:hover {
-  border-color: #2563eb;
+  background: var(--background-secondary);
+  border: 1px solid var(--border);
 }
 
 .theme-finance .btn-primary {
@@ -583,17 +492,90 @@ body {
 }
 
 .theme-finance .btn-secondary {
-  background: #ffffff;
-  border-color: #d8e1ec;
+  background: var(--background-secondary);
+  border-color: var(--border);
 }
 
 .theme-finance .btn-secondary:hover {
-  background: #eef2f7;
-  border-color: #bfd0e3;
+  background: var(--background-tertiary);
+  border-color: var(--border-hover);
 }
 
 .theme-finance .input:focus {
-  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+  box-shadow: 0 0 0 3px var(--gold-glow);
+}
+
+/* Accountant’s double rule: drawn under a final total. Used for Ready to Assign
+   and the budget Total row only, so it keeps its meaning. */
+.ledger-total {
+  position: relative;
+  display: inline-block;
+  padding-bottom: calc(0.125rem + 3px);
+}
+/* The rule is its own element so it can be drawn in after the figure */
+.ledger-total::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-bottom: 3px double currentColor;
+  transform-origin: left;
+  animation: ruleOff 0.5s var(--ease-out-expo) 0.15s backwards;
+}
+
+/* ---------- Ledger vocabulary (shared by every page) ---------- */
+
+/* Page titles: condensed display cut, like a ledger’s printed heading */
+.ledger-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variation-settings: "wdth" 88, "opsz" 72;
+  color: var(--foreground);
+}
+
+/* Section headings sit on a heavier rule, like a ledger’s column head */
+.ledger-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-hover);
+}
+.ledger-heading > h2,
+.ledger-heading > h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  font-variation-settings: "wdth" 92, "opsz" 24;
+  color: var(--foreground);
+}
+
+/* A ruled line item: label, dotted leader, figure */
+.ledger-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.ledger-line > .ledger-leader {
+  flex: 1;
+  min-width: 1rem;
+  border-bottom: 1px dotted var(--border-hover);
+  transform: translateY(-0.3em);
+}
+.ledger-line > .ledger-figure {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Red double margin rule, as on bound ledger paper. Used once: the sidebar edge. */
+.ledger-margin {
+  border-right: 3px double color-mix(in srgb, var(--danger) 40%, transparent);
+}
 }
 
 /* ===================================== */
@@ -651,10 +633,6 @@ body {
   padding-bottom: env(safe-area-inset-bottom, 0);
 }
 
-.safe-area-top {
-  padding-top: env(safe-area-inset-top, 0);
-}
-
 /* ===================================== */
 /* TOUCH & MOBILE ENHANCEMENTS           */
 /* ===================================== */
@@ -681,20 +659,6 @@ body {
   .lc-table-row:active {
     background: var(--background-tertiary);
   }
-}
-
-/* ===================================== */
-/* GOLD COIN SPINNER                     */
-/* ===================================== */
-
-@keyframes coinSpin {
-  0% { transform: rotateY(0deg); }
-  100% { transform: rotateY(360deg); }
-}
-
-.coin-spin {
-  animation: coinSpin 2.4s ease-in-out infinite;
-  transform-style: preserve-3d;
 }
 
 /* ===================================== */
@@ -767,37 +731,7 @@ body {
   animation: goalCheckPop 0.4s var(--ease-out-expo) forwards;
 }
 
-/* ===================================== */
-/* CARD HIERARCHY                        */
-/* ===================================== */
-
-/* Hero card — primary attention-grabbing stat */
-.card-hero {
-  background: var(--background-secondary);
-  border: 1px solid var(--gold-dark);
-  border-radius: var(--radius-xl);
-  padding: 1.5rem;
-  transition: border-color 0.2s var(--ease-out-quart), box-shadow 0.2s var(--ease-out-quart);
-}
-
-.card-hero:hover {
-  border-color: var(--gold);
-  box-shadow: 0 0 20px rgba(201, 160, 78, 0.05);
-}
-
-/* Inset card — nested sub-stats inside a card */
-.card-inset {
-  background: var(--background-tertiary);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 1rem;
-  transition: border-color 0.15s var(--ease-out-quart);
-}
-
-.card-inset:hover {
-  border-color: var(--border-hover);
-}
-
+@layer components {
 /* ===================================== */
 /* TABLE ZEBRA STRIPING                  */
 /* ===================================== */
@@ -812,6 +746,7 @@ body {
 
 .table-row-zebra:hover {
   background: var(--background-tertiary) !important;
+}
 }
 
 /* ===================================== */
@@ -836,14 +771,6 @@ body {
   margin-bottom: 0.5rem;
   padding-bottom: 0.375rem;
   border-bottom: 1px solid var(--border);
-}
-
-/* Recharts custom cursor (vertical hover line) */
-.recharts-cursor-line {
-  stroke: var(--gold);
-  stroke-opacity: 0.3;
-  stroke-width: 1;
-  stroke-dasharray: 4 3;
 }
 
 /* Chart legend styling */
@@ -876,6 +803,7 @@ body {
 
 .sidebar-active-indicator {
   position: absolute;
+  top: 0;
   left: 0;
   width: 2px;
   height: 28px;
@@ -889,6 +817,7 @@ body {
 /* SETTINGS PAGE SECTION CARDS           */
 /* ===================================== */
 
+@layer components {
 .settings-section {
   background: var(--background-secondary);
   border: 1px solid var(--border);
@@ -925,60 +854,30 @@ body {
 .settings-section-body {
   padding: 1.5rem;
 }
-
-/* ===================================== */
-/* STATUS PILL TRANSITIONS               */
-/* ===================================== */
-
-.status-pill {
-  transition: background-color 0.25s var(--ease-out-quart), color 0.25s var(--ease-out-quart), border-color 0.25s var(--ease-out-quart);
 }
 
 /* ===================================== */
 /* THEME FINANCE — COMPONENT OVERRIDES   */
 /* ===================================== */
 
-.theme-finance .card-hero {
-  background: #ffffff;
-  border-color: #2563eb;
-}
-
-.theme-finance .card-hero:hover {
-  border-color: #1d4ed8;
-}
-
-.theme-finance .card-inset {
-  background: #eef2f7;
-  border-color: #d8e1ec;
-}
-
-.theme-finance .card-inset:hover {
-  border-color: #bfd0e3;
-  background: color-mix(in srgb, #eef2f7 90%, #2563eb 3%);
-}
-
+@layer components {
 .theme-finance .chart-tooltip {
-  background: #ffffff;
-  border-color: #d8e1ec;
+  background: var(--background-secondary);
+  border-color: var(--border);
 }
 
 .theme-finance .chart-tooltip-label {
-  color: #2563eb;
-  border-bottom-color: #d8e1ec;
+  color: var(--foreground);
+  border-bottom-color: var(--border);
 }
 
 .theme-finance .sidebar-active-indicator {
-  background: #2563eb;
+  background: var(--gold);
 }
 
 /* ===================================== */
 /* THEME KAWAII — NEW COMPONENT OVERRIDES */
 /* ===================================== */
-
-.theme-kawaii .card-hero {
-  background: rgba(42, 20, 32, 0.95);
-  border-color: #d4366e;
-}
 
 .theme-kawaii .chart-tooltip {
   background: rgba(42, 20, 32, 0.95);
@@ -992,6 +891,7 @@ body {
 .theme-kawaii .sidebar-active-indicator {
   background: #e8739e;
 }
+}
 
 /* ===================================== */
 /* ACCESSIBILITY: REDUCED MOTION         */
@@ -1002,6 +902,7 @@ body {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
@@ -1009,3 +910,65 @@ body {
 }
 
 
+/* ===================================== */
+/* LEDGER TABS                           */
+/* ===================================== */
+/* Tabs read like the index tabs on a ledger: text on a rule, the open one inked in */
+@layer components {
+.ledger-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.ledger-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0 0.625rem;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  position: relative;
+  color: var(--neutral);
+  font-weight: 500;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  transition: color 0.15s;
+}
+.ledger-tab:hover { color: var(--foreground); }
+.ledger-tab[aria-selected="true"] {
+  color: var(--foreground);
+}
+.ledger-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 2px;
+  background: var(--foreground);
+  transform-origin: left;
+  animation: ruleOff 0.3s var(--ease-out-expo);
+}
+}
+
+/* ===================================== */
+/* MODALS                                */
+/* ===================================== */
+@layer components {
+.modal-backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+/* Ledger: the page dims under an ink wash instead of going black */
+.theme-finance .modal-backdrop {
+  background: rgba(27, 34, 48, 0.38);
+  backdrop-filter: blur(1.5px);
+}
+.theme-finance [role="dialog"][aria-modal="true"] {
+  box-shadow: var(--shadow-lg);
+}
+/* Modal titles use the display face, like section headings */
+.theme-finance [role="dialog"] h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-variation-settings: "wdth" 92, "opsz" 24;
+}
+}

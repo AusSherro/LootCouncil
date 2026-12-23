@@ -14,6 +14,7 @@ import {
     Legend,
 } from 'recharts';
 import { useRouter } from 'next/navigation';
+import { formatAxisDollars, formatDollars } from '@/lib/utils';
 import ChartTooltip from '@/components/ChartTooltip';
 
 interface BudgetVsActualData {
@@ -89,7 +90,7 @@ export default function BudgetVsActualTab({ currency, excludeCategoryNames }: Pr
                         {DATE_RANGE_PRESETS.find(p => p.months === months)?.label || 'Custom'}
                     </button>
                     {showRangeDropdown && (
-                        <div className="absolute right-0 top-full mt-1 bg-background-secondary border border-border rounded-lg shadow-lg z-10 py-1 min-w-[140px]">
+                        <div className="animate-slide-down absolute right-0 top-full mt-1 bg-background-secondary border border-border rounded-lg shadow-lg z-10 py-1 min-w-[140px]">
                             {DATE_RANGE_PRESETS.map((preset) => (
                                 <button
                                     key={preset.months}
@@ -113,16 +114,16 @@ export default function BudgetVsActualTab({ currency, excludeCategoryNames }: Pr
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="card">
                     <p className="text-sm text-neutral mb-1">Total Budgeted</p>
-                    <p className="text-2xl font-bold text-foreground">${totals.budgeted.toFixed(0)}</p>
+                    <p className="text-2xl font-bold text-foreground">{formatDollars(totals.budgeted, currency, { whole: true })}</p>
                 </div>
                 <div className="card">
                     <p className="text-sm text-neutral mb-1">Total Spent</p>
-                    <p className="text-2xl font-bold text-danger">${totals.actual.toFixed(0)}</p>
+                    <p className="text-2xl font-bold text-foreground">{formatDollars(totals.actual, currency, { whole: true })}</p>
                 </div>
                 <div className="card">
                     <p className="text-sm text-neutral mb-1">Under/Over Budget</p>
                     <p className={`text-2xl font-bold ${totals.variance >= 0 ? 'text-success' : 'text-danger'}`}>
-                        {totals.variance >= 0 ? '+' : ''}{totals.variance.toFixed(0)}
+                        {formatDollars(totals.variance, currency, { whole: true, showSign: true })}
                     </p>
                 </div>
             </div>
@@ -159,13 +160,13 @@ export default function BudgetVsActualTab({ currency, excludeCategoryNames }: Pr
                                     fontSize={11}
                                     tickLine={false}
                                     axisLine={false}
-                                    tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`}
+                                    tickFormatter={(value) => formatAxisDollars(value, currency)}
                                 />
                                 <Tooltip
                                     content={
                                         <ChartTooltip
                                             currency={currency}
-                                            formatValue={(value) => `$${value.toFixed(2)}`}
+                                            formatValue={(value) => formatDollars(value, currency)}
                                         />
                                     }
                                     cursor={{ fill: 'var(--gold)', fillOpacity: 0.06 }}
@@ -209,10 +210,10 @@ export default function BudgetVsActualTab({ currency, excludeCategoryNames }: Pr
                                 >
                                     <td className="py-2 px-3 text-foreground">{row.categoryName}</td>
                                     <td className="py-2 px-3 text-neutral text-sm">{row.groupName}</td>
-                                    <td className="py-2 px-3 text-right text-foreground">${row.totalBudgeted.toFixed(2)}</td>
-                                    <td className="py-2 px-3 text-right text-danger">${row.totalActual.toFixed(2)}</td>
+                                    <td className="py-2 px-3 text-right text-foreground">{formatDollars(row.totalBudgeted, currency)}</td>
+                                    <td className="py-2 px-3 text-right text-foreground">{formatDollars(row.totalActual, currency)}</td>
                                     <td className={`py-2 px-3 text-right font-medium ${row.variance >= 0 ? 'text-success' : 'text-danger'}`}>
-                                        {row.variance >= 0 ? '+' : ''}${row.variance.toFixed(2)}
+                                        {formatDollars(row.variance, currency, { showSign: true })}
                                     </td>
                                     <td className={`py-2 px-3 text-right text-sm ${row.variancePercent >= 0 ? 'text-success' : 'text-danger'}`}>
                                         {row.variancePercent >= 0 ? '+' : ''}{row.variancePercent.toFixed(0)}%

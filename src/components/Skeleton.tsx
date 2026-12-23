@@ -15,11 +15,22 @@ function SkeletonText({ width = 'w-full', height = 'h-4' }: { width?: string; he
 }
 
 // Card skeleton
-export function SkeletonCard({ children, className = '' }: { children?: ReactNode; className?: string }) {
+function SkeletonCard({ children, className = '' }: { children?: ReactNode; className?: string }) {
     return (
         <div className={`card ${className}`}>
             {children}
         </div>
+    );
+}
+
+// Chart card skeleton — title + plot area, so a loading report never shows an empty box
+export function SkeletonChartCard() {
+    return (
+        <SkeletonCard className="space-y-4">
+            <SkeletonText width="w-48" height="h-5" />
+            <SkeletonText width="w-24" height="h-3" />
+            <Skeleton className="h-72 w-full rounded-lg" />
+        </SkeletonCard>
     );
 }
 

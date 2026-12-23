@@ -184,7 +184,7 @@ export default function ReconciliationModeModal({ isOpen, onClose, onSuccess, ac
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center modal-backdrop p-4">
             <ModalDialog
                 isOpen={isOpen}
                 onClose={onClose}
@@ -246,8 +246,8 @@ export default function ReconciliationModeModal({ isOpen, onClose, onSuccess, ac
                                     {transactions.length} cleared transactions to reconcile
                                 </p>
                                 <div className="flex gap-2">
-                                    <button onClick={selectAll} className="btn btn-ghost text-sm">Select All</button>
-                                    <button onClick={deselectAll} className="btn btn-ghost text-sm">Deselect All</button>
+                                    <button onClick={selectAll} className="btn btn-ghost text-sm">Select all</button>
+                                    <button onClick={deselectAll} className="btn btn-ghost text-sm">Deselect all</button>
                                 </div>
                             </div>
 
@@ -295,7 +295,7 @@ export default function ReconciliationModeModal({ isOpen, onClose, onSuccess, ac
                         <div className="text-center py-8">
                             <Check className="w-16 h-16 text-success mx-auto mb-4" />
                             <h3 className="text-xl font-bold text-foreground mb-2">
-                                {selectedIds.size > 0 ? 'Transactions Marked' : 'Ready to Finalize'}
+                                {selectedIds.size > 0 ? 'Transactions marked' : 'Ready to finalize'}
                             </h3>
                             <p className="text-neutral mb-6">
                                 {selectedIds.size > 0

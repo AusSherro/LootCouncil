@@ -41,7 +41,6 @@ src/
 │   │   │   ├── chat/           # Financial advisor chat
 │   │   │   ├── insights/       # Spending insights
 │   │   │   └── optimize/       # Budget optimization
-│   │   ├── assets/             # Asset value management
 │   │   ├── binance/            # Binance wallet sync
 │   │   ├── budget/             # Budget operations (GET month, POST assign, PUT recalculate)
 │   │   │   ├── auto-assign/    # Auto-assign goal funding (GET preview, POST, DELETE reverse)
@@ -70,7 +69,6 @@ src/
 │   │   │   ├── manage/         # Payee CRUD, merge, rename
 │   │   │   └── similar/        # Find similar payees
 │   │   ├── profiles/           # Profile CRUD (multi-profile)
-│   │   ├── quote/              # Live stock/crypto quotes (Yahoo Finance)
 │   │   ├── reconcile/          # Account reconciliation
 │   │   ├── reports/
 │   │   │   └── advanced/       # Advanced reporting
@@ -550,7 +548,7 @@ Theme is stored in `localStorage` as `loot-council-theme`.
 ## 📱 Mobile Support
 
 - Breakpoint: `md:` (768px) for the desktop sidebar (`hidden md:flex`)
-- Mobile gets the bottom nav (`MobileNav`, `md:hidden`): Budget, Transactions, Accounts, Reports, Settings
+- Mobile gets the bottom nav (`MobileNav`, `md:hidden`): Budget, Transactions, Accounts, Reports, and a More sheet with Overview, Investments, FIRE, Assistant and Settings
 - Main content has `pt-16 md:pt-0 pb-20 md:pb-0` for mobile chrome
 
 ---

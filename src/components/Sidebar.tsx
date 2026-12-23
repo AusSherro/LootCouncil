@@ -2,14 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Wallet, ChevronDown, Check, User } from 'lucide-react';
+import { ChevronDown, Check, User } from 'lucide-react';
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { navigation, settingsItem } from '@/lib/navigation';
 import { useProfile } from '@/components/ProfileProvider';
 
 export default function Sidebar() {
     const pathname = usePathname();
-    const { profiles, activeProfile, switchProfile } = useProfile();
+    const { profiles, activeProfile, switchProfile, loading: profilesLoading } = useProfile();
     const [showProfileMenu, setShowProfileMenu] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
     const navRef = useRef<HTMLElement>(null);
@@ -39,7 +39,7 @@ export default function Sidebar() {
             if (!target) return;
             const navRect = navEl.getBoundingClientRect();
             const targetRect = target.getBoundingClientRect();
-            setIndicatorY(targetRect.top - navRect.top + (targetRect.height - 32) / 2);
+            setIndicatorY(targetRect.top - navRect.top + (targetRect.height - 28) / 2);
         };
 
         const rafId = requestAnimationFrame(update);
@@ -66,35 +66,34 @@ export default function Sidebar() {
     }, []);
 
     return (
-        <aside className="hidden md:flex w-64 bg-background-secondary border-r border-border flex-col">
+        <aside className="hidden md:flex w-64 bg-background-secondary ledger-margin flex-col">
             {/* Logo */}
-            <Link href="/" className="h-16 flex items-center gap-3 px-5 border-b border-border hover:bg-background-tertiary/50 transition-colors">
-                <div className="w-10 h-10 rounded-lg bg-primary/15 flex items-center justify-center">
-                    <Wallet className="w-5 h-5 text-primary" />
-                </div>
-                <div>
-                    <h1 className="font-medium text-lg text-gold">Loot Council</h1>
-                    <p className="text-xs text-neutral">Personal Finance</p>
-                </div>
+            {/* Wordmark only: the name is a nod, not a theme */}
+            <Link href="/" className="h-16 flex items-center px-6 border-b border-border">
+                <span className="font-display text-xl font-semibold text-foreground" style={{ fontVariationSettings: '"wdth" 88, "opsz" 32' }}>
+                    Loot Council
+                </span>
             </Link>
 
             {/* Profile Switcher */}
             <div className="px-3 pt-3 pb-1" ref={menuRef}>
                 <button
                     onClick={() => setShowProfileMenu(!showProfileMenu)}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-lg bg-background-tertiary/50 hover:bg-background-tertiary transition-colors"
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-background-tertiary transition-colors"
                 >
-                    <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center">
-                        <User className="w-3.5 h-3.5 text-primary" />
+                    <div className="w-6 h-6 rounded-full bg-foreground/10 flex items-center justify-center">
+                        <User className="w-3.5 h-3.5 text-foreground" />
                     </div>
                     <span className="flex-1 text-left text-sm font-medium text-foreground truncate">
-                        {activeProfile?.name || 'Select Profile'}
+                        {activeProfile?.name ?? (profilesLoading
+                            ? <span className="block h-4 w-20 rounded skeleton-shimmer" aria-label="Loading profile" />
+                            : 'Select Profile')}
                     </span>
                     <ChevronDown className={`w-4 h-4 text-neutral transition-transform ${showProfileMenu ? 'rotate-180' : ''}`} />
                 </button>
 
                 {showProfileMenu && profiles.length > 1 && (
-                    <div className="mt-1 py-1 bg-background-secondary border border-border rounded-lg shadow-lg z-50">
+                    <div className="animate-slide-down mt-1 py-1 bg-background-secondary border border-border rounded-lg shadow-lg z-50">
                         {profiles.map((profile) => (
                             <button
                                 key={profile.id}
@@ -140,11 +139,11 @@ export default function Sidebar() {
                             data-nav-item
                             className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all ${
                                 isActive
-                                    ? 'bg-primary/8 text-primary font-medium'
+                                    ? 'bg-background-tertiary text-foreground font-medium'
                                     : 'text-neutral hover:text-foreground hover:bg-background-tertiary/50'
                             }`}
                         >
-                            <Icon className={`w-5 h-5 ${isActive ? 'text-primary' : ''}`} />
+                            <Icon className={`w-[18px] h-[18px] ${isActive ? 'text-foreground' : ''}`} />
                             <span className="text-sm">{item.name}</span>
                         </Link>
                     );
@@ -161,11 +160,11 @@ export default function Sidebar() {
                                 data-nav-item
                                 className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all ${
                                     isActive
-                                        ? 'bg-primary/8 text-primary font-medium'
+                                        ? 'bg-background-tertiary text-foreground font-medium'
                                         : 'text-neutral hover:text-foreground hover:bg-background-tertiary/50'
                                 }`}
                             >
-                                <Icon className={`w-5 h-5 ${isActive ? 'text-primary' : ''}`} />
+                                <Icon className={`w-[18px] h-[18px] ${isActive ? 'text-foreground' : ''}`} />
                                 <span className="text-sm">{settingsItem.name}</span>
                             </Link>
                         );

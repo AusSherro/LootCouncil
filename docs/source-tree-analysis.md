@@ -47,7 +47,6 @@ api/
 │   ├── chat/route.ts              # Financial advisor chat
 │   ├── insights/route.ts          # Spending insights
 │   └── optimize/route.ts          # Budget optimization suggestions
-├── assets/route.ts                # Asset value management
 ├── binance/route.ts               # Binance wallet sync
 ├── budget/                        # Budget operations
 │   ├── route.ts                   # GET month data, POST assign, PUT recalculate activity/available
@@ -79,7 +78,6 @@ api/
 │   ├── manage/route.ts            # Merge, rename, delete
 │   └── similar/route.ts           # Find similar payees
 ├── profiles/route.ts              # Profile CRUD (multi-profile)
-├── quote/route.ts                 # Live stock/crypto quotes (Yahoo Finance)
 ├── reconcile/route.ts             # Account reconciliation
 ├── reports/
 │   └── advanced/route.ts          # Advanced reporting datasets
@@ -111,6 +109,7 @@ app/
 ├── reports/page.tsx               # 📊 Reports (8 tabs with drill-down)
 ├── reports/_tabs/                 #    One file per report tab (8 files)
 ├── investments/page.tsx           # 📈 Investments (portfolio, lots, allocation)
+│   └── _components/               # Tabs, dialogs and shared types for Investments
 ├── fire/page.tsx                  # 🔥 FIRE Calculator (projections, sliders)
 ├── assistant/page.tsx             # 🤖 AI Assistant (chat interface)
 └── settings/page.tsx              # ⚙️ Settings (theme, import/export, rules)

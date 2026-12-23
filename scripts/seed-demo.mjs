@@ -12,7 +12,7 @@ const filePath = url.slice('file:'.length);
 const prisma = new PrismaClient({
     adapter: new PrismaBetterSqlite3({
         url: `file:${path.isAbsolute(filePath) ? filePath : path.resolve('prisma', filePath)}`,
-    }),
+    }, { timestampFormat: "unixepoch-ms" }),
 });
 
 // Deterministic PRNG so the dataset is reproducible.

@@ -1,6 +1,6 @@
 'use client';
 
-import { Settings as SettingsIcon, Upload, Download, Trash2, Database, Palette, Globe, Loader2, Key, RefreshCw, Link2, Zap, UserPlus, Users, Pencil, X } from 'lucide-react';
+import { Upload, Download, Trash2, Database, Palette, Globe, Loader2, Key, RefreshCw, Link2, Zap, UserPlus, Users, Pencil, X } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useSettings } from '@/components/SettingsProvider';
 import { useProfile } from '@/components/ProfileProvider';
@@ -327,12 +327,9 @@ export default function SettingsPage() {
     <div className="p-6 lg:p-8 animate-fade-in max-w-4xl">
       {/* Header */}
       <div className="flex items-center gap-4 mb-8">
-        <div className="w-11 h-11 rounded-xl bg-gold/12 flex items-center justify-center">
-          <SettingsIcon className="w-6 h-6 text-gold" />
-        </div>
         <div>
-          <h1 className="text-2xl font-semibold text-foreground">Settings</h1>
-          <p className="text-neutral">Configure your preferences</p>
+            <h1 className="ledger-title text-3xl lg:text-[2.75rem]">Settings</h1>
+            <p className="mt-2 text-neutral">Preferences, imports and your data</p>
         </div>
       </div>
 
@@ -527,16 +524,16 @@ export default function SettingsPage() {
           <button
             onClick={() => handleSettingChange('theme', 'finance')}
             className={`p-4 rounded-xl border-2 transition-all group ${settings?.theme === 'finance'
-                ? 'border-[#2563eb] bg-[#2563eb]/10 shadow-lg shadow-[#2563eb]/10'
-                : 'border-border hover:border-[#2563eb]/50'
+                ? 'border-[#2b4c9b] bg-[#2b4c9b]/8'
+                : 'border-border hover:border-[#2b4c9b]/50'
               }`}
           >
-            <div className="w-full h-16 rounded-lg bg-gradient-to-br from-[#f6f8fc] via-[#ffffff] to-[#eef2f7] mb-3 relative overflow-hidden border border-[#d8e1ec]">
-              <div className="absolute inset-0 bg-gradient-to-r from-[#2563eb]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-              <div className="absolute bottom-2 right-2 w-3 h-3 rounded-full bg-[#2563eb]" />
+            <div className="w-full h-16 rounded-lg bg-[#eef1ea] mb-3 relative overflow-hidden border border-[#d3dacb]">
+              {/* ledger swatch: sheet, ruled lines, red margin rule */}
+              <div className="absolute inset-y-2 left-4 right-2 rounded-sm border-l-[3px] border-double border-l-[#b42318]/50 bg-[repeating-linear-gradient(to_bottom,#fbfcf8_0_9px,#d3dacb_9px_10px)]" />
             </div>
-            <span className="text-sm font-semibold">Finance</span>
-            <p className="text-xs text-neutral mt-1">Clean & Professional</p>
+            <span className="text-sm font-semibold">Ledger</span>
+            <p className="text-xs text-neutral mt-1">Ruled paper and ink</p>
           </button>
           <button
             onClick={() => handleSettingChange('theme', 'dungeon')}
@@ -632,7 +629,7 @@ export default function SettingsPage() {
         <div className="settings-section-header">
           <div className="settings-icon"><Link2 className="w-5 h-5" /></div>
           <div>
-            <h2 className="text-base font-semibold text-foreground">Exchange Integrations</h2>
+            <h2 className="text-base font-semibold text-foreground">Exchange integrations</h2>
             <p className="text-xs text-neutral">Connect external accounts</p>
           </div>
         </div>
@@ -675,7 +672,7 @@ export default function SettingsPage() {
                   className="btn btn-primary"
                 >
                   {binanceLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
-                  Sync Holdings
+                  Sync holdings
                 </button>
                 <button
                   onClick={disconnectBinance}
@@ -737,7 +734,7 @@ export default function SettingsPage() {
         <div className="settings-section-header">
           <div className="settings-icon"><Database className="w-5 h-5" /></div>
           <div>
-            <h2 className="text-base font-semibold text-foreground">Data Management</h2>
+            <h2 className="text-base font-semibold text-foreground">Data management</h2>
             <p className="text-xs text-neutral">Import, export & backup</p>
           </div>
         </div>
@@ -763,7 +760,7 @@ export default function SettingsPage() {
                 className="btn btn-primary"
               >
                 {syncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
-                Sync Now
+                Sync now
               </button>
             </div>
             {syncResult && (
@@ -867,7 +864,7 @@ export default function SettingsPage() {
 
         {/* Export */}
         <div className="mb-6">
-          <h3 className="font-medium text-foreground mb-2">Export Data</h3>
+          <h3 className="font-medium text-foreground mb-2">Export data</h3>
           <p className="text-sm text-neutral mb-3">
             Download all your data as a backup.
           </p>
@@ -962,7 +959,7 @@ export default function SettingsPage() {
 
         {/* Danger Zone */}
         <div className="pt-4 border-t border-border">
-          <h3 className="font-medium text-danger mb-2">Danger Zone</h3>
+          <h3 className="font-medium text-danger mb-2">Danger zone</h3>
           <div className="space-y-4">
             <div>
               <p className="text-sm text-neutral mb-2">

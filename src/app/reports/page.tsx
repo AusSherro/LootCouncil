@@ -1,23 +1,23 @@
 'use client';
 
-import { BarChart3, Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import { useSettings } from '@/components/SettingsProvider';
 import { useProfile } from '@/components/ProfileProvider';
-import { SkeletonCard } from '@/components/Skeleton';
+import { SkeletonChartCard } from '@/components/Skeleton';
 
 // Each tab pulls in recharts. Loading them on demand keeps the initial
 // /reports compile and bundle to just the active tab.
 // next/dynamic requires the options object to be an inline literal.
-const SavingsRateTab = dynamic(() => import('./_tabs/SavingsRateTab'), { loading: () => <SkeletonCard />, ssr: false });
-const TopMoversTab = dynamic(() => import('./_tabs/TopMoversTab'), { loading: () => <SkeletonCard />, ssr: false });
-const SpendingBreakdownTab = dynamic(() => import('./_tabs/SpendingBreakdownTab'), { loading: () => <SkeletonCard />, ssr: false });
-const IncomeExpenseTab = dynamic(() => import('./_tabs/IncomeExpenseTab'), { loading: () => <SkeletonCard />, ssr: false });
-const BudgetVsActualTab = dynamic(() => import('./_tabs/BudgetVsActualTab'), { loading: () => <SkeletonCard />, ssr: false });
-const NetWorthTab = dynamic(() => import('./_tabs/NetWorthTab'), { loading: () => <SkeletonCard />, ssr: false });
-const ByPayeeTab = dynamic(() => import('./_tabs/ByPayeeTab'), { loading: () => <SkeletonCard />, ssr: false });
-const CategoryTrendsTab = dynamic(() => import('./_tabs/CategoryTrendsTab'), { loading: () => <SkeletonCard />, ssr: false });
+const SavingsRateTab = dynamic(() => import('./_tabs/SavingsRateTab'), { loading: () => <SkeletonChartCard />, ssr: false });
+const TopMoversTab = dynamic(() => import('./_tabs/TopMoversTab'), { loading: () => <SkeletonChartCard />, ssr: false });
+const SpendingBreakdownTab = dynamic(() => import('./_tabs/SpendingBreakdownTab'), { loading: () => <SkeletonChartCard />, ssr: false });
+const IncomeExpenseTab = dynamic(() => import('./_tabs/IncomeExpenseTab'), { loading: () => <SkeletonChartCard />, ssr: false });
+const BudgetVsActualTab = dynamic(() => import('./_tabs/BudgetVsActualTab'), { loading: () => <SkeletonChartCard />, ssr: false });
+const NetWorthTab = dynamic(() => import('./_tabs/NetWorthTab'), { loading: () => <SkeletonChartCard />, ssr: false });
+const ByPayeeTab = dynamic(() => import('./_tabs/ByPayeeTab'), { loading: () => <SkeletonChartCard />, ssr: false });
+const CategoryTrendsTab = dynamic(() => import('./_tabs/CategoryTrendsTab'), { loading: () => <SkeletonChartCard />, ssr: false });
 
 const reportTabs = [
     { id: 'spending', name: 'Spending Breakdown' },
@@ -124,14 +124,11 @@ export default function ReportsPage() {
     return (
         <div className="p-6 lg:p-8 animate-fade-in">
             {/* Header */}
-            <div className="flex items-center justify-between mb-8">
+            <div className="flex items-end justify-between mb-8">
                 <div className="flex items-center gap-4">
-                    <div className="w-11 h-11 rounded-xl bg-gold/12 flex items-center justify-center">
-                        <BarChart3 className="w-6 h-6 text-gold" />
-                    </div>
                     <div>
-                        <h1 className="text-2xl font-semibold text-foreground">Reports</h1>
-                        <p className="text-neutral">Analyze your spending patterns</p>
+                        <h1 className="ledger-title text-3xl lg:text-[2.75rem]">Reports</h1>
+                        <p className="mt-2 text-neutral">Where the money went, month by month</p>
                     </div>
                 </div>
 
@@ -150,7 +147,7 @@ export default function ReportsPage() {
                             : 'Exclude categories'}
                     </button>
                     {showExcludeDropdown && (
-                        <div className="absolute right-0 top-full mt-1 bg-background-secondary border border-border rounded-lg shadow-lg z-20 py-2 min-w-[220px] max-h-[60vh] overflow-y-auto">
+                        <div className="animate-slide-down absolute right-0 top-full mt-1 bg-background-secondary border border-border rounded-lg shadow-lg z-20 py-2 min-w-[220px] max-h-[60vh] overflow-y-auto">
                             <div className="px-3 py-1 text-xs text-neutral font-medium">Exclude from all reports</div>
                             {allCategoryNames.length === 0 ? (
                                 <div className="px-3 py-2 text-sm text-neutral">Loading…</div>
@@ -186,46 +183,47 @@ export default function ReportsPage() {
             </div>
 
             {/* Tabs */}
-            <div className="flex items-center gap-2 mb-4 border-b border-border pb-2 flex-wrap">
+            <div className="ledger-tabs mb-6 flex-wrap gap-y-1" role="tablist">
                 {reportTabs.map((tab) => (
                     <button
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id)}
-                        className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                            activeTab === tab.id
-                                ? 'bg-gold/20 text-gold'
-                                : 'text-neutral hover:text-foreground hover:bg-background-tertiary'
-                        }`}
+                        role="tab"
+                        aria-selected={activeTab === tab.id}
+                        className="ledger-tab"
                     >
                         {tab.name}
                     </button>
                 ))}
             </div>
 
-            {activeTab === 'spending' && (
-                <SpendingBreakdownTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
-            )}
-            {activeTab === 'top-movers' && (
-                <TopMoversTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
-            )}
-            {activeTab === 'income' && (
-                <IncomeExpenseTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
-            )}
-            {activeTab === 'savings-rate' && (
-                <SavingsRateTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
-            )}
-            {activeTab === 'budget-actual' && (
-                <BudgetVsActualTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
-            )}
-            {activeTab === 'networth' && (
-                <NetWorthTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
-            )}
-            {activeTab === 'payees' && (
-                <ByPayeeTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
-            )}
-            {activeTab === 'trends' && (
-                <CategoryTrendsTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
-            )}
+            {/* Keyed so each report fades in when its tab is picked */}
+            <div key={activeTab} className="animate-fade-in">
+                {activeTab === 'spending' && (
+                    <SpendingBreakdownTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
+                )}
+                {activeTab === 'top-movers' && (
+                    <TopMoversTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
+                )}
+                {activeTab === 'income' && (
+                    <IncomeExpenseTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
+                )}
+                {activeTab === 'savings-rate' && (
+                    <SavingsRateTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
+                )}
+                {activeTab === 'budget-actual' && (
+                    <BudgetVsActualTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
+                )}
+                {activeTab === 'networth' && (
+                    <NetWorthTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
+                )}
+                {activeTab === 'payees' && (
+                    <ByPayeeTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
+                )}
+                {activeTab === 'trends' && (
+                    <CategoryTrendsTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
+                )}
+            </div>
         </div>
     );
 }

@@ -68,3 +68,17 @@ export function calculateNextDueDate(scheduled: RecurringSchedule): Date {
 
     return next;
 }
+
+/**
+ * Whole days from today until a due date; negative when overdue.
+ *
+ * Due dates are UTC midnight but mean a calendar day, while "today" is the local
+ * calendar day. Comparing the raw instants counts a day too many in Australia,
+ * where UTC midnight falls at 10-11am.
+ */
+export function daysUntilDue(dueDate: Date | string, now: Date = new Date()): number {
+    const due = new Date(dueDate);
+    const dueDay = Date.UTC(due.getUTCFullYear(), due.getUTCMonth(), due.getUTCDate());
+    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((dueDay - today) / (1000 * 60 * 60 * 24));
+}

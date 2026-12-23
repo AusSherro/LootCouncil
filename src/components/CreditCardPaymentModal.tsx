@@ -173,7 +173,7 @@ export default function CreditCardPaymentModal({ isOpen, onClose, onSuccess }: P
     const unlinkedCards = creditCards.filter(c => !c.linkedAccountId);
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center modal-backdrop p-4">
             <ModalDialog
                 isOpen={isOpen}
                 onClose={onClose}
@@ -182,11 +182,11 @@ export default function CreditCardPaymentModal({ isOpen, onClose, onSuccess }: P
             >
                 <div className="flex items-center justify-between p-6 border-b border-border">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center">
-                            <CreditCard className="w-6 h-6 text-purple-500" />
+                        <div className="w-10 h-10 rounded-lg bg-background-tertiary flex items-center justify-center">
+                            <CreditCard className="w-6 h-6 text-foreground" />
                         </div>
                         <div>
-                            <h2 className="text-lg font-semibold text-foreground">Credit Card Payments</h2>
+                            <h2 className="text-lg font-semibold text-foreground">Credit card payments</h2>
                             <p className="text-sm text-neutral">Link cards to payment accounts and track payments</p>
                         </div>
                     </div>
@@ -222,7 +222,7 @@ export default function CreditCardPaymentModal({ isOpen, onClose, onSuccess }: P
                         <>
                             {/* Linked Cards */}
                             <div>
-                                <h3 className="font-medium text-foreground mb-3">Linked Credit Cards</h3>
+                                <h3 className="font-medium text-foreground mb-3">Linked credit cards</h3>
                                 {linkedCards.length === 0 ? (
                                     <p className="text-sm text-neutral">No credit cards linked yet</p>
                                 ) : (
@@ -233,7 +233,7 @@ export default function CreditCardPaymentModal({ isOpen, onClose, onSuccess }: P
                                                 className="flex items-center justify-between p-4 bg-background rounded-lg border border-border"
                                             >
                                                 <div className="flex items-center gap-3">
-                                                    <CreditCard className="w-8 h-8 text-purple-500" />
+                                                    <CreditCard className="w-8 h-8 text-neutral" />
                                                     <div>
                                                         <p className="font-medium text-foreground">{card.name}</p>
                                                         <p className="text-sm text-neutral">
@@ -277,7 +277,7 @@ export default function CreditCardPaymentModal({ isOpen, onClose, onSuccess }: P
                                 <div className="p-4 bg-background-tertiary rounded-lg">
                                     <h3 className="font-medium text-foreground mb-3 flex items-center gap-2">
                                         <Link2 className="w-4 h-4" />
-                                        Link Credit Card to Payment Account
+                                        Link credit card to payment account
                                     </h3>
                                     <div className="grid grid-cols-2 gap-3 mb-3">
                                         <div>
@@ -319,10 +319,10 @@ export default function CreditCardPaymentModal({ isOpen, onClose, onSuccess }: P
 
                             {/* Make Payment Form */}
                             {showPayment && (
-                                <div className="p-4 bg-gold/10 border border-gold/30 rounded-lg">
+                                <div className="p-4 bg-background-tertiary border border-border rounded-lg">
                                     <h3 className="font-medium text-foreground mb-3 flex items-center gap-2">
-                                        <DollarSign className="w-4 h-4 text-gold" />
-                                        Make Credit Card Payment
+                                        <DollarSign className="w-4 h-4 text-neutral" />
+                                        Make credit card payment
                                     </h3>
                                     <div className="grid grid-cols-2 gap-3 mb-3">
                                         <div>

@@ -4,26 +4,14 @@ import Link from 'next/link';
 import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSettings } from '@/components/SettingsProvider';
-import { 
-    TrendingUp, 
-    Target, 
-    ArrowRight, 
-    Coins, 
-    Calendar,
-    ChevronRight,
-    ArrowUpRight,
-    ArrowDownRight,
-    Bell,
-    Clock,
-    ScrollText,
-    AlertCircle,
-    RefreshCw,
-} from 'lucide-react';
+import { AlertCircle, RefreshCw } from 'lucide-react';
 import ScheduledTransactions from '@/components/ScheduledTransactions';
 import { SkeletonDashboard } from '@/components/Skeleton';
 import { formatCurrency } from '@/lib/utils';
 import { useApi } from '@/lib/useApi';
 import AnimatedNumber from '@/components/AnimatedNumber';
+import { PageHeader, SectionHeading, LedgerLine } from '@/components/ledger';
+import { useProfile } from '@/components/ProfileProvider';
 
 interface DashboardData {
     netWorth: number;
@@ -89,12 +77,21 @@ export default function HomePage() {
     const { settings } = useSettings();
     const currency = settings?.currency || 'AUD';
     const [greeting] = useState(getGreeting);
+    const [today] = useState(() => new Date().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' }));
+    const { activeProfile } = useProfile();
 
     const networthQuery = useApi<NetWorthResponse>('/api/networth?months=2', { onError: logDashboardError });
     const budgetQuery = useApi<BudgetResponse>('/api/budget', { onError: logDashboardError });
     const transactionsQuery = useApi<TransactionsResponse>('/api/transactions?limit=5', { onError: logDashboardError });
+    // Count only this month's transactions (the query above has no date filter, so its total is all-time).
+    // Month boundaries use UTC midnight to match how the budget API buckets months.
+    const [monthStart] = useState(() => {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01T00:00:00.000Z`;
+    });
+    const monthCountQuery = useApi<TransactionsResponse>(`/api/transactions?limit=1&startDate=${encodeURIComponent(monthStart)}`, { onError: logDashboardError });
     const aomQuery = useApi<AgeOfMoneyResponse>('/api/age-of-money', { onError: logDashboardError });
-    const queries = [networthQuery, budgetQuery, transactionsQuery, aomQuery];
+    const queries = [networthQuery, budgetQuery, transactionsQuery, monthCountQuery, aomQuery];
 
     const loading = queries.some(q => q.isLoading);
     // Individual sources fall back to zeros; only fail if every source failed.
@@ -126,11 +123,11 @@ export default function HomePage() {
             readyToAssign: budget.totals?.readyToAssign || 0,
             accountsTotal,
             assetsTotal,
-            transactionsThisMonth: transactions.total || 0,
+            transactionsThisMonth: monthCountQuery.data?.total || 0,
             ageOfMoney: aom.ageOfMoney || 0,
             recentTransactions: (transactions.transactions || []).slice(0, 5),
         };
-    }, [networthQuery.data, budgetQuery.data, transactionsQuery.data, aomQuery.data]);
+    }, [networthQuery.data, budgetQuery.data, transactionsQuery.data, monthCountQuery.data, aomQuery.data]);
 
     // Retry handler
     function handleRetry() {
@@ -162,200 +159,115 @@ export default function HomePage() {
         );
     }
 
+    const money = (cents: number) => formatDashboardCurrency(Math.round(cents), currency);
+    const changeUp = (data?.netWorthChangeAmount || 0) >= 0;
+    const aom = data?.ageOfMoney || 0;
+    const aomNote = aom >= 90 ? 'three months ahead'
+        : aom >= 60 ? 'two months ahead'
+        : aom >= 30 ? 'a month ahead'
+        : aom >= 14 ? 'getting there'
+        : 'keep budgeting';
+
     return (
-        <div className="min-h-screen p-4 lg:p-8">
-            {/* Header */}
-            <div className="mb-6 lg:mb-8 animate-slide-up">
-                <p className="text-neutral text-sm mb-1">{greeting}</p>
-                <h1 className="text-2xl font-semibold text-foreground">Dashboard</h1>
-            </div>
+        <div className="min-h-screen p-4 lg:p-8 animate-fade-in">
+            <PageHeader
+                title={<><span className="sr-only">Overview for </span>{today}</>}
+                subtitle={`${greeting}${activeProfile?.name ? `, ${activeProfile.name}` : ''}.`}
+            />
 
-            {/* Main Stats Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8 animate-stagger">
-                {/* Net Worth Card - Featured */}
-                <div className="lg:col-span-2 card-hero">
-                    <div className="flex items-center gap-2 mb-2">
-                        <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center">
-                            <TrendingUp className="w-5 h-5 text-primary" />
-                        </div>
-                        <span className="text-neutral text-sm">Total Net Worth</span>
-                    </div>
-                    <div className="flex items-end gap-3 mb-1">
-                        <p className="text-2xl font-semibold text-foreground">
-                            <AnimatedNumber
-                                value={data?.netWorth || 0}
-                                formatFn={(v) => formatDashboardCurrency(Math.round(v), currency)}
-                            />
-                        </p>
-                        {data?.netWorthChange !== 0 && (
-                            <div
-                                className={`flex items-center gap-1 px-2 py-0.5 rounded text-sm font-medium ${
-                                    (data?.netWorthChange || 0) >= 0
-                                        ? 'bg-success/10 text-success'
-                                        : 'bg-danger/10 text-danger'
-                                }`}
-                                title={`${(data?.netWorthChangeAmount || 0) >= 0 ? '+' : '−'}${formatDashboardCurrency(Math.abs(data?.netWorthChangeAmount || 0), currency)} vs last month`}
-                            >
-                                {(data?.netWorthChange || 0) >= 0 ? (
-                                    <ArrowUpRight className="w-3.5 h-3.5" />
-                                ) : (
-                                    <ArrowDownRight className="w-3.5 h-3.5" />
-                                )}
-                                {Math.abs(data?.netWorthChange || 0).toFixed(1)}%
-                            </div>
-                        )}
-                    </div>
-                    {data && data.netWorthChangeAmount !== 0 && (
-                        <p className="text-xs text-neutral mb-4">
-                            {data.netWorthChangeAmount >= 0 ? '+' : '−'}
-                            {formatDashboardCurrency(Math.abs(data.netWorthChangeAmount), currency)}
-                            {' '}vs last month
-                        </p>
-                    )}
-                    <div className="grid grid-cols-2 gap-3">
-                        <div className="card-inset">
-                            <p className="text-xs text-neutral mb-1">Cash & Accounts</p>
-                            <p className="text-base font-medium text-foreground">
-                                <AnimatedNumber
-                                    value={data?.accountsTotal || 0}
-                                    formatFn={(v) => formatDashboardCurrency(Math.round(v), currency)}
-                                />
-                            </p>
-                        </div>
-                        <div className="card-inset">
-                            <p className="text-xs text-neutral mb-1">Investments</p>
-                            <p className="text-base font-medium text-foreground">
-                                <AnimatedNumber
-                                    value={data?.assetsTotal || 0}
-                                    formatFn={(v) => formatDashboardCurrency(Math.round(v), currency)}
-                                />
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Ready to Assign */}
-                <div className="card">
-                    <div className="flex items-center gap-2 mb-2">
-                        <div className="w-9 h-9 rounded-lg bg-success/10 flex items-center justify-center">
-                            <Target className="w-5 h-5 text-success" />
-                        </div>
-                        <span className="text-neutral text-sm">Ready to Assign</span>
-                    </div>
-                    <p className={`text-xl font-semibold ${
-                        (data?.readyToAssign || 0) >= 0 ? 'text-success' : 'text-danger'
-                    }`}>
-                        <AnimatedNumber
-                            value={data?.readyToAssign || 0}
-                            formatFn={(v) => formatDashboardCurrency(Math.round(v), currency)}
-                        />
-                    </p>
-                    <Link href="/budget" className="flex items-center gap-1 text-sm text-neutral hover:text-primary mt-2 transition-colors">
-                        Go to Budget
-                        <ChevronRight className="w-4 h-4" />
-                    </Link>
-                </div>
-
-                {/* Age of Money */}
-                <div className="card">
-                    <div className="flex items-center gap-2 mb-2">
-                        <div className="w-9 h-9 rounded-lg bg-info/10 flex items-center justify-center">
-                            <Clock className="w-5 h-5 text-info" />
-                        </div>
-                        <span className="text-neutral text-sm">Age of Money</span>
-                    </div>
-                    <p className="text-xl font-semibold text-foreground">
-                        {data?.ageOfMoney || 0} <span className="text-base font-normal text-neutral">days</span>
-                    </p>
-                    <p className="text-sm text-neutral mt-1">
-                        {(data?.ageOfMoney || 0) >= 90 ? 'Three months ahead — rock solid'
-                            : (data?.ageOfMoney || 0) >= 60 ? 'Two months ahead — great buffer'
-                            : (data?.ageOfMoney || 0) >= 30 ? 'A month ahead — well done'
-                            : (data?.ageOfMoney || 0) >= 14 ? 'Getting there, keep going'
-                            : 'Keep budgeting'}
-                    </p>
-                </div>
-            </div>
-
-            {/* Secondary Row */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-8 animate-stagger">
-                {/* Transactions This Month */}
-                <div className="card">
-                    <div className="flex items-center gap-2 mb-2">
-                        <div className="w-9 h-9 rounded-lg bg-info/10 flex items-center justify-center">
-                            <ScrollText className="w-5 h-5 text-info" />
-                        </div>
-                        <span className="text-neutral text-sm">Transactions This Month</span>
-                    </div>
-                    <p className="text-xl font-semibold text-foreground">
-                        {data?.transactionsThisMonth || 0}
-                    </p>
-                    <Link href="/transactions" className="flex items-center gap-1 text-sm text-neutral hover:text-primary mt-2 transition-colors">
-                        View transactions
-                        <ChevronRight className="w-4 h-4" />
-                    </Link>
-                </div>
-
-                {/* Upcoming Bills */}
-                <div className="card lg:col-span-2">
-                    <div className="flex items-center justify-between mb-4">
-                        <h3 className="font-medium text-foreground flex items-center gap-2">
-                            <Bell className="w-4 h-4 text-warning" />
-                            Upcoming Bills
-                        </h3>
-                    </div>
-                    <ScheduledTransactions 
-                        compact={true} 
-                        limit={3} 
-                        onViewAll={() => router.push('/transactions?tab=scheduled')} 
+            <div className="animate-stagger grid grid-cols-1 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-x-12 gap-y-10">
+                {/* Balance sheet: what you have, ruled off to a net worth total */}
+                <section aria-labelledby="balance-heading">
+                    <SectionHeading id="balance-heading" title="Balance sheet" />
+                    <LedgerLine label="Cash and accounts" figure={<AnimatedNumber value={data?.accountsTotal || 0} formatFn={money} />} />
+                    <LedgerLine
+                        label={<Link href="/investments" className="hover:text-gold hover:underline underline-offset-4">Investments</Link>}
+                        figure={<AnimatedNumber value={data?.assetsTotal || 0} formatFn={money} />}
                     />
-                </div>
-            </div>
+                    <div className="flex items-end justify-between gap-4 pt-4">
+                        <div>
+                            <p className="font-semibold text-foreground">Net worth</p>
+                            {data && data.netWorthChangeAmount !== 0 && (
+                                <p className={`text-sm ${changeUp ? 'text-success' : 'text-danger'}`}>
+                                    {changeUp ? '+' : '−'}{money(Math.abs(data.netWorthChangeAmount))}
+                                    {' '}({Math.abs(data.netWorthChange).toFixed(1)}%) since last month
+                                </p>
+                            )}
+                        </div>
+                        <p className="ledger-title text-4xl lg:text-5xl tabular-nums">
+                            <span className="ledger-total">
+                                <AnimatedNumber value={data?.netWorth || 0} formatFn={money} />
+                            </span>
+                        </p>
+                    </div>
+                </section>
 
-            {/* Recent Activity */}
-            <div className="card">
-                <div className="flex items-center justify-between mb-4">
-                    <h3 className="font-medium text-foreground flex items-center gap-2">
-                        <Calendar className="w-4 h-4 text-neutral" />
-                        Recent Transactions
-                    </h3>
-                    <Link href="/transactions" className="text-sm text-neutral hover:text-primary transition-colors flex items-center gap-1">
-                        View all
-                        <ArrowRight className="w-4 h-4" />
-                    </Link>
-                </div>
-                {data?.recentTransactions && data.recentTransactions.length > 0 ? (
-                    <div className="space-y-2">
-                        {data.recentTransactions.map((t) => (
-                            <div 
-                                key={t.id} 
-                                className="flex items-center justify-between p-3 rounded-lg bg-background-tertiary/30 hover:bg-background-tertiary/50 transition-colors"
-                            >
-                                <div className="flex items-center gap-3">
-                                    <div className={`w-2 h-2 rounded-full ${t.amount >= 0 ? 'bg-success' : 'bg-neutral'}`} />
-                                    <div>
-                                        <p className="text-sm font-medium text-foreground">{t.payee || '\u2014'}</p>
-                                        <p className="text-xs text-neutral">
-                                            {new Date(t.date).toLocaleDateString('en-AU', { month: 'short', day: 'numeric' })}
-                                        </p>
-                                    </div>
-                                </div>
-                                <span className={`text-sm font-medium ${t.amount >= 0 ? 'text-success' : 'text-foreground'}`}>
-                                    {t.amount >= 0 ? '+' : ''}{formatCurrency(t.amount, currency, { useAbsolute: true, minimumFractionDigits: 0, maximumFractionDigits: 0 })}
-                                </span>
-                            </div>
-                        ))}
+                {/* This month at a glance */}
+                <section aria-labelledby="month-heading">
+                    <SectionHeading
+                        id="month-heading"
+                        title="This month"
+                        action={<Link href="/budget" className="text-gold hover:underline underline-offset-4">Open budget</Link>}
+                    />
+                    <LedgerLine
+                        label="Ready to assign"
+                        figure={<AnimatedNumber value={data?.readyToAssign || 0} formatFn={money} />}
+                        figureClassName={`font-semibold ${(data?.readyToAssign || 0) > 0 ? 'text-success' : (data?.readyToAssign || 0) < 0 ? 'text-danger' : 'text-foreground'}`}
+                    />
+                    <LedgerLine
+                        label={<>Age of money <span className="text-neutral">({aomNote})</span></>}
+                        figure={`${aom} days`}
+                    />
+                    <LedgerLine
+                        label={<Link href="/transactions" className="hover:text-gold hover:underline underline-offset-4">Transactions recorded</Link>}
+                        figure={data?.transactionsThisMonth || 0}
+                    />
+                </section>
+
+                {/* Recent entries, as ledger rows */}
+                <section aria-labelledby="recent-heading">
+                    <SectionHeading
+                        id="recent-heading"
+                        title="Recent entries"
+                        action={<Link href="/transactions" className="text-gold hover:underline underline-offset-4">All transactions</Link>}
+                    />
+                    {data?.recentTransactions && data.recentTransactions.length > 0 ? (
+                        <table className="w-full text-sm">
+                            <caption className="sr-only">Five most recent transactions</caption>
+                            <tbody>
+                                {data.recentTransactions.map((t) => (
+                                    <tr key={t.id} className="border-b border-border">
+                                        <td className="py-2.5 pr-4 w-20 text-neutral tabular-nums whitespace-nowrap">
+                                            {new Date(t.date).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })}
+                                        </td>
+                                        <td className="py-2.5 pr-4 text-foreground truncate max-w-0 w-full">{t.payee || '—'}</td>
+                                        <td className={`py-2.5 text-right tabular-nums whitespace-nowrap ${t.amount >= 0 ? 'text-success' : 'text-foreground'}`}>
+                                            {t.amount >= 0 ? '+' : '−'}{formatCurrency(t.amount, currency, { useAbsolute: true, minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    ) : (
+                        <div className="py-8">
+                            <p className="text-foreground font-medium mb-1">No entries yet</p>
+                            <p className="text-neutral text-sm mb-3">Import from YNAB or add a transaction to start the ledger.</p>
+                            <Link href="/settings" className="btn btn-primary btn-sm">Import from YNAB</Link>
+                        </div>
+                    )}
+                </section>
+
+                {/* Bills due */}
+                <section aria-labelledby="bills-heading">
+                    <SectionHeading id="bills-heading" title="Bills due" />
+                    <div className="pt-3">
+                        <ScheduledTransactions
+                            compact={true}
+                            limit={3}
+                            onViewAll={() => router.push('/transactions?tab=scheduled')}
+                        />
                     </div>
-                ) : (
-                    <div className="text-center py-8">
-                        <Coins className="w-10 h-10 text-neutral mx-auto mb-2 opacity-60" />
-                        <p className="text-foreground font-medium text-sm mb-1">Your ledger awaits</p>
-                        <p className="text-neutral text-xs mb-3">Import your data to see recent activity here</p>
-                        <Link href="/settings" className="btn btn-primary btn-sm mt-1">
-                            Import from YNAB
-                        </Link>
-                    </div>
-                )}
+                </section>
             </div>
         </div>
     );

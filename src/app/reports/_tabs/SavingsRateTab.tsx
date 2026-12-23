@@ -16,7 +16,7 @@ import {
     ReferenceLine,
 } from 'recharts';
 import ChartTooltip from '@/components/ChartTooltip';
-import { formatCurrency } from '@/lib/utils';
+import { formatCurrency, formatDollars } from '@/lib/utils';
 
 interface SavingsRow {
     month: string;
@@ -122,7 +122,7 @@ export default function SavingsRateTab({ currency, excludeCategoryNames }: Props
             {/* Header + range */}
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                    <PiggyBank className="w-5 h-5 text-gold" />
+                    <PiggyBank className="w-5 h-5 text-neutral" />
                     <h2 className="text-lg font-semibold text-foreground">Savings Rate Over Time</h2>
                 </div>
                 <div className="relative">
@@ -134,7 +134,7 @@ export default function SavingsRateTab({ currency, excludeCategoryNames }: Props
                         {RANGE_PRESETS.find(p => p.months === months)?.label || `${months} months`}
                     </button>
                     {showRangeDropdown && (
-                        <div className="absolute right-0 top-full mt-1 bg-background-secondary border border-border rounded-lg shadow-lg z-10 py-1 min-w-[140px]">
+                        <div className="animate-slide-down absolute right-0 top-full mt-1 bg-background-secondary border border-border rounded-lg shadow-lg z-10 py-1 min-w-[140px]">
                             {RANGE_PRESETS.map(preset => (
                                 <button
                                     key={preset.months}
@@ -208,7 +208,7 @@ export default function SavingsRateTab({ currency, excludeCategoryNames }: Props
                                             currency={currency}
                                             formatValue={(value, name) => {
                                                 if (name === 'savingsRate') return `${typeof value === 'number' ? value.toFixed(1) : value}%`;
-                                                return typeof value === 'number' ? `$${value.toFixed(2)}` : String(value);
+                                                return typeof value === 'number' ? formatDollars(value, currency) : String(value);
                                             }}
                                         />
                                     }
@@ -270,8 +270,8 @@ export default function SavingsRateTab({ currency, excludeCategoryNames }: Props
                                             title={`View ${row.monthLabel} transactions`}
                                         >
                                             <td className="py-2 px-3 text-foreground">{row.monthLabel}</td>
-                                            <td className="py-2 px-3 text-right text-success">{formatCurrency(Math.round(row.income * 100), currency)}</td>
-                                            <td className="py-2 px-3 text-right text-danger">{formatCurrency(Math.round(row.expense * 100), currency)}</td>
+                                            <td className="py-2 px-3 text-right text-foreground">{formatCurrency(Math.round(row.income * 100), currency)}</td>
+                                            <td className="py-2 px-3 text-right text-foreground">{formatCurrency(Math.round(row.expense * 100), currency)}</td>
                                             <td className={`py-2 px-3 text-right font-medium ${row.net >= 0 ? 'text-success' : 'text-danger'}`}>
                                                 {formatCurrency(Math.round(row.net * 100), currency)}
                                             </td>

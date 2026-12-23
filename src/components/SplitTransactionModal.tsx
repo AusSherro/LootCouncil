@@ -180,7 +180,7 @@ export default function SplitTransactionModal({ isOpen, onClose, onSuccess, tran
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center modal-backdrop p-4">
             <ModalDialog
                 isOpen={isOpen}
                 onClose={onClose}
@@ -193,7 +193,7 @@ export default function SplitTransactionModal({ isOpen, onClose, onSuccess, tran
                             <Split className="w-6 h-6 text-secondary" />
                         </div>
                         <div>
-                            <h2 className="text-lg font-semibold text-foreground">Split Transaction</h2>
+                            <h2 className="text-lg font-semibold text-foreground">Split transaction</h2>
                             <p className="text-sm text-neutral">{transactionPayee || 'Unknown Payee'} • {formatCurrency(transactionAmount, currency, { useAbsolute: true })}</p>
                         </div>
                     </div>
@@ -227,7 +227,7 @@ export default function SplitTransactionModal({ isOpen, onClose, onSuccess, tran
                             </span>
                         </div>
                         <button onClick={distributeEvenly} className="btn btn-ghost text-sm">
-                            Split Evenly
+                            Split evenly
                         </button>
                     </div>
 
@@ -276,7 +276,7 @@ export default function SplitTransactionModal({ isOpen, onClose, onSuccess, tran
 
                     <button onClick={addSplit} className="btn btn-ghost w-full justify-center">
                         <Plus className="w-5 h-5" />
-                        Add Split
+                        Add split
                     </button>
                 </div>
 
@@ -302,7 +302,7 @@ export default function SplitTransactionModal({ isOpen, onClose, onSuccess, tran
                             disabled={loading || unsplitting || !isValid}
                             className="btn btn-primary"
                         >
-                            {loading ? 'Saving...' : hasExistingSplits ? 'Update Splits' : 'Split Transaction'}
+                            {loading ? 'Saving...' : hasExistingSplits ? 'Update Splits' : 'Split transaction'}
                         </button>
                     </div>
                 </div>

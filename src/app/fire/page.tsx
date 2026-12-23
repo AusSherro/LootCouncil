@@ -150,14 +150,11 @@ export default function FIREPage() {
     return (
         <div className="p-6 lg:p-8 animate-fade-in">
             {/* Header */}
-            <div className="flex items-center justify-between mb-8">
+            <div className="flex items-end justify-between mb-8">
                 <div className="flex items-center gap-4">
-                    <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center">
-                        <Flame className="w-6 h-6 text-white" />
-                    </div>
                     <div>
-                        <h1 className="text-2xl font-semibold text-foreground">FIRE Calculator</h1>
-                        <p className="text-neutral">Financial Independence, Retire Early</p>
+                        <h1 className="ledger-title text-3xl lg:text-[2.75rem]">FIRE</h1>
+                        <p className="mt-2 text-neutral">When your investments could cover your spending</p>
                     </div>
                 </div>
                 <button
@@ -176,22 +173,22 @@ export default function FIREPage() {
             </div>
 
             {/* Main Progress */}
-            <div className="card mb-6 bg-gradient-to-r from-orange-500/10 to-red-500/10 border-orange-500/30">
+            <div className="card mb-6">
                 <div className="flex items-center justify-between mb-4">
                     <div>
-                        <p className="text-sm text-neutral mb-1">Progress to FIRE</p>
-                        <p className="text-4xl font-bold text-foreground">{progressPct.toFixed(1)}%</p>
+                        <p className="text-sm text-neutral mb-2">Progress to FIRE</p>
+                        <p className="ledger-title text-5xl tabular-nums">{progressPct.toFixed(1)}%</p>
                     </div>
                     <div className="text-right">
-                        <p className="text-sm text-neutral mb-1">FIRE Number</p>
-                        <p className="text-2xl font-bold text-gold">{fmt(data?.calculations?.fireNumber || 0)}</p>
+                        <p className="text-sm text-neutral mb-1">FIRE number</p>
+                        <p className="text-2xl font-bold text-foreground tabular-nums">{fmt(data?.calculations?.fireNumber || 0)}</p>
                     </div>
                 </div>
 
                 {/* Progress Bar */}
                 <div className="h-4 bg-background-tertiary rounded-full overflow-hidden mb-4">
                     <div
-                        className="h-full bg-gradient-to-r from-orange-500 to-red-500 transition-all duration-500"
+                        className="h-full bg-foreground/70 rounded-full transition-all duration-500 animate-progress-fill"
                         style={{ width: `${progressPct}%` }}
                     />
                 </div>
@@ -215,11 +212,11 @@ export default function FIREPage() {
                 <div className="space-y-4">
                     <div className="card">
                         <div className="flex items-center gap-3 mb-3">
-                            <Calendar className="w-5 h-5 text-gold" />
+                            <Calendar className="w-5 h-5 text-neutral" />
                             <p className="text-sm text-neutral">Years to FIRE</p>
                         </div>
                         <p className="text-3xl font-bold text-foreground">
-                            {data?.calculations?.isFire ? 'Achieved! 🎉' : 
+                            {data?.calculations?.isFire ? 'Achieved' : 
                              data?.calculations?.yearsToRetirement && data.calculations.yearsToRetirement > 100 ? '100+' :
                              data?.calculations?.yearsToRetirement?.toFixed(1)}
                         </p>
@@ -232,7 +229,7 @@ export default function FIREPage() {
 
                     <div className="card">
                         <div className="flex items-center gap-3 mb-3">
-                            <DollarSign className="w-5 h-5 text-gold" />
+                            <DollarSign className="w-5 h-5 text-neutral" />
                             <p className="text-sm text-neutral">Annual Savings Needed</p>
                         </div>
                         <p className="text-2xl font-bold text-foreground">
@@ -245,7 +242,7 @@ export default function FIREPage() {
 
                     <div className="card">
                         <div className="flex items-center gap-3 mb-3">
-                            <Target className="w-5 h-5 text-gold" />
+                            <Target className="w-5 h-5 text-neutral" />
                             <p className="text-sm text-neutral">Target Annual Expenses</p>
                         </div>
                         <p className="text-2xl font-bold text-foreground">
@@ -363,7 +360,7 @@ export default function FIREPage() {
                                 <p className="text-sm text-neutral">
                                     FIRE Number = Annual Expenses ÷ Withdrawal Rate
                                 </p>
-                                <p className="text-sm text-gold mt-2">
+                                <p className="text-sm text-foreground tabular-nums mt-2">
                                     ${targetExpenses.toLocaleString()} ÷ {withdrawalRate}% = ${Math.round(targetExpenses / (withdrawalRate / 100)).toLocaleString()}
                                 </p>
                             </div>
@@ -377,14 +374,14 @@ export default function FIREPage() {
                                 {/* Coast FIRE Status */}
                                 <div className="p-4 rounded-lg bg-background-tertiary">
                                     <div className="flex items-center justify-between mb-2">
-                                        <span className="text-sm font-medium text-foreground">Coast FIRE Progress</span>
-                                        <span className={`text-sm font-bold ${data?.calculations?.isCoastFire ? 'text-positive' : 'text-warning'}`}>
-                                            {data?.calculations?.isCoastFire ? 'Achieved! 🎉' : `${((data?.calculations?.coastFireProgress || 0) * 100).toFixed(1)}%`}
+                                        <span className="text-sm font-medium text-foreground">Coast FIRE</span>
+                                        <span className={`text-sm font-bold ${data?.calculations?.isCoastFire ? 'text-success' : 'text-foreground'}`}>
+                                            {data?.calculations?.isCoastFire ? 'Achieved' : `${((data?.calculations?.coastFireProgress || 0) * 100).toFixed(1)}%`}
                                         </span>
                                     </div>
                                     <div className="h-3 bg-background rounded-full overflow-hidden">
                                         <div
-                                            className="h-full bg-gradient-to-r from-blue-500 to-green-500 transition-all duration-500"
+                                            className="h-full bg-foreground/70 rounded-full transition-all duration-500 animate-progress-fill"
                                             style={{ width: `${Math.min(100, (data?.calculations?.coastFireProgress || 0) * 100)}%` }}
                                         />
                                     </div>
@@ -396,14 +393,14 @@ export default function FIREPage() {
                                 {/* Full FIRE Status */}
                                 <div className="p-4 rounded-lg bg-background-tertiary">
                                     <div className="flex items-center justify-between mb-2">
-                                        <span className="text-sm font-medium text-foreground">Full FIRE Progress</span>
-                                        <span className={`text-sm font-bold ${data?.calculations?.isFire ? 'text-positive' : 'text-warning'}`}>
-                                            {data?.calculations?.isFire ? 'Achieved! 🎉' : `${((data?.calculations?.fireProgress || 0) * 100).toFixed(1)}%`}
+                                        <span className="text-sm font-medium text-foreground">Full FIRE</span>
+                                        <span className={`text-sm font-bold ${data?.calculations?.isFire ? 'text-success' : 'text-foreground'}`}>
+                                            {data?.calculations?.isFire ? 'Achieved' : `${((data?.calculations?.fireProgress || 0) * 100).toFixed(1)}%`}
                                         </span>
                                     </div>
                                     <div className="h-3 bg-background rounded-full overflow-hidden">
                                         <div
-                                            className="h-full bg-gradient-to-r from-orange-500 to-red-500 transition-all duration-500"
+                                            className="h-full bg-foreground/70 rounded-full transition-all duration-500 animate-progress-fill"
                                             style={{ width: `${Math.min(100, (data?.calculations?.fireProgress || 0) * 100)}%` }}
                                         />
                                     </div>
@@ -453,7 +450,7 @@ export default function FIREPage() {
                                         </div>
                                         <div className="p-3 rounded bg-background col-span-2">
                                             <p className="text-neutral">Total Net Worth</p>
-                                            <p className="font-bold text-gold">{fmt(data?.calculations?.totalNetWorth || 0)}</p>
+                                            <p className="font-bold text-foreground tabular-nums">{fmt(data?.calculations?.totalNetWorth || 0)}</p>
                                         </div>
                                     </div>
                                 </div>
@@ -465,7 +462,7 @@ export default function FIREPage() {
 
             {/* Info Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
-                <div className="card bg-gradient-to-br from-blue-500/10 to-blue-600/5 border-blue-500/20">
+                <div className="card">
                     <h4 className="font-semibold text-foreground mb-2">The 4% Rule</h4>
                     <p className="text-sm text-neutral">
                         Based on the 1998 Trinity Study, withdrawing 4% of your portfolio annually 
@@ -473,7 +470,7 @@ export default function FIREPage() {
                     </p>
                 </div>
 
-                <div className="card bg-gradient-to-br from-green-500/10 to-green-600/5 border-green-500/20">
+                <div className="card">
                     <h4 className="font-semibold text-foreground mb-2">CoastFIRE</h4>
                     <p className="text-sm text-neutral">
                         Once you&apos;ve invested enough that compound growth alone will reach your FIRE number, 
@@ -481,7 +478,7 @@ export default function FIREPage() {
                     </p>
                 </div>
 
-                <div className="card bg-gradient-to-br from-purple-500/10 to-purple-600/5 border-purple-500/20">
+                <div className="card">
                     <h4 className="font-semibold text-foreground mb-2">BaristaFIRE</h4>
                     <p className="text-sm text-neutral">
                         Having enough invested to cover part of your expenses, supplemented by 

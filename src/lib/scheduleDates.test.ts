@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateNextDueDate } from './scheduleDates';
+import { calculateNextDueDate, daysUntilDue } from './scheduleDates';
 
 function next(frequency: string, iso: string, dayOfMonth?: number | null): string {
     return calculateNextDueDate({
@@ -52,5 +52,22 @@ describe('calculateNextDueDate', () => {
 
     it('treats an unknown frequency as monthly', () => {
         expect(next('fortnightly-ish', '2026-01-31T00:00:00.000Z')).toBe('2026-02-28T00:00:00.000Z');
+    });
+});
+
+describe('daysUntilDue', () => {
+    // `now` is built from local parts, as the app sees it. Run with TZ=Australia/Sydney
+    // these fail if UTC midnight is compared with local midnight as raw instants.
+    const morning = new Date(2026, 11, 23, 9, 0, 0);
+    const night = new Date(2026, 11, 23, 23, 30, 0);
+
+    it.each([
+        ['2026-12-22T00:00:00.000Z', -1],
+        ['2026-12-23T00:00:00.000Z', 0],
+        ['2026-12-24T00:00:00.000Z', 1],
+        ['2027-01-01T00:00:00.000Z', 9],
+    ])('counts calendar days to %s', (due, expected) => {
+        expect(daysUntilDue(due, morning)).toBe(expected);
+        expect(daysUntilDue(due, night)).toBe(expected);
     });
 });

@@ -1,6 +1,6 @@
 'use client';
 
-import { ScrollText, Plus, Search, Filter, Check, X, RefreshCw, Calendar, Upload, Download, CheckSquare, Square, Trash2, Tag, Inbox, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ScrollText, Plus, Search, Filter, Check, RefreshCw, Calendar, Upload, Download, CheckSquare, Square, Trash2, Tag, Inbox, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState, useEffect, useCallback, useRef, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import TransactionForm from '@/components/TransactionForm';
@@ -96,7 +96,7 @@ function TransactionRow({
             {/* Desktop table row — hidden on mobile */}
             <div 
                 onClick={() => onEdit(transaction)}
-                className={`hidden lg:grid lc-table-row table-row-zebra ${gridCols} group cursor-pointer transition-colors ${isSelected ? 'bg-gold/10' : ''} ${selectedIndex !== undefined && selectedIndex >= 0 ? 'ring-1 ring-gold' : ''}`}>
+                className={`hidden lg:grid lc-table-row table-row-zebra ${gridCols} text-sm group cursor-pointer transition-colors ${isSelected ? 'bg-gold/10' : ''} ${selectedIndex !== undefined && selectedIndex >= 0 ? 'ring-1 ring-gold' : ''}`}>
                 <div className="flex items-center justify-center" onClick={(e) => { e.stopPropagation(); onToggleSelect?.(transaction.id); }}>
                     {isSelected ? (
                         <CheckSquare className="w-4 h-4 text-gold" />
@@ -134,14 +134,11 @@ function TransactionRow({
                     </div>
                 )}
                 <div className="flex justify-center">
+                    {/* Cleared is a bookkeeping mark, not a money state: ink tick vs empty circle */}
                     {transaction.cleared ? (
-                        <div className="w-6 h-6 rounded-full bg-success/20 flex items-center justify-center">
-                            <Check className="w-4 h-4 text-success" />
-                        </div>
+                        <Check className="w-4 h-4 text-foreground" strokeWidth={2.5} aria-label="Cleared" />
                     ) : (
-                        <div className="w-6 h-6 rounded-full bg-warning/20 flex items-center justify-center">
-                            <X className="w-4 h-4 text-warning" />
-                        </div>
+                        <span className="w-3 h-3 rounded-full border-[1.5px] border-border-hover" role="img" aria-label="Not cleared" />
                     )}
                 </div>
             </div>
@@ -155,11 +152,11 @@ function TransactionRow({
                     {isSelected ? (
                         <CheckSquare className="w-5 h-5 text-gold" />
                     ) : (
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center ${transaction.cleared ? 'bg-success/15' : 'bg-warning/15'}`}>
+                        <div className="w-8 h-8 flex items-center justify-center">
                             {transaction.cleared ? (
-                                <Check className="w-4 h-4 text-success" />
+                                <Check className="w-4 h-4 text-foreground" strokeWidth={2.5} aria-label="Cleared" />
                             ) : (
-                                <X className="w-4 h-4 text-warning" />
+                                <span className="w-3 h-3 rounded-full border-[1.5px] border-border-hover" role="img" aria-label="Not cleared" />
                             )}
                         </div>
                     )}
@@ -703,14 +700,11 @@ function TransactionsPageContent() {
     return (
         <div className="p-4 lg:p-8 animate-fade-in">
             {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 lg:mb-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 lg:mb-8">
                 <div className="flex items-center gap-3 lg:gap-4">
-                    <div className="w-10 h-10 lg:w-11 lg:h-11 rounded-xl bg-gold/12 flex items-center justify-center">
-                        <ScrollText className="w-5 h-5 lg:w-6 lg:h-6 text-gold" />
-                    </div>
                     <div>
-                        <h1 className="text-xl lg:text-2xl font-semibold text-foreground">Transactions</h1>
-                        <p className="text-neutral text-sm">The Ledger of All Exchanges</p>
+                        <h1 className="ledger-title text-3xl lg:text-[2.75rem]">Transactions</h1>
+                        <p className="mt-2 text-neutral">Every entry, across all your accounts</p>
                     </div>
                 </div>
 
@@ -728,33 +722,29 @@ function TransactionsPageContent() {
                     </button>
                     <button onClick={() => setShowForm(true)} className="btn btn-primary">
                         <Plus className="w-5 h-5" />
-                        <span className="hidden sm:inline">Add Transaction</span>
+                        <span className="hidden sm:inline">Add transaction</span>
                     </button>
                 </div>
             </div>
 
             {/* Tabs */}
-            <div className="flex gap-2 mb-4">
+            <div className="ledger-tabs mb-6" role="tablist">
                 <button
                     onClick={() => setActiveTab('all')}
-                    className={`px-4 py-2 rounded-lg font-medium transition-all ${
-                        activeTab === 'all'
-                            ? 'bg-gold text-background'
-                            : 'bg-background-secondary text-neutral hover:text-foreground'
-                    }`}
+                    role="tab"
+                    aria-selected={activeTab === 'all'}
+                    className="ledger-tab"
                 >
-                    <ScrollText className="w-4 h-4 inline mr-2" />
-                    All Transactions
+                    <ScrollText className="w-4 h-4" />
+                    All transactions
                 </button>
                 <button
                     onClick={() => setActiveTab('scheduled')}
-                    className={`px-4 py-2 rounded-lg font-medium transition-all ${
-                        activeTab === 'scheduled'
-                            ? 'bg-gold text-background'
-                            : 'bg-background-secondary text-neutral hover:text-foreground'
-                    }`}
+                    role="tab"
+                    aria-selected={activeTab === 'scheduled'}
+                    className="ledger-tab"
                 >
-                    <Calendar className="w-4 h-4 inline mr-2" />
+                    <Calendar className="w-4 h-4" />
                     Scheduled
                 </button>
             </div>
@@ -795,11 +785,11 @@ function TransactionsPageContent() {
 
             {/* Filters Panel */}
             {showFilters && (
-                <div className="card mb-6 p-4">
+                <div className="card mb-6 p-4 animate-slide-down">
                     <div className="flex items-center justify-between mb-4">
                         <h3 className="font-semibold text-foreground">Filters</h3>
                         <button onClick={clearFilters} className="text-sm text-gold hover:text-gold-light">
-                            Clear All
+                            Clear all
                         </button>
                     </div>
 
@@ -924,14 +914,14 @@ function TransactionsPageContent() {
                     <p className="text-neutral mb-4">Add your first one manually or import from YNAB</p>
                     <button onClick={() => setShowForm(true)} className="btn btn-primary">
                         <Plus className="w-5 h-5" />
-                        Add Transaction
+                        Add transaction
                     </button>
                 </div>
             )}
 
             {/* Bulk Action Bar */}
             {selectedIds.size > 0 && (
-                <div className="mb-4 p-3 bg-gold/10 border border-gold/30 rounded-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                <div className="animate-slide-down mb-4 p-3 bg-gold/10 border border-gold/30 rounded-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-3">
                         <span className="text-gold font-medium">{selectedIds.size} selected</span>
                         <button onClick={() => setSelectedIds(new Set())} className="text-sm text-neutral hover:text-foreground">
@@ -953,7 +943,7 @@ function TransactionsPageContent() {
 
             {/* Bulk Edit Modal */}
             {showBulkEdit && (
-                <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-[70] p-4 animate-fade-in" onClick={() => setShowBulkEdit(false)}>
+                <div className="fixed inset-0 modal-backdrop flex items-end sm:items-center justify-center z-[70] p-4 animate-fade-in" onClick={() => setShowBulkEdit(false)}>
                     <ModalDialog
                         isOpen={showBulkEdit}
                         onClose={() => setShowBulkEdit(false)}
@@ -1022,7 +1012,7 @@ function TransactionsPageContent() {
                         <div>Memo</div>
                         <div className="text-right">Amount</div>
                         {filters.accountId && <div className="text-right">Balance</div>}
-                        <div className="text-center">C</div>
+                        <div className="text-center" title="Cleared"><span aria-hidden="true">✓</span><span className="sr-only">Cleared</span></div>
                     </div>
 
                     {/* Mobile list header */}
@@ -1054,7 +1044,7 @@ function TransactionsPageContent() {
                                 </p>
                                 {!searchQuery && activeFiltersCount === 0 && (
                                     <button onClick={() => setShowForm(true)} className="btn btn-primary">
-                                        <Plus className="w-4 h-4" /> Add Transaction
+                                        <Plus className="w-4 h-4" /> Add transaction
                                     </button>
                                 )}
                             </div>
@@ -1112,10 +1102,13 @@ function TransactionsPageContent() {
             </>
             )}
 
-            {/* Add Transaction FAB */}
+            {/* Add Transaction FAB — mobile only (desktop has the header button);
+                the spacer lets the last row scroll clear of it */}
+            <div className="lg:hidden h-20" aria-hidden="true" />
             <button
                 onClick={() => setShowForm(true)}
-                className="fixed bottom-24 lg:bottom-6 right-4 lg:right-6 w-14 h-14 rounded-full bg-gold text-background flex items-center justify-center shadow-lg hover:bg-gold-light transition-colors z-40"
+                aria-label="Add transaction"
+                className="lg:hidden fixed bottom-24 right-4 w-14 h-14 rounded-full bg-gold text-background flex items-center justify-center shadow-lg hover:bg-gold-light transition-colors z-40"
             >
                 <Plus className="w-6 h-6" />
             </button>

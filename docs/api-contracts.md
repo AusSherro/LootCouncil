@@ -37,7 +37,6 @@ Request columns list query params as `?name` and JSON body fields as `{ name }`.
 | | DELETE | `?id` | `{ success, message }` — closes the account if it has transactions, otherwise deletes it |
 | `/api/budget` | GET | `?month` (YYYY-MM, default current local month), `?showHidden` | `{ month, groups, totals: { readyToAssign, assigned, activity, available, accountBalance } }` |
 | | POST | `{ categoryId, month, amount }` (assign one category) | MonthlyBudget plus recomputed `activity`, `available` |
-| | PUT | — | Recalculates MonthlyBudget activity/available for every category and month: `{ success, message, records, created }` |
 | `/api/budget/auto-assign` | GET | `?month` | Preview: `{ readyToAssign, totalNeeded, totalWouldAssign, shortfall, categories }` |
 | | POST | `{ month }` | `{ success, assigned, remaining, categories, message }` |
 | | DELETE | `{ month, categories }` (JSON body) | Reverses an auto-assign: `{ success, reversed, message }` |
@@ -64,16 +63,14 @@ Request columns list query params as `?name` and JSON body fields as `{ name }`.
 | `/api/transfers` | GET | `?limit` (default 50) | `{ transfers }` |
 | | POST | `{ sourceAccountId, destinationAccountId, amount, date, memo? }` | `{ transfer }` (201) |
 | | DELETE | `?id` | `{ success }` |
-| `/api/transfers/match` | GET | `?transactionId` or `?findUnmatched=true` | `{ transaction, potentialMatches }` or `{ matches }` |
-| | POST | `{ outflowId, inflowId }` | `{ success, transferId }`; 409 if either side is already matched |
-| | DELETE | `?transferId` | `{ success }` (unlink) |
 
 ### Automation & Rules
 
 | Route | Method | Request | Response |
 |-------|--------|---------|----------|
 | `/api/rules` | GET | — | `{ rules }` |
-| | POST | `{ name, matchField, matchType, matchValue, categoryId?, payeeRename?, memoTemplate?, priority? }`, or `{ action: 'apply', payee, memo, amount }` to test rules against a transaction | `{ rule }`, or the apply result |
+| | POST | `{ name, matchField, matchType, matchValue, categoryId?, payeeRename?, memoTemplate?, priority?, isActive? }`, or `{ action: 'apply', payee, memo, amount }` to test rules against a transaction | `{ rule }`, or the apply result |
+| | PUT | — | Categorises existing uncategorised transactions with the active rules (skips splits and transfers): `{ applied }` |
 | | PATCH | `{ id, ...fields, isActive? }` | `{ rule }` |
 | | DELETE | `?id` | `{ success }` |
 | `/api/templates` | GET | — | `{ templates }` |
@@ -106,16 +103,9 @@ Request columns list query params as `?name` and JSON body fields as `{ name }`.
 | | POST | `{ targets: [{ assetClass, targetPct, priority? }] }` | `{ success }` |
 | `/api/fire` | GET | — | `{ settings, calculations }` |
 | | POST | Whitelisted FireSettings fields | FireSettings |
-| `/api/assets` | GET | — | `{ assets }` |
-| | POST | Asset fields (`quantity`, `costBasis` and `currentPrice` in dollars, `isManual`, ...) | Asset (201); if a matching asset exists it is updated (quantity and cost basis added) and returned |
-| | PUT | — | Refreshes tracked asset prices: `{ message, updated, total, manualSkipped, errors? }` |
-| | PATCH | `?id` plus `{ currentPrice }` | Asset |
-| | DELETE | `?id` | `{ success }` |
 | `/api/binance` | GET | — | Wallet balances from the stored Binance integration |
 | | POST | — | Syncs balances into Asset rows: `{ success, created, updated, total }` |
 | `/api/networth` | GET | `?months` (default 12), `?excludeAccounts`, `?excludeAssets`, `?excludeAssetClass` | `{ history, currentNetWorth, accountBalance, assetValue, availableAccounts, availableAssets }` |
-| `/api/quote` | GET | `?symbol` | Live market quote from Yahoo Finance: `{ symbol, name, shortName, price, previousClose, change, changePercent, currency, exchangeName, assetClass, ... }` |
-| | POST | `{ symbols }` | Quotes for several symbols |
 
 ### AI Features
 

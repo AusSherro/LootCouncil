@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { withErrorHandler } from '@/lib/apiHandler';
 import { getProfileId } from '@/lib/profile';
 import { getMonthOffset, calculateActivity, isInflowGroup, isHiddenCategoriesGroup, calculateGoalUnderFunded, getCategoryActivityMap, getCategoryAvailableMap, getMonthRange, calculateReadyToAssign } from '@/lib/budgetHelpers';
 import { toLocalMonthString } from '@/lib/utils';
@@ -264,66 +263,3 @@ export async function POST(request: NextRequest) {
     }
 }
 
-// PUT - Recalculate all budget data from transactions (useful after import)
-// PERF-5 fix: Uses pre-filter + createMany instead of sequential upserts
-export const PUT = withErrorHandler(async (request: NextRequest) => {
-    const profileId = await getProfileId(request);
-
-    // Get all categories for the active profile
-    const categories = await prisma.category.findMany({
-        where: { group: { profileId } },
-        select: { id: true },
-    });
-
-    // Get all unique months from transactions
-    const transactions = await prisma.transaction.findMany({
-        where: { categoryId: { not: null }, account: { profileId } },
-        select: { date: true },
-    });
-
-    const months = new Set<string>();
-    transactions.forEach((t) => {
-        const m = t.date.toISOString().slice(0, 7);
-        months.add(m);
-    });
-
-    // Build all records upfront instead of sequential upserts
-    const records = categories.flatMap((cat) =>
-        Array.from(months).map((m) => ({
-            month: m,
-            categoryId: cat.id,
-            assigned: 0,
-            activity: 0,
-            available: 0,
-        }))
-    );
-
-    // Find which category×month combos already exist to avoid duplicates
-    const existingRecords = await prisma.monthlyBudget.findMany({
-        where: {
-            categoryId: { in: categories.map(c => c.id) },
-            month: { in: Array.from(months) },
-        },
-        select: { month: true, categoryId: true },
-    });
-    const existingKeys = new Set(existingRecords.map(r => `${r.month}|${r.categoryId}`));
-
-    // Filter to only new records
-    const newRecords = records.filter(r => !existingKeys.has(`${r.month}|${r.categoryId}`));
-
-    let created = 0;
-    if (newRecords.length > 0) {
-        const result = await prisma.monthlyBudget.createMany({
-            data: newRecords,
-        });
-        created = result.count;
-    }
-
-    const totalProcessed = categories.length * months.size;
-    return NextResponse.json({
-        success: true,
-        message: `Processed ${categories.length} categories across ${months.size} months`,
-        records: totalProcessed,
-        created,
-    });
-}, 'Recalculate budget');

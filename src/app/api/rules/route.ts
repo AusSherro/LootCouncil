@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getProfileId } from '@/lib/profile';
 import { findMatchingRule } from '@/lib/ruleEngine';
+import { applyCategoryActivityDelta } from '@/lib/budgetHelpers';
 import { findOwnedCategory, findOwnedRule } from '@/lib/profileOwnership';
 import { z } from 'zod';
 import {
@@ -35,6 +36,7 @@ const createRuleSchema = z.object({
     payeeRename: boundedText(200).nullish(),
     memoTemplate: boundedText(500).nullish(),
     priority: priority.nullish(),
+    isActive: z.boolean().optional(),
 });
 
 const applyRulesSchema = z.object({
@@ -92,7 +94,7 @@ export async function POST(request: NextRequest) {
         // Create a new rule
         const parsed = parseWith(createRuleSchema, body);
         if (!parsed.success) return parsed.response;
-        const { name, matchField, matchType, matchValue, categoryId, payeeRename, memoTemplate, priority } = parsed.data;
+        const { name, matchField, matchType, matchValue, categoryId, payeeRename, memoTemplate, priority, isActive } = parsed.data;
 
         if (categoryId && !(await findOwnedCategory(profileId, categoryId))) {
             return NextResponse.json({ error: 'Category not found' }, { status: 404 });
@@ -107,6 +109,7 @@ export async function POST(request: NextRequest) {
                 payeeRename: payeeRename || null,
                 memoTemplate: memoTemplate || null,
                 priority: priority ?? 0,
+                isActive: isActive ?? true,
                 profileId,
             },
         });
@@ -153,6 +156,70 @@ export async function PATCH(request: NextRequest) {
     } catch (error) {
         console.error('Error updating transaction rule:', error);
         return NextResponse.json({ error: 'Failed to update rule' }, { status: 500 });
+    }
+}
+
+/**
+ * PUT - Categorise existing transactions with the active rules.
+ *
+ * Only fills in a missing category: transactions that already have one, split
+ * parents (their category must stay null) and transfer legs are left alone.
+ * Payee and memo are not rewritten, so a bank's original text survives.
+ */
+export async function PUT(request: NextRequest) {
+    try {
+        const profileId = await getProfileId(request);
+        const applied = await prisma.$transaction(async (tx) => {
+            const [rules, categories, transactions] = await Promise.all([
+                tx.transactionRule.findMany({
+                    where: { isActive: true, profileId },
+                    orderBy: { priority: 'desc' },
+                }),
+                tx.category.findMany({ where: { group: { profileId } }, select: { id: true } }),
+                tx.transaction.findMany({
+                    where: { account: { profileId }, categoryId: null, isSplit: false, transferId: null },
+                    select: { id: true, payee: true, memo: true, amount: true, date: true },
+                }),
+            ]);
+            const ownedCategoryIds = new Set(categories.map(c => c.id));
+
+            // Group first, so the budget is updated once per category and month
+            const idsByCategory = new Map<string, string[]>();
+            const activity = new Map<string, { categoryId: string; month: string; delta: number }>();
+            for (const t of transactions) {
+                // Rule amounts are in dollars; stored amounts are in cents
+                const categoryId = findMatchingRule(rules, { payee: t.payee, memo: t.memo, amount: t.amount / 100 })?.categoryId;
+                if (!categoryId || !ownedCategoryIds.has(categoryId)) continue;
+
+                idsByCategory.set(categoryId, [...(idsByCategory.get(categoryId) ?? []), t.id]);
+                const month = t.date.toISOString().slice(0, 7);
+                const key = `${categoryId}:${month}`;
+                const entry = activity.get(key) ?? { categoryId, month, delta: 0 };
+                entry.delta += t.amount;
+                activity.set(key, entry);
+            }
+
+            let count = 0;
+            for (const [categoryId, ids] of idsByCategory) {
+                // Batched to stay under SQLite's limit on query parameters
+                for (let i = 0; i < ids.length; i += 500) {
+                    const updated = await tx.transaction.updateMany({
+                        where: { id: { in: ids.slice(i, i + 500) } },
+                        data: { categoryId },
+                    });
+                    count += updated.count;
+                }
+            }
+            for (const { categoryId, month, delta } of activity.values()) {
+                await applyCategoryActivityDelta(tx, categoryId, month, delta);
+            }
+            return count;
+        }, { timeout: 60_000 });
+
+        return NextResponse.json({ applied });
+    } catch (error) {
+        console.error('Error applying transaction rules:', error);
+        return NextResponse.json({ error: 'Failed to apply rules' }, { status: 500 });
     }
 }
 

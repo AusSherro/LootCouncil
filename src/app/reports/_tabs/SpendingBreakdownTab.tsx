@@ -16,6 +16,7 @@ import { useRouter } from 'next/navigation';
 import { formatCurrency } from '@/lib/utils';
 import ChartTooltip from '@/components/ChartTooltip';
 import { RECONCILIATION_ADJUSTMENT_PAYEE } from '@/lib/budgetUtils';
+import { SERIES, OTHER_COLOR } from '@/lib/chartColors';
 
 interface SpendingData {
     name: string;
@@ -29,10 +30,7 @@ interface Props {
     excludeCategoryNames: Set<string>;
 }
 
-const COLORS = [
-    '#d4a846', '#4ade80', '#f87171', '#60a5fa', '#a78bfa',
-    '#fb923c', '#2dd4bf', '#f472b6', '#818cf8', '#fbbf24',
-];
+
 
 function formatReportCurrency(cents: number, currency = 'AUD'): string {
     return formatCurrency(cents, currency, { useAbsolute: true });
@@ -90,15 +88,23 @@ export default function SpendingBreakdownTab({ currency, excludeCategoryNames }:
             }
         }
 
-        const sorted: SpendingData[] = Array.from(categoryTotals.values())
-            .sort((a, b) => b.value - a.value)
-            .slice(0, 10)
-            .map((entry, i) => ({
-                name: entry.name,
-                value: entry.value,
-                color: COLORS[i % COLORS.length],
-                categoryId: entry.categoryId,
-            }));
+        // Fixed palette order; anything past the 7th category folds into "Other"
+        const ranked = Array.from(categoryTotals.values()).sort((a, b) => b.value - a.value);
+        const sorted: SpendingData[] = ranked.slice(0, SERIES.length).map((entry, i) => ({
+            name: entry.name,
+            value: entry.value,
+            color: SERIES[i],
+            categoryId: entry.categoryId,
+        }));
+        const rest = ranked.slice(SERIES.length);
+        if (rest.length > 0) {
+            sorted.push({
+                name: `Other (${rest.length})`,
+                value: rest.reduce((sum, e) => sum + e.value, 0),
+                color: OTHER_COLOR,
+                categoryId: undefined,
+            });
+        }
 
         return { spendingData: sorted, totalIncome: totalInc };
     }, [json]);
@@ -168,7 +174,7 @@ export default function SpendingBreakdownTab({ currency, excludeCategoryNames }:
                                 {formatMonthYear(selectedDate)}
                             </button>
                             {showYearPicker && (
-                                <div className="absolute right-0 top-full mt-1 bg-background-secondary border border-border rounded-lg shadow-lg z-20 p-2 min-w-[200px]">
+                                <div className="animate-slide-down absolute right-0 top-full mt-1 bg-background-secondary border border-border rounded-lg shadow-lg z-20 p-2 min-w-[200px]">
                                     <div className="text-xs text-neutral font-medium mb-2 px-2">Jump to Year</div>
                                     <div className="grid grid-cols-3 gap-1">
                                         {availableYears.map(year => (
@@ -278,11 +284,11 @@ export default function SpendingBreakdownTab({ currency, excludeCategoryNames }:
                     <div className="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-border">
                         <div className="text-center">
                             <p className="text-sm text-neutral">Filtered Spending</p>
-                            <p className="text-2xl font-bold text-danger">{formatReportCurrency(filteredTotalSpending, currency)}</p>
+                            <p className="text-2xl font-bold text-foreground">{formatReportCurrency(filteredTotalSpending, currency)}</p>
                         </div>
                         <div className="text-center">
                             <p className="text-sm text-neutral">Total Income</p>
-                            <p className="text-2xl font-bold text-success">{formatReportCurrency(totalIncome, currency)}</p>
+                            <p className="text-2xl font-bold text-foreground">{formatReportCurrency(totalIncome, currency)}</p>
                         </div>
                     </div>
                 )}
@@ -307,7 +313,7 @@ export default function SpendingBreakdownTab({ currency, excludeCategoryNames }:
                                     </div>
                                     <div className="h-1.5 bg-background-tertiary rounded-full overflow-hidden">
                                         <div
-                                            className="h-full rounded-full transition-all"
+                                            className="h-full rounded-full transition-all animate-progress-fill"
                                             style={{
                                                 width: `${percent}%`,
                                                 backgroundColor: cat.color,

@@ -3,11 +3,27 @@
 import { Wand2, Plus, Trash2, AlertCircle, Check, PlayCircle } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useConfirmDialog } from '@/components/ConfirmDialog';
+import { useToast } from '@/components/Toast';
+import { revalidateApi } from '@/lib/useApi';
 
 interface Category {
     id: string;
     name: string;
     groupName?: string;
+}
+
+/** fetch() that rejects on an error status, so failures are never mistaken for success */
+async function requestRules(method: string, options: { query?: string; body?: unknown } = {}) {
+    const res = await fetch(`/api/rules${options.query ?? ''}`, {
+        method,
+        ...(options.body === undefined ? {} : {
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(options.body),
+        }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) throw new Error(data?.error || 'Something went wrong');
+    return data;
 }
 
 interface TransactionRule {
@@ -31,6 +47,7 @@ export default function TransactionRulesSettings() {
     const [applying, setApplying] = useState(false);
     const [applyResult, setApplyResult] = useState<string | null>(null);
     const { confirm, Dialog: ConfirmDialogModal } = useConfirmDialog();
+    const { showToast } = useToast();
 
     // Form state
     const [name, setName] = useState('');
@@ -99,40 +116,19 @@ export default function TransactionRulesSettings() {
         e.preventDefault();
         
         try {
+            const fields = { name, matchField, matchType, matchValue, categoryId: categoryId || null, isActive };
             if (editingRule) {
-                await fetch('/api/rules', {
-                    method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        id: editingRule.id,
-                        name,
-                        matchField,
-                        matchType,
-                        matchValue,
-                        categoryId: categoryId || null,
-                        isActive,
-                    }),
-                });
+                await requestRules('PATCH', { body: { id: editingRule.id, ...fields } });
             } else {
-                await fetch('/api/rules', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        name,
-                        matchField,
-                        matchType,
-                        matchValue,
-                        categoryId: categoryId || null,
-                        isActive,
-                    }),
-                });
+                await requestRules('POST', { body: fields });
             }
-            
+
             resetForm();
             setShowForm(false);
             fetchRules();
         } catch (err) {
             console.error('Failed to save rule:', err);
+            showToast('Could not save the rule', 'error');
         }
     }
 
@@ -144,14 +140,11 @@ export default function TransactionRulesSettings() {
             confirmText: 'Delete',
             onConfirm: async () => {
                 try {
-                    await fetch('/api/rules', {
-                        method: 'DELETE',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ id }),
-                    });
+                    await requestRules('DELETE', { query: `?id=${encodeURIComponent(id)}` });
                     fetchRules();
                 } catch (err) {
                     console.error('Failed to delete rule:', err);
+                    showToast('Could not delete the rule', 'error');
                 }
             },
         });
@@ -162,12 +155,14 @@ export default function TransactionRulesSettings() {
         setApplyResult(null);
         
         try {
-            const res = await fetch('/api/rules', { method: 'PUT' });
-            const data = await res.json();
-            setApplyResult(`Applied rules to ${data.applied} transactions`);
+            const { applied } = await requestRules('PUT');
+            setApplyResult(applied === 0
+                ? 'No uncategorised transactions matched your rules'
+                : `Categorised ${applied} transaction${applied === 1 ? '' : 's'}`);
+            void revalidateApi('/api/transactions', '/api/budget', '/api/reports/advanced');
         } catch (err) {
             console.error('Failed to apply rules:', err);
-            setApplyResult('Failed to apply rules');
+            showToast('Could not apply the rules', 'error');
         } finally {
             setApplying(false);
         }
@@ -179,7 +174,7 @@ export default function TransactionRulesSettings() {
                 <div className="flex items-center gap-3">
                     <Wand2 className="w-6 h-6 text-secondary" />
                     <div>
-                        <h2 className="text-lg font-semibold text-foreground">Transaction Rules</h2>
+                        <h2 className="text-lg font-semibold text-foreground">Transaction rules</h2>
                         <p className="text-sm text-neutral">Auto-categorize transactions based on payee patterns</p>
                     </div>
                 </div>
@@ -188,6 +183,7 @@ export default function TransactionRulesSettings() {
                         onClick={applyRules}
                         disabled={applying || rules.length === 0}
                         className="btn btn-secondary"
+                        title="Categorise existing transactions that have no category yet"
                     >
                         <PlayCircle className="w-4 h-4" />
                         {applying ? 'Applying...' : 'Apply Rules'}
@@ -331,7 +327,7 @@ export default function TransactionRulesSettings() {
                                     <div className="text-sm text-neutral">
                                         {rule.matchField} <span className="text-secondary">{rule.matchType}</span> &ldquo;{rule.matchValue}&rdquo;
                                         {rule.category && (
-                                            <span> → <span className="text-gold">{rule.category.name}</span></span>
+                                            <span> → <span className="text-foreground font-medium">{rule.category.name}</span></span>
                                         )}
                                     </div>
                                 </div>
@@ -348,6 +344,7 @@ export default function TransactionRulesSettings() {
                                 </button>
                                 <button
                                     onClick={() => handleDelete(rule.id)}
+                                    aria-label={`Delete rule ${rule.name}`}
                                     className="btn btn-ghost text-negative"
                                 >
                                     <Trash2 className="w-4 h-4" />

@@ -51,6 +51,29 @@ export function formatCurrency(
     return formatted;
 }
 
+/** Format an amount already in dollars, as the reports APIs return. `whole` drops the cents. */
+export function formatDollars(
+    dollars: number,
+    currency: string = _defaultCurrency,
+    { whole = false, showSign = false }: { whole?: boolean; showSign?: boolean } = {}
+): string {
+    // `+ 0` turns -0 into 0, so a tiny negative never shows as "-$0"
+    const cents = whole ? Math.round(dollars) * 100 + 0 : Math.round(dollars * 100) + 0;
+    const digits = whole ? 0 : 2;
+    return formatCurrency(cents, currency, { minimumFractionDigits: digits, maximumFractionDigits: digits, showSign });
+}
+
+/** Short dollar labels for chart axes: "$500", "$1.5K", "$40K". */
+export function formatAxisDollars(dollars: number, currency: string = _defaultCurrency): string {
+    return new Intl.NumberFormat('en-AU', {
+        style: 'currency',
+        currency,
+        notation: 'compact',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 1,
+    }).format(dollars);
+}
+
 /**
  * A date as `YYYY-MM-DD` in the machine's local time zone.
  *

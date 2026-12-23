@@ -40,8 +40,8 @@ export default function ConfirmDialog({
             confirmBtn: 'bg-warning hover:bg-warning/90 text-background',
         },
         info: {
-            icon: <AlertTriangle className="w-6 h-6 text-gold" />,
-            iconBg: 'bg-gold/10',
+            icon: <AlertTriangle className="w-6 h-6 text-foreground" />,
+            iconBg: 'bg-background-tertiary',
             confirmBtn: 'bg-gold hover:bg-gold/90 text-background',
         },
     };
@@ -50,7 +50,7 @@ export default function ConfirmDialog({
 
     return (
         <div 
-            className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] animate-fade-in"
+            className="fixed inset-0 modal-backdrop flex items-center justify-center z-[100] animate-fade-in"
             onClick={(e) => {
                 if (e.target === e.currentTarget) onClose();
             }}

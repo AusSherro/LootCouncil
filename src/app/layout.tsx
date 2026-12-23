@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Geist_Mono, Public_Sans } from "next/font/google";
 import "./globals.css";
 import Sidebar from "@/components/Sidebar";
 import MobileNav from "@/components/MobileNav";
@@ -10,9 +10,17 @@ import { DataProvider } from "@/components/DataProvider";
 import { KeyboardShortcutsProvider } from "@/components/KeyboardShortcutsProvider";
 import { AutoResetErrorBoundary } from "@/components/ErrorBoundary";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Body/UI face: plain, highly legible, with true tabular figures for money columns
+const publicSans = Public_Sans({
+  variable: "--font-public-sans",
   subsets: ["latin"],
+});
+
+// Display face: month headings and the Ready to Assign figure only
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  subsets: ["latin"],
+  axes: ["opsz", "wdth"],
 });
 
 const geistMono = Geist_Mono({
@@ -42,14 +50,13 @@ export default function RootLayout({
     })();
   `;
 
+  // Font variables sit on <html> because the Tailwind theme reads them at :root
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" className={`dark ${publicSans.variable} ${bricolage.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+      <body className="antialiased">
         <ToastProvider>
           <ProfileProvider>
             <DataProvider>
@@ -60,7 +67,7 @@ export default function RootLayout({
                       Skip to content
                     </a>
                     <Sidebar />
-                    <main id="main-content" className="flex-1 overflow-auto pt-16 md:pt-0 pb-20 md:pb-0">
+                    <main id="main-content" className="flex-1 min-w-0 overflow-auto pb-20 md:pb-0">
                       <div className="mx-auto max-w-[1400px]">
                         <AutoResetErrorBoundary>
                           {children}

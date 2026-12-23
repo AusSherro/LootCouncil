@@ -13,7 +13,9 @@ import {
     Tooltip,
     Legend,
 } from 'recharts';
+import { formatAxisDollars, formatDollars } from '@/lib/utils';
 import ChartTooltip from '@/components/ChartTooltip';
+import { SERIES } from '@/lib/chartColors';
 
 interface CategoryTrendData {
     month: string;
@@ -25,10 +27,7 @@ interface Props {
     excludeCategoryNames: Set<string>;
 }
 
-const COLORS = [
-    '#d4a846', '#4ade80', '#f87171', '#60a5fa', '#a78bfa',
-    '#fb923c', '#2dd4bf', '#f472b6', '#818cf8', '#fbbf24',
-];
+
 
 const DATE_RANGE_PRESETS = [
     { label: '3 Months', months: 3 },
@@ -76,7 +75,7 @@ export default function CategoryTrendsTab({ currency, excludeCategoryNames }: Pr
                         {DATE_RANGE_PRESETS.find(p => p.months === months)?.label || 'Custom'}
                     </button>
                     {showRangeDropdown && (
-                        <div className="absolute right-0 top-full mt-1 bg-background-secondary border border-border rounded-lg shadow-lg z-10 py-1 min-w-[140px]">
+                        <div className="animate-slide-down absolute right-0 top-full mt-1 bg-background-secondary border border-border rounded-lg shadow-lg z-10 py-1 min-w-[140px]">
                             {DATE_RANGE_PRESETS.map((preset) => (
                                 <button
                                     key={preset.months}
@@ -114,23 +113,23 @@ export default function CategoryTrendsTab({ currency, excludeCategoryNames }: Pr
                             <LineChart data={data}>
                                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.5} />
                                 <XAxis dataKey="month" stroke="var(--neutral)" fontSize={11} tickLine={false} />
-                                <YAxis stroke="var(--neutral)" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value}`} />
+                                <YAxis stroke="var(--neutral)" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(value) => formatAxisDollars(value, currency)} />
                                 <Tooltip
                                     content={
                                         <ChartTooltip
                                             currency={currency}
-                                            formatValue={(value) => `$${typeof value === 'number' ? value.toFixed(2) : value}`}
+                                            formatValue={(value) => formatDollars(value, currency)}
                                         />
                                     }
                                     cursor={{ stroke: 'var(--gold)', strokeOpacity: 0.3, strokeDasharray: '4 3' }}
                                 />
                                 <Legend />
-                                {trendCategories.slice(0, 8).map((category, index) => (
+                                {trendCategories.slice(0, SERIES.length).map((category, index) => (
                                     <Line
                                         key={category}
                                         type="monotone"
                                         dataKey={category}
-                                        stroke={COLORS[index % COLORS.length]}
+                                        stroke={SERIES[index]}
                                         strokeWidth={2}
                                         dot={{ r: 3, strokeWidth: 2 }}
                                         activeDot={{ r: 5, strokeWidth: 2, stroke: 'var(--background-secondary)' }}
@@ -147,11 +146,11 @@ export default function CategoryTrendsTab({ currency, excludeCategoryNames }: Pr
             <div className="card">
                 <h3 className="text-lg font-semibold text-foreground mb-4">Categories Tracked</h3>
                 <div className="flex flex-wrap gap-3">
-                    {trendCategories.slice(0, 8).map((category, index) => (
+                    {trendCategories.slice(0, SERIES.length).map((category, index) => (
                         <div key={category} className="flex items-center gap-2 px-3 py-1 bg-background-tertiary rounded-full">
                             <div
                                 className="w-3 h-3 rounded-full"
-                                style={{ backgroundColor: COLORS[index % COLORS.length] }}
+                                style={{ backgroundColor: SERIES[index] }}
                             />
                             <span className="text-sm text-foreground">{category}</span>
                         </div>

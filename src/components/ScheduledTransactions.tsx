@@ -9,6 +9,7 @@ import { formatCurrency, toLocalDateString } from '@/lib/utils';
 import { useToast } from '@/components/Toast';
 import { useConfirmDialog } from '@/components/ConfirmDialog';
 import ModalDialog from './ModalDialog';
+import { daysUntilDue } from '@/lib/scheduleDates';
 import { revalidateApi, useApi } from '@/lib/useApi';
 
 interface ScheduledTransaction {
@@ -42,14 +43,18 @@ interface Category {
 
 function formatDate(dateStr: string): string {
     const date = new Date(dateStr);
-    return date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
+    return date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
 
-function getDaysUntil(dateStr: string): number {
-    const date = new Date(dateStr);
-    const now = new Date();
-    now.setHours(0, 0, 0, 0);
-    return Math.ceil((date.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+function plural(count: number, unit: string): string {
+    return `${count} ${unit}${count === 1 ? '' : 's'}`;
+}
+
+function describeDue(daysUntil: number): string {
+    if (daysUntil < 0) return `${plural(-daysUntil, 'day')} overdue`;
+    if (daysUntil === 0) return 'Due today';
+    if (daysUntil === 1) return 'Due tomorrow';
+    return `Due in ${plural(daysUntil, 'day')}`;
 }
 
 const frequencyLabels: Record<string, string> = {
@@ -139,7 +144,7 @@ export default function ScheduledTransactions({ compact, limit, onViewAll }: Sch
     if (loading) {
         return (
             <div className="p-8 text-center">
-                <RefreshCw className="w-8 h-8 text-gold mx-auto animate-spin" />
+                <RefreshCw className="w-6 h-6 text-neutral mx-auto animate-spin" />
                 <p className="text-neutral mt-2">Loading scheduled transactions...</p>
             </div>
         );
@@ -149,41 +154,31 @@ export default function ScheduledTransactions({ compact, limit, onViewAll }: Sch
     if (compact) {
         if (scheduled.length === 0) {
             return (
-                <div className="text-center py-4">
-                    <Clock className="w-8 h-8 text-neutral mx-auto mb-2" />
-                    <p className="text-sm text-neutral">No scheduled transactions</p>
-                </div>
+                <p className="py-3 text-sm text-neutral">No bills scheduled.</p>
             );
         }
 
         return (
-            <div className="space-y-2">
+            <div>
                 {displayItems.map(item => {
-                    const daysUntil = getDaysUntil(item.nextDueDate);
+                    const daysUntil = daysUntilDue(item.nextDueDate);
                     const isOverdue = daysUntil < 0;
                     const isSoon = daysUntil <= item.reminderDays;
 
                     return (
                         <div 
                             key={item.id}
-                            className={`flex items-center justify-between p-3 rounded-lg ${
-                                isOverdue ? 'bg-danger/10 border border-danger/30' :
-                                isSoon ? 'bg-warning/10 border border-warning/30' :
-                                'bg-background hover:bg-background-tertiary'
-                            } transition-colors`}
+                            className="flex items-center justify-between gap-4 py-2.5 border-b border-border"
                         >
                             <div className="flex items-center gap-3">
-                                <div className={`w-2 h-2 rounded-full ${
-                                    isOverdue ? 'bg-danger' : isSoon ? 'bg-warning' : 'bg-success'
-                                }`} />
                                 <div>
-                                    <p className="font-medium text-foreground">{item.name}</p>
-                                    <p className="text-xs text-neutral">
-                                        {isOverdue ? 'Overdue' : isSoon ? `Due in ${daysUntil} day${daysUntil === 1 ? '' : 's'}` : formatDate(item.nextDueDate)}
+                                    <p className="text-sm text-foreground">{item.name}</p>
+                                    <p className={`text-xs ${isOverdue ? 'text-danger font-medium' : isSoon ? 'text-warning font-medium' : 'text-neutral'}`}>
+                                        {isOverdue ? 'Overdue' : isSoon ? describeDue(daysUntil) : formatDate(item.nextDueDate)}
                                     </p>
                                 </div>
                             </div>
-                            <span className={`font-semibold ${item.amount < 0 ? 'text-foreground' : 'text-success'}`}>
+                            <span className={`text-sm tabular-nums ${item.amount < 0 ? 'text-foreground' : 'text-success'}`}>
                                 {formatCurrency(item.amount)}
                             </span>
                         </div>
@@ -192,7 +187,7 @@ export default function ScheduledTransactions({ compact, limit, onViewAll }: Sch
                 {scheduled.length > (limit || 0) && onViewAll && (
                     <button 
                         onClick={onViewAll}
-                        className="w-full text-center py-2 text-sm text-neutral hover:text-gold transition-colors flex items-center justify-center gap-1"
+                        className="pt-3 text-sm text-gold hover:underline underline-offset-4 flex items-center gap-1"
                     >
                         View all {scheduled.length} scheduled
                         <ChevronRight className="w-4 h-4" />
@@ -208,8 +203,8 @@ export default function ScheduledTransactions({ compact, limit, onViewAll }: Sch
             {/* Header */}
             <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                    <Calendar className="w-5 h-5 text-gold" />
-                    <h3 className="font-semibold text-foreground">Scheduled Transactions</h3>
+                    <Calendar className="w-5 h-5 text-neutral" />
+                    <h3 className="font-semibold text-foreground">Scheduled transactions</h3>
                     <span className="text-sm text-neutral">({scheduled.length})</span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -219,7 +214,7 @@ export default function ScheduledTransactions({ compact, limit, onViewAll }: Sch
                         title="Create transactions for all due scheduled items"
                     >
                         <Clock className="w-4 h-4" />
-                        Process Due
+                        Process due
                     </button>
                     <button onClick={() => setShowAddModal(true)} className="btn btn-primary text-sm">
                         <Plus className="w-4 h-4" />
@@ -242,7 +237,7 @@ export default function ScheduledTransactions({ compact, limit, onViewAll }: Sch
             ) : (
                 <div className="space-y-2">
                     {scheduled.map(item => {
-                        const daysUntil = getDaysUntil(item.nextDueDate);
+                        const daysUntil = daysUntilDue(item.nextDueDate);
                         const isOverdue = daysUntil < 0;
                         const isSoon = daysUntil <= item.reminderDays && daysUntil >= 0;
 
@@ -259,14 +254,14 @@ export default function ScheduledTransactions({ compact, limit, onViewAll }: Sch
                                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
                                     isOverdue ? 'bg-danger/20' :
                                     isSoon ? 'bg-warning/20' :
-                                    'bg-gold/10'
+                                    'bg-background-tertiary'
                                 }`}>
                                     {isOverdue ? (
                                         <AlertTriangle className="w-5 h-5 text-danger" />
                                     ) : isSoon ? (
                                         <Clock className="w-5 h-5 text-warning" />
                                     ) : (
-                                        <CheckCircle className="w-5 h-5 text-gold" />
+                                        <CheckCircle className="w-5 h-5 text-neutral" />
                                     )}
                                 </div>
 
@@ -296,10 +291,7 @@ export default function ScheduledTransactions({ compact, limit, onViewAll }: Sch
                                         isSoon ? 'text-warning' :
                                         'text-neutral'
                                     }`}>
-                                        {isOverdue ? `${Math.abs(daysUntil)} days overdue` :
-                                         daysUntil === 0 ? 'Due today' :
-                                         daysUntil === 1 ? 'Due tomorrow' :
-                                         `In ${daysUntil} days`}
+                                        {describeDue(daysUntil)}
                                     </p>
                                     <p className="text-xs text-neutral">{formatDate(item.nextDueDate)}</p>
                                 </div>
@@ -440,7 +432,7 @@ function ScheduledTransactionModal({ isOpen, onClose, onSave, accounts, categori
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[70] animate-fade-in" onClick={onClose}>
+        <div className="fixed inset-0 modal-backdrop flex items-center justify-center z-[70] animate-fade-in" onClick={onClose}>
             <ModalDialog
                 isOpen={isOpen}
                 onClose={onClose}

@@ -89,7 +89,7 @@ export default function TopMoversTab({ currency, excludeCategoryNames }: Props) 
             {/* Header + comparison toggle */}
             <div className="flex items-center justify-between flex-wrap gap-3">
                 <div className="flex items-center gap-3">
-                    <TrendingUp className="w-5 h-5 text-gold" />
+                    <TrendingUp className="w-5 h-5 text-neutral" />
                     <h2 className="text-lg font-semibold text-foreground">Top Movers</h2>
                 </div>
                 <div className="flex items-center gap-2">

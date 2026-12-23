@@ -63,7 +63,10 @@ describe('profile ownership', () => {
             ],
         });
 
-        await expect(prisma.payee.count({ where: { name: 'Shared Merchant' } })).resolves.toBe(2);
+        // Scope to this run's profiles: the test DB persists between runs
+        await expect(prisma.payee.count({
+            where: { name: 'Shared Merchant', profileId: { in: [profileAId, profileBId] } },
+        })).resolves.toBe(2);
     });
 
     it('applies only the active profile rules and rejects foreign accounts', async () => {

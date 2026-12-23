@@ -14,6 +14,9 @@
  */
 export const RECONCILIATION_ADJUSTMENT_PAYEE = 'Reconciliation Adjustment';
 
+/** Payee of the opening transaction written when an account is created with a balance. */
+export const STARTING_BALANCE_PAYEE = 'Starting Balance';
+
 /** Get the month string for a given offset from a base month (e.g. offset -1 = previous month) */
 export function getMonthOffset(monthStr: string, offset: number): string {
     const [year, month] = monthStr.split('-').map(Number);

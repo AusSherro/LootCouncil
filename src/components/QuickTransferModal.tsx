@@ -102,7 +102,7 @@ export default function QuickTransferModal({
     const destAccount = accounts.find(a => a.id === destinationAccountId);
 
     return (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[70] animate-fade-in">
+        <div className="fixed inset-0 modal-backdrop flex items-center justify-center z-[70] animate-fade-in">
             <ModalDialog
                 isOpen={isOpen}
                 onClose={onClose}
@@ -112,8 +112,8 @@ export default function QuickTransferModal({
                 {/* Header */}
                 <div className="flex items-center justify-between p-4 border-b border-border">
                     <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
-                        <ArrowRight className="w-5 h-5 text-gold" />
-                        Quick Transfer
+                        <ArrowRight className="w-5 h-5 text-neutral" />
+                        Quick transfer
                     </h2>
                     <button onClick={onClose} className="p-1 hover:bg-background-tertiary rounded-lg transition-colors" aria-label="Close">
                         <X className="w-5 h-5 text-neutral" />
@@ -160,7 +160,7 @@ export default function QuickTransferModal({
                             className="mt-6 p-2 hover:bg-background-tertiary rounded-lg transition-colors"
                             title="Swap accounts"
                         >
-                            <ArrowRight className="w-5 h-5 text-gold" />
+                            <ArrowRight className="w-5 h-5 text-neutral" />
                         </button>
 
                         {/* Destination Account */}
@@ -191,7 +191,7 @@ export default function QuickTransferModal({
                     {sourceAccount && destAccount && (
                         <div className="flex items-center justify-center gap-3 py-3 px-4 bg-background-tertiary rounded-lg">
                             <span className="text-sm font-medium text-foreground">{sourceAccount.name}</span>
-                            <ArrowRight className="w-5 h-5 text-gold" />
+                            <ArrowRight className="w-5 h-5 text-neutral" />
                             <span className="text-sm font-medium text-foreground">{destAccount.name}</span>
                         </div>
                     )}

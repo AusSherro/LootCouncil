@@ -13,7 +13,9 @@ import {
     Tooltip,
     Legend,
 } from 'recharts';
+import { formatAxisDollars, formatDollars } from '@/lib/utils';
 import ChartTooltip from '@/components/ChartTooltip';
+import { NET_WORTH_COLORS } from '@/lib/chartColors';
 
 interface NetWorthData {
     month: string;
@@ -90,7 +92,7 @@ export default function NetWorthTab({ currency, excludeCategoryNames: _excludeCa
         <div className="card">
             <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
-                    <TrendingUp className="w-6 h-6 text-gold" />
+                    <TrendingUp className="w-6 h-6 text-neutral" />
                     <h2 className="text-lg font-semibold text-foreground">Net Worth Over Time{excludeSuper && ' (ex. Super)'}</h2>
                     {(excludedAccounts.size > 0 || excludedAssets.size > 0) && (
                         <span className="text-xs text-warning bg-warning/10 px-2 py-1 rounded">
@@ -125,7 +127,7 @@ export default function NetWorthTab({ currency, excludeCategoryNames: _excludeCa
                             {DATE_RANGE_PRESETS.find(p => p.months === months)?.label || 'Custom'}
                         </button>
                         {showRangeDropdown && (
-                            <div className="absolute right-0 top-full mt-1 bg-background-secondary border border-border rounded-lg shadow-lg z-10 py-1 min-w-[140px]">
+                            <div className="animate-slide-down absolute right-0 top-full mt-1 bg-background-secondary border border-border rounded-lg shadow-lg z-10 py-1 min-w-[140px]">
                                 {DATE_RANGE_PRESETS.map((preset) => (
                                     <button
                                         key={preset.months}
@@ -250,16 +252,16 @@ export default function NetWorthTab({ currency, excludeCategoryNames: _excludeCa
                         <AreaChart data={data}>
                             <defs>
                                 <linearGradient id="goldGradient" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="#d4a846" stopOpacity={0.3} />
-                                    <stop offset="95%" stopColor="#d4a846" stopOpacity={0} />
+                                    <stop offset="5%" stopColor={NET_WORTH_COLORS.netWorth} stopOpacity={0.3} />
+                                    <stop offset="95%" stopColor={NET_WORTH_COLORS.netWorth} stopOpacity={0} />
                                 </linearGradient>
                                 <linearGradient id="accountGradient" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="#60a5fa" stopOpacity={0.2} />
-                                    <stop offset="95%" stopColor="#60a5fa" stopOpacity={0} />
+                                    <stop offset="5%" stopColor={NET_WORTH_COLORS.accounts} stopOpacity={0.2} />
+                                    <stop offset="95%" stopColor={NET_WORTH_COLORS.accounts} stopOpacity={0} />
                                 </linearGradient>
                                 <linearGradient id="assetGradient" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="#34d399" stopOpacity={0.2} />
-                                    <stop offset="95%" stopColor="#34d399" stopOpacity={0} />
+                                    <stop offset="5%" stopColor={NET_WORTH_COLORS.assets} stopOpacity={0.2} />
+                                    <stop offset="95%" stopColor={NET_WORTH_COLORS.assets} stopOpacity={0} />
                                 </linearGradient>
                             </defs>
                             <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.5} />
@@ -269,16 +271,13 @@ export default function NetWorthTab({ currency, excludeCategoryNames: _excludeCa
                                 fontSize={11}
                                 tickLine={false}
                                 axisLine={false}
-                                tickFormatter={(value) => {
-                                    if (Math.abs(value) >= 1000) return `$${(value / 1000).toFixed(0)}k`;
-                                    return `$${value.toFixed(0)}`;
-                                }}
+                                tickFormatter={(value) => formatAxisDollars(value, currency)}
                             />
                             <Tooltip
                                 content={
                                     <ChartTooltip
                                         currency={currency}
-                                        formatValue={(value) => `$${value.toLocaleString('en-AU', { minimumFractionDigits: 2 })}`}
+                                        formatValue={(value) => formatDollars(value, currency)}
                                         labelFormatter={(label) => label}
                                     />
                                 }
@@ -289,7 +288,7 @@ export default function NetWorthTab({ currency, excludeCategoryNames: _excludeCa
                                 type="monotone"
                                 dataKey="accountBalance"
                                 name="Accounts"
-                                stroke="#60a5fa"
+                                stroke={NET_WORTH_COLORS.accounts}
                                 strokeWidth={1.5}
                                 fill="url(#accountGradient)"
                                 strokeDasharray="4 2"
@@ -299,7 +298,7 @@ export default function NetWorthTab({ currency, excludeCategoryNames: _excludeCa
                                 type="monotone"
                                 dataKey="assetValue"
                                 name="Assets"
-                                stroke="#34d399"
+                                stroke={NET_WORTH_COLORS.assets}
                                 strokeWidth={1.5}
                                 fill="url(#assetGradient)"
                                 strokeDasharray="4 2"
@@ -309,7 +308,7 @@ export default function NetWorthTab({ currency, excludeCategoryNames: _excludeCa
                                 type="monotone"
                                 dataKey="netWorth"
                                 name="Net Worth"
-                                stroke="#d4a846"
+                                stroke={NET_WORTH_COLORS.netWorth}
                                 strokeWidth={2.5}
                                 fill="url(#goldGradient)"
                                 animationDuration={750}

@@ -166,7 +166,7 @@ export default function PayeeManagement() {
                 <div className="flex items-center gap-3">
                     <Users className="w-6 h-6 text-secondary" />
                     <div>
-                        <h2 className="text-lg font-semibold text-foreground">Payee Management</h2>
+                        <h2 className="text-lg font-semibold text-foreground">Payee management</h2>
                         <p className="text-sm text-neutral">Merge duplicates and rename payees</p>
                     </div>
                 </div>
@@ -182,14 +182,14 @@ export default function PayeeManagement() {
                 <button
                     onClick={findSimilarPayees}
                     disabled={findingSimilar || payees.length < 2}
-                    className="btn bg-purple-500/20 text-purple-400 hover:bg-purple-500/30"
+                    className="btn btn-secondary"
                 >
                     {findingSimilar ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
                     ) : (
                         <Sparkles className="w-4 h-4" />
                     )}
-                    Find Similar
+                    Find similar
                 </button>
             </div>
 
@@ -207,10 +207,10 @@ export default function PayeeManagement() {
 
             {/* AI Similar Payees Suggestions */}
             {similarGroups.length > 0 && (
-                <div className="mb-4 p-4 bg-purple-500/10 border border-purple-500/30 rounded-lg">
+                <div className="mb-4 p-4 bg-background-tertiary border border-border rounded-lg">
                     <div className="flex items-center gap-2 mb-3">
-                        <Sparkles className="w-5 h-5 text-purple-400" />
-                        <h3 className="font-semibold text-foreground">Similar Payees Found</h3>
+                        <Sparkles className="w-5 h-5 text-neutral" />
+                        <h3 className="font-semibold text-foreground">Similar payees found</h3>
                     </div>
                     <div className="space-y-3">
                         {similarGroups.map((group, i) => (
@@ -321,14 +321,14 @@ export default function PayeeManagement() {
 
             {/* Merge Modal */}
             {showMergeModal && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[70] animate-fade-in" onClick={() => setShowMergeModal(false)}>
+                <div className="fixed inset-0 modal-backdrop flex items-center justify-center z-[70] animate-fade-in" onClick={() => setShowMergeModal(false)}>
                     <ModalDialog
                         isOpen={showMergeModal}
                         onClose={() => setShowMergeModal(false)}
                         aria-label="Merge payees"
                         className="bg-background-secondary rounded-xl p-6 w-full max-w-96 mx-4 shadow-xl animate-scale-in"
                     >
-                        <h3 className="text-lg font-semibold text-foreground mb-4">Merge Payees</h3>
+                        <h3 className="text-lg font-semibold text-foreground mb-4">Merge payees</h3>
                         <p className="text-sm text-neutral mb-4">
                             All transactions from the selected payees will be updated to use the target payee name.
                         </p>
@@ -360,14 +360,14 @@ export default function PayeeManagement() {
 
             {/* Rename Modal */}
             {showRenameModal && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[70] animate-fade-in" onClick={() => setShowRenameModal(false)}>
+                <div className="fixed inset-0 modal-backdrop flex items-center justify-center z-[70] animate-fade-in" onClick={() => setShowRenameModal(false)}>
                     <ModalDialog
                         isOpen={showRenameModal}
                         onClose={() => setShowRenameModal(false)}
                         aria-label="Rename payee"
                         className="bg-background-secondary rounded-xl p-6 w-full max-w-96 mx-4 shadow-xl animate-scale-in"
                     >
-                        <h3 className="text-lg font-semibold text-foreground mb-4">Rename Payee</h3>
+                        <h3 className="text-lg font-semibold text-foreground mb-4">Rename payee</h3>
                         <p className="text-sm text-neutral mb-4">
                             Renaming &ldquo;{renamePayee}&rdquo; will update all transactions with this payee.
                         </p>
