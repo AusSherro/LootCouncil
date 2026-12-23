@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getProfileId } from '@/lib/profile';
 import { findMatchingRule } from '@/lib/ruleEngine';
-import { applyCategoryActivityDelta } from '@/lib/budgetHelpers';
+import { fillCategories, loadRuleMatcher } from '@/lib/categorise';
 import { findOwnedCategory, findOwnedRule } from '@/lib/profileOwnership';
 import { z } from 'zod';
 import {
@@ -170,50 +170,12 @@ export async function PUT(request: NextRequest) {
     try {
         const profileId = await getProfileId(request);
         const applied = await prisma.$transaction(async (tx) => {
-            const [rules, categories, transactions] = await Promise.all([
-                tx.transactionRule.findMany({
-                    where: { isActive: true, profileId },
-                    orderBy: { priority: 'desc' },
-                }),
-                tx.category.findMany({ where: { group: { profileId } }, select: { id: true } }),
-                tx.transaction.findMany({
-                    where: { account: { profileId }, categoryId: null, isSplit: false, transferId: null },
-                    select: { id: true, payee: true, memo: true, amount: true, date: true },
-                }),
-            ]);
-            const ownedCategoryIds = new Set(categories.map(c => c.id));
-
-            // Group first, so the budget is updated once per category and month
-            const idsByCategory = new Map<string, string[]>();
-            const activity = new Map<string, { categoryId: string; month: string; delta: number }>();
-            for (const t of transactions) {
-                // Rule amounts are in dollars; stored amounts are in cents
-                const categoryId = findMatchingRule(rules, { payee: t.payee, memo: t.memo, amount: t.amount / 100 })?.categoryId;
-                if (!categoryId || !ownedCategoryIds.has(categoryId)) continue;
-
-                idsByCategory.set(categoryId, [...(idsByCategory.get(categoryId) ?? []), t.id]);
-                const month = t.date.toISOString().slice(0, 7);
-                const key = `${categoryId}:${month}`;
-                const entry = activity.get(key) ?? { categoryId, month, delta: 0 };
-                entry.delta += t.amount;
-                activity.set(key, entry);
-            }
-
-            let count = 0;
-            for (const [categoryId, ids] of idsByCategory) {
-                // Batched to stay under SQLite's limit on query parameters
-                for (let i = 0; i < ids.length; i += 500) {
-                    const updated = await tx.transaction.updateMany({
-                        where: { id: { in: ids.slice(i, i + 500) } },
-                        data: { categoryId },
-                    });
-                    count += updated.count;
-                }
-            }
-            for (const { categoryId, month, delta } of activity.values()) {
-                await applyCategoryActivityDelta(tx, categoryId, month, delta);
-            }
-            return count;
+            const matchRule = await loadRuleMatcher(tx, profileId);
+            return fillCategories(
+                tx,
+                { account: { profileId }, categoryId: null, isSplit: false, transferId: null },
+                transaction => matchRule(transaction)?.categoryId ?? null,
+            );
         }, { timeout: 60_000 });
 
         return NextResponse.json({ applied });

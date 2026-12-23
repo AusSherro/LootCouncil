@@ -1,7 +1,7 @@
 import type { Prisma, UpLink } from '@prisma/client';
 import prisma from '@/lib/prisma';
+import { loadHistoryPicker, loadRuleMatcher } from '@/lib/categorise';
 import { createImportedTransaction } from '@/lib/importTransaction';
-import { findMatchingRule } from '@/lib/ruleEngine';
 import { fetchUpAccounts, fetchUpTransactions, UpApiError, type UpBankTransaction } from '@/lib/upApi';
 import { couldBeSame, decideMatches, MATCH_WINDOW_DAYS } from '@/lib/upMatching';
 
@@ -102,7 +102,7 @@ async function saveSettled(tx: Prisma.TransactionClient, profileId: string, link
     if (incoming.length === 0) return counts;
 
     const decisions = decideMatches(incoming, await findUnlinkedEntries(tx, link.accountId, incoming));
-    const applyRules = await loadRules(tx, profileId);
+    const prepare = await loadImporter(tx, profileId);
 
     // Oldest first, so entries created in the same instant still list in order.
     for (const row of incoming.sort((a, b) => a.date.getTime() - b.date.getTime())) {
@@ -119,7 +119,7 @@ async function saveSettled(tx: Prisma.TransactionClient, profileId: string, link
             });
             counts.matched++;
         } else {
-            const values = applyRules(row);
+            const values = prepare(row);
             const created = await createImportedTransaction(tx, { accountId: link.accountId, ...values });
             await tx.upTransaction.create({ data: { ...record, status: 'imported', transactionId: created.id } });
             counts.imported++;
@@ -153,21 +153,21 @@ function findUnlinkedEntries(
     });
 }
 
-/** Returns a function that applies the profile's rules, as the CSV import does. */
-async function loadRules(tx: Prisma.TransactionClient, profileId: string) {
-    const [rules, categories] = await Promise.all([
-        tx.transactionRule.findMany({ where: { isActive: true, profileId }, orderBy: { priority: 'desc' } }),
-        tx.category.findMany({ where: { group: { profileId } }, select: { id: true } }),
-    ]);
-    const owned = new Set(categories.map(category => category.id));
-    return (row: Pick<UpBankTransaction, 'date' | 'amount' | 'payee' | 'memo'>) => {
-        const rule = findMatchingRule(rules, { payee: row.payee, memo: row.memo, amount: row.amount / 100 });
+/**
+ * Returns a function that prepares a bank transaction for the ledger: rules
+ * first, as in the CSV import, then the category this payee usually gets.
+ */
+async function loadImporter(tx: Prisma.TransactionClient, profileId: string) {
+    const matchRule = await loadRuleMatcher(tx, profileId);
+    const pickFromHistory = await loadHistoryPicker(tx, profileId);
+    return ({ date, amount, payee, memo }: Pick<UpBankTransaction, 'date' | 'amount' | 'payee' | 'memo'>) => {
+        const rule = matchRule({ payee, memo, amount });
         return {
-            date: row.date,
-            amount: row.amount,
-            payee: rule?.payeeRename || row.payee,
-            memo: rule?.memoTemplate || row.memo,
-            categoryId: rule?.categoryId && owned.has(rule.categoryId) ? rule.categoryId : null,
+            date,
+            amount,
+            payee: rule?.payeeRename || payee,
+            memo: rule?.memoTemplate || memo,
+            categoryId: rule?.categoryId ?? pickFromHistory({ payee, memo, amount }),
         };
     };
 }
@@ -227,8 +227,8 @@ export async function resolveReview(profileId: string, reviewId: string, transac
             return null;
         }
 
-        const applyRules = await loadRules(tx, profileId);
-        const created = await createImportedTransaction(tx, { accountId: review.link.accountId, ...applyRules(review) });
+        const prepare = await loadImporter(tx, profileId);
+        const created = await createImportedTransaction(tx, { accountId: review.link.accountId, ...prepare(review) });
         await tx.upTransaction.update({
             where: { id: review.id },
             data: { status: 'imported', transactionId: created.id },
