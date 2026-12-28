@@ -68,8 +68,13 @@ export default function Sidebar() {
     return (
         <aside className="hidden md:flex w-64 bg-background-secondary ledger-margin flex-col">
             {/* Logo */}
-            {/* Wordmark only: the name is a nod, not a theme */}
-            <Link href="/" className="h-16 flex items-center px-6 border-b border-border">
+            {/* Wordmark; the Rarity theme adds its mark */}
+            <Link href="/" className="h-16 flex items-center gap-2.5 px-6 border-b border-border">
+                {/* A coin with the council's seats around it */}
+                <svg className="brand-mark shrink-0" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" aria-hidden="true">
+                    <circle cx="13" cy="13" r="6.6" fill="currentColor" stroke="none" />
+                    <circle cx="13" cy="13" r="10.8" strokeWidth="2.6" pathLength={60} strokeDasharray="7 5" strokeDashoffset="3.5" />
+                </svg>
                 <span className="font-display text-xl font-semibold text-foreground" style={{ fontVariationSettings: '"wdth" 88, "opsz" 32' }}>
                     Loot Council
                 </span>

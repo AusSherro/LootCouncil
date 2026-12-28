@@ -481,28 +481,120 @@ body {
   --radius-xl: 0.625rem;
 }
 
-/* Finance-specific component overrides */
+/* Rarity Theme (default): "loot tiers"
+   White cards on pale stone. Groups are coloured by loot tier: the bigger a
+   group's share of the month's money, the rarer its colour. Tiers only ever mark
+   groups; green, red and amber text keep the meanings they have in Ledger. */
+.theme-rarity {
+  --background: #eceaf0;          /* stone */
+  --foreground: #1c1826;          /* ink */
+  --background-secondary: #ffffff;/* card */
+  --background-tertiary: #f4f3f7; /* tinted band: group rows, chips */
+  --border: #dcd9e4;
+  --border-hover: #a7a1b8;
+  --gold: #6d28b8;                /* epic purple: actions, focus, selection */
+  --gold-light: #8540d0;
+  --gold-dark: #54198f;
+  --gold-glow: rgba(109, 40, 184, 0.16);
+  --success: #17713a;
+  --warning: #9a4b00;
+  --danger: #bb1f1f;
+  --info: #1f5fae;
+  --positive: #17713a;
+  --negative: #bb1f1f;
+  --neutral: #56506a;
+  --assigned: #6d28b8;
+  --shadow: none;
+  --shadow-lg: 0 18px 40px -24px rgba(28, 24, 38, 0.28);
+  --radius: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.875rem;
+  --chart-accent: #6d28b8;
+  --font-display: var(--font-sofia);
+
+  --tier-artifact: #c79a3b;
+  --tier-legendary: #e0730a;
+  --tier-epic: #8b35d6;
+  --tier-rare: #1f6fdb;
+  --tier-uncommon: #2a9d3a;
+  --tier-common: #8e939c;
+}
+
+/* Outside the layer, so it beats the gap utilities on the same element */
+.theme-rarity .ledger-panels {
+  gap: 1.25rem;
+}
+
 @layer components {
-.theme-finance .card {
+/* Only Rarity shows the brand mark */
+.brand-mark {
+  display: none;
+}
+.theme-rarity .brand-mark {
+  display: block;
+  color: var(--tier-legendary);
+}
+
+.theme-rarity .font-display,
+.theme-rarity .ledger-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.theme-rarity .ledger-heading > h2,
+.theme-rarity .ledger-heading > h3 {
+  font-weight: 800;
+  font-size: 1.375rem;
+}
+
+/* Dashboard sections become cards */
+.theme-rarity .ledger-panels > section {
+  background: var(--background-secondary);
+  border-radius: var(--radius-xl);
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+.theme-rarity .ledger-panels .ledger-line:last-child {
+  border-bottom: 0;
+}
+
+.theme-rarity .input {
+  background-color: var(--background-secondary);
+  border-color: var(--border-hover);
+}
+.theme-rarity .input:hover:not(:focus) {
+  border-color: var(--neutral);
+}
+.theme-rarity .input:focus {
+  border-color: var(--gold);
+}
+
+.theme-rarity .btn-primary:hover {
+  box-shadow: 0 4px 12px var(--gold-glow);
+}
+}
+
+/* Overrides shared by the light themes */
+@layer components {
+:is(.theme-finance, .theme-rarity) .card {
   background: var(--background-secondary);
   border: 1px solid var(--border);
 }
 
-.theme-finance .btn-primary {
+:is(.theme-finance, .theme-rarity) .btn-primary {
   color: #ffffff;
 }
 
-.theme-finance .btn-secondary {
+:is(.theme-finance, .theme-rarity) .btn-secondary {
   background: var(--background-secondary);
   border-color: var(--border);
 }
 
-.theme-finance .btn-secondary:hover {
+:is(.theme-finance, .theme-rarity) .btn-secondary:hover {
   background: var(--background-tertiary);
   border-color: var(--border-hover);
 }
 
-.theme-finance .input:focus {
+:is(.theme-finance, .theme-rarity) .input:focus {
   box-shadow: 0 0 0 3px var(--gold-glow);
 }
 
@@ -577,6 +669,9 @@ body {
 /* Red double margin rule, as on bound ledger paper. Used once: the sidebar edge. */
 .ledger-margin {
   border-right: 3px double color-mix(in srgb, var(--danger) 40%, transparent);
+}
+.theme-rarity .ledger-margin {
+  border-right: 1px solid var(--border);
 }
 }
 
@@ -863,17 +958,17 @@ body {
 /* ===================================== */
 
 @layer components {
-.theme-finance .chart-tooltip {
+:is(.theme-finance, .theme-rarity) .chart-tooltip {
   background: var(--background-secondary);
   border-color: var(--border);
 }
 
-.theme-finance .chart-tooltip-label {
+:is(.theme-finance, .theme-rarity) .chart-tooltip-label {
   color: var(--foreground);
   border-bottom-color: var(--border);
 }
 
-.theme-finance .sidebar-active-indicator {
+:is(.theme-finance, .theme-rarity) .sidebar-active-indicator {
   background: var(--gold);
 }
 
@@ -972,15 +1067,15 @@ body {
   background: rgba(0, 0, 0, 0.5);
 }
 /* Ledger: the page dims under an ink wash instead of going black */
-.theme-finance .modal-backdrop {
+:is(.theme-finance, .theme-rarity) .modal-backdrop {
   background: rgba(27, 34, 48, 0.38);
   backdrop-filter: blur(1.5px);
 }
-.theme-finance [role="dialog"][aria-modal="true"] {
+:is(.theme-finance, .theme-rarity) [role="dialog"][aria-modal="true"] {
   box-shadow: var(--shadow-lg);
 }
 /* Modal titles use the display face, like section headings */
-.theme-finance [role="dialog"] h2 {
+:is(.theme-finance, .theme-rarity) [role="dialog"] h2 {
   font-family: var(--font-display);
   font-weight: 600;
   font-variation-settings: "wdth" 92, "opsz" 24;

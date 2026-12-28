@@ -6,7 +6,8 @@ import dynamic from 'next/dynamic';
 import GoalProgress from '@/components/GoalProgress';
 import GoalEditorModal from '@/components/GoalEditorModal';
 import BudgetTemplatesModal from '@/components/BudgetTemplatesModal';
-import BudgetFlowBar from '@/components/BudgetFlowBar';
+import BudgetFlowBar, { TierGem } from '@/components/BudgetFlowBar';
+import { useSettings } from '@/components/SettingsProvider';
 import BudgetTransferModal from '@/components/BudgetTransferModal';
 
 // Pulls in recharts — only loaded once the user opens the forecast.
@@ -79,6 +80,7 @@ function formatMonth(monthStr: string): string {
     return date.toLocaleDateString('en-AU', { month: 'long', year: 'numeric' });
 }
 
+import { rankGroups, type Tier } from '@/lib/budgetTiers';
 import { getMonthOffset } from '@/lib/budgetUtils';
 
 // AnimatedNumber passes in-between values, so round to whole cents before formatting
@@ -410,9 +412,11 @@ interface GroupSectionProps {
     activeId: string | null;
     isCompact?: boolean;
     searchQuery?: string;
+    /** Rarity theme only: the group's loot tier */
+    tier?: Tier;
 }
 
-function CategoryGroupSection({ group, month, onUpdate, onHideCategory, onHideGroup, onRenameCategory, onRenameGroup, onGoalClick, onMoveMoney, onCoverOverspent, onError, showHidden, activeId, isCompact, searchQuery }: GroupSectionProps) {
+function CategoryGroupSection({ group, tier, month, onUpdate, onHideCategory, onHideGroup, onRenameCategory, onRenameGroup, onGoalClick, onMoveMoney, onCoverOverspent, onError, showHidden, activeId, isCompact, searchQuery }: GroupSectionProps) {
     const [showMenu, setShowMenu] = useState(false);
     const [collapsed, setCollapsed] = useState(false);
     const [renaming, setRenaming] = useState(false);
@@ -473,6 +477,7 @@ function CategoryGroupSection({ group, month, onUpdate, onHideCategory, onHideGr
                 </div>
                 <div className="flex items-center gap-2" onClick={() => !renaming && setCollapsed(!collapsed)}>
                     <ChevronDown className={`${isCompact ? 'w-3 h-3' : 'w-4 h-4'} text-neutral transition-transform ${collapsed ? '-rotate-90' : ''}`} />
+                    {tier && <TierGem tier={tier} />}
                     {renaming ? (
                         <input
                             type="text"
@@ -681,6 +686,7 @@ function CreateModal({ isOpen, onClose, groups, onCreated }: CreateModalProps) {
 }
 
 export default function BudgetPage() {
+    const { settings } = useSettings();
     const { showToast } = useToast();
     const [currentMonth, setCurrentMonth] = useState(() => toLocalMonthString());
     const [showHidden, setShowHidden] = useState(false);
@@ -1026,6 +1032,11 @@ export default function BudgetPage() {
         }
     }
 
+    // The Rarity theme colours each group by its share of the month's money
+    const ranking = settings?.theme === 'rarity' && budgetData
+        ? rankGroups(budgetData.groups, budgetData.totals.readyToAssign)
+        : null;
+
     return (
         <div className="p-4 lg:p-8 animate-slide-up">
             {(() => {
@@ -1101,6 +1112,7 @@ export default function BudgetPage() {
                                     activity={activityTotal}
                                     overspentTotal={overspentAmt}
                                     overspentCount={overspentCats.length}
+                                    slices={ranking?.slices}
                                 />
                             ) : (
                                 <div className="py-4 border-y border-border" aria-hidden="true">
@@ -1250,6 +1262,7 @@ export default function BudgetPage() {
                                 <CategoryGroupSection
                                     key={group.id}
                                     group={group}
+                                    tier={ranking?.tiers.get(group.id)}
                                     month={currentMonth}
                                     onUpdate={fetchBudget}
                                     onHideCategory={handleHideCategory}

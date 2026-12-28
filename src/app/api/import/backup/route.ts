@@ -724,7 +724,7 @@ export async function POST(request: NextRequest) {
                             dateFormat: s.dateFormat || 'DD/MM/YYYY',
                             startOfWeek: s.startOfWeek ?? 1,
                             toBeBudgeted: s.toBeBudgeted ?? 0,
-                            theme: s.theme || 'finance',
+                            theme: s.theme || 'rarity',
                         },
                     });
                 }

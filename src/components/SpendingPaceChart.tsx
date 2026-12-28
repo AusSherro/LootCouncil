@@ -34,7 +34,7 @@ export default function SpendingPaceChart({ pace, currency }: { pace: SpendingPa
     }));
     const lines = [
         { key: 'previous', name: lastMonth, color: OTHER_COLOR },
-        { key: 'current', name: thisMonth, color: SERIES[0] },
+        { key: 'current', name: thisMonth, color: `var(--chart-accent, ${SERIES[0]})` },
     ];
 
     return (

@@ -6,6 +6,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Rarity Theme
+
+- **Rarity** is a new theme and the default for new profiles. Dashboard sections are white cards, and each budget group is coloured by loot tier: the bigger its share of the month's money, the rarer the colour. A bar on the Budget page shows every group's share, with a gap for money not yet assigned.
+- Existing profiles keep their theme. Switch in **Settings → Appearance**.
+
 ### Money In, Contributions & Dashboard
 
 - **Suggestions for money in** on the Needs a category tab: a category, or a split, taken from the transfer's note and what the same sender paid for before. Nothing is applied until you pick it.

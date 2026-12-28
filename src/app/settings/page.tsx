@@ -521,7 +521,25 @@ export default function SettingsPage() {
           </div>
         </div>
         <div className="settings-section-body">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <button
+            onClick={() => handleSettingChange('theme', 'rarity')}
+            className={`p-4 rounded-xl border-2 transition-all group ${settings?.theme === 'rarity'
+                ? 'border-[#6d28b8] bg-[#6d28b8]/8'
+                : 'border-border hover:border-[#6d28b8]/50'
+              }`}
+          >
+            <div className="w-full h-16 rounded-lg bg-[#eceaf0] mb-3 p-2 border border-[#dcd9e4]">
+              {/* tier swatch: a card with the share bar on it */}
+              <div className="h-full rounded-md bg-white flex items-center gap-0.5 px-2">
+                {['#c79a3b', '#e0730a', '#8b35d6', '#1f6fdb', '#2a9d3a'].map((color, i) => (
+                  <span key={color} className="h-2.5 rounded-sm" style={{ backgroundColor: color, flexGrow: 6 - i }} />
+                ))}
+              </div>
+            </div>
+            <span className="text-sm font-semibold">Rarity</span>
+            <p className="text-xs text-neutral mt-1">Groups by loot tier</p>
+          </button>
           <button
             onClick={() => handleSettingChange('theme', 'finance')}
             className={`p-4 rounded-xl border-2 transition-all group ${settings?.theme === 'finance'

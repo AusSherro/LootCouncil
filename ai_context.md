@@ -533,7 +533,8 @@ npm run test:watch
 ## 🎨 Theme System
 
 Themes are CSS class-based (applied to `<html>`):
-- `theme-finance` — Default clean professional finance look
+- `theme-rarity` — Default. White cards, with budget groups coloured by loot tier (`src/lib/budgetTiers.ts`)
+- `theme-finance` — Ledger: ruled paper and ink
 - `theme-dungeon` — Dark with gold
 - `theme-forest` — Green accents
 - `theme-ocean` — Blue accents

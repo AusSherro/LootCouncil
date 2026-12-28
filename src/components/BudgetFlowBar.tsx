@@ -1,5 +1,6 @@
 'use client';
 
+import { tierColor, type Tier, type TierSlice } from '@/lib/budgetTiers';
 import { formatCurrency } from '@/lib/utils';
 
 interface BudgetFlowBarProps {
@@ -15,6 +16,8 @@ interface BudgetFlowBarProps {
   overspentTotal: number;
   /** Number of overspent categories */
   overspentCount: number;
+  /** Rarity theme: split the bar by group, coloured by loot tier */
+  slices?: TierSlice[];
 }
 
 /**
@@ -22,6 +25,8 @@ interface BudgetFlowBarProps {
  * Ready to Assign itself lives in the page header; this explains it.
  * Bar colours follow the app's rules: ink = money with a job,
  * green = money still to assign, red = overspent.
+ * With `slices`, each group gets its own colour and the empty end of the bar
+ * is money still to assign.
  */
 export default function BudgetFlowBar({
   totalIncome,
@@ -30,6 +35,7 @@ export default function BudgetFlowBar({
   activity,
   overspentTotal,
   overspentCount,
+  slices,
 }: BudgetFlowBarProps) {
   const isOverAssigned = readyToAssign < 0;
 
@@ -47,12 +53,12 @@ export default function BudgetFlowBar({
         <Stat label="Income" value={formatCurrency(totalIncome)} />
         <Stat
           label="Assigned"
-          swatch="bg-foreground/70"
+          swatch={slices ? undefined : 'bg-foreground/70'}
           value={formatCurrency(assigned)}
           note={totalPool > 0 ? `${Math.round(pct(assigned))}%` : undefined}
         />
         {readyToAssign > 0 && (
-          <Stat label="Not yet assigned" swatch="bg-success" value={formatCurrency(readyToAssign)} />
+          <Stat label="Not yet assigned" swatch={slices ? 'border border-rule-strong' : 'bg-success'} value={formatCurrency(readyToAssign)} />
         )}
         {isOverAssigned && (
           <Stat label="Over-assigned" swatch="bg-danger" value={formatCurrency(Math.abs(readyToAssign))} tone="text-danger" />
@@ -68,7 +74,32 @@ export default function BudgetFlowBar({
         )}
       </dl>
 
-      {totalPool > 0 && (
+      {slices && totalPool > 0 && (
+        <>
+          <div className="flex h-3.5 gap-[3px] overflow-hidden rounded-sm border border-rule-strong bg-background-secondary" aria-hidden="true">
+            {slices.map(slice => (
+              <div
+                key={slice.id}
+                className="h-full min-w-1 transition-[width] duration-500"
+                style={{ width: `${slice.percent}%`, backgroundColor: tierColor(slice.tier) }}
+              />
+            ))}
+          </div>
+          {slices.length > 0 && (
+            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[0.8125rem] text-foreground" aria-label="Share of this month's money by group">
+              {slices.map(slice => (
+                <li key={slice.id} className="flex items-center gap-2">
+                  <TierGem tier={slice.tier} />
+                  {slice.name}
+                  <span className="font-semibold tabular-nums">{slice.percent < 1 ? '<1' : Math.round(slice.percent)}%</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+
+      {!slices && totalPool > 0 && (
         <div className="h-2 rounded-full overflow-hidden bg-background-tertiary" aria-hidden="true">
           <div className="h-full w-full flex animate-progress-fill">
             {healthyAssignedPercent > 0 && (
@@ -86,6 +117,11 @@ export default function BudgetFlowBar({
       )}
     </section>
   );
+}
+
+/** The diamond that marks a group's loot tier */
+export function TierGem({ tier }: { tier: Tier }) {
+  return <span className="mx-0.5 h-2.5 w-2.5 shrink-0 rotate-45 rounded-[2px]" style={{ backgroundColor: tierColor(tier) }} aria-hidden="true" />;
 }
 
 function Stat({ label, value, swatch, note, tone = 'text-foreground' }: {

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Geist_Mono, Public_Sans } from "next/font/google";
+import { Bricolage_Grotesque, Geist_Mono, Public_Sans, Sofia_Sans_Semi_Condensed } from "next/font/google";
 import "./globals.css";
 import Sidebar from "@/components/Sidebar";
 import MobileNav from "@/components/MobileNav";
@@ -24,6 +24,12 @@ const bricolage = Bricolage_Grotesque({
   axes: ["opsz", "wdth"],
 });
 
+// Display face for the Rarity theme
+const sofia = Sofia_Sans_Semi_Condensed({
+  variable: "--font-sofia",
+  subsets: ["latin"],
+});
+
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
@@ -43,17 +49,17 @@ export default function RootLayout({
   const themeScript = `
     (function() {
       try {
-        var theme = localStorage.getItem('loot-council-theme') || 'finance';
+        var theme = localStorage.getItem('loot-council-theme') || 'rarity';
         document.documentElement.classList.add('theme-' + theme);
       } catch (e) {
-        document.documentElement.classList.add('theme-finance');
+        document.documentElement.classList.add('theme-rarity');
       }
     })();
   `;
 
   // Font variables sit on <html> because the Tailwind theme reads them at :root
   return (
-    <html lang="en" className={`dark ${publicSans.variable} ${bricolage.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`dark ${publicSans.variable} ${bricolage.variable} ${sofia.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
