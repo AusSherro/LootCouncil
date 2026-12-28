@@ -9,6 +9,8 @@ import { toLocalMonthString } from '@/lib/utils';
 
 /** How far back to look for the month a category went into the red. */
 const MAX_MONTHS_BACK = 12;
+/** Up syncs whenever the app is open, so a gap this long means it is failing. */
+const SYNC_OVERDUE_MS = 24 * 60 * 60_000;
 
 // GET - What the budget is waiting on: overspent categories, missing categories, held Up transactions
 export const GET = withErrorHandler(async (request: NextRequest) => {
@@ -41,10 +43,13 @@ export const GET = withErrorHandler(async (request: NextRequest) => {
         for (const category of open) category.since = earlier;
     }
 
+    const lastSync = upLink?.lastSyncedAt;
     return NextResponse.json({
         month,
         overspent,
         needsCategory,
         upReviews: upLink ? await countReviews(upLink.id) : 0,
+        /** When Up last synced, if that is overdue. */
+        upOverdueSince: lastSync && Date.now() - lastSync.getTime() > SYNC_OVERDUE_MS ? lastSync : null,
     });
 }, 'Check what needs attention');

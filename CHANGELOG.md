@@ -10,7 +10,7 @@ All notable changes to this project will be documented in this file.
 
 - **Suggestions for money in** on the Needs a category tab: a category, or a split, taken from the transfer's note and what the same sender paid for before. Nothing is applied until you pick it.
 - **Paid In** report: what each person has paid in each month against their agreed weekly, fortnightly or monthly share.
-- Dashboard: a **Needs attention** panel (overspent categories and since when, transactions needing a category, Up transactions to review) and a chart of spending this month against last month.
+- Dashboard: a **Needs attention** panel (overspent categories and since when, transactions needing a category, Up transactions to review, an Up sync that has stopped) and a chart of spending this month against last month.
 - Reports now count transactions with no payee. The filter for reconciliation adjustments was dropping them.
 - Phones: tabs scroll sideways instead of wrapping, the Accounts buttons form a grid, and profiles can be switched from More.
 - Split labels have their colour back, asset classes show their proper names ("ETFs"), and rules show the category they assign.

@@ -12,6 +12,7 @@ interface Attention {
     overspent: Array<{ id: string; name: string; available: number; since: string }>;
     needsCategory: number;
     upReviews: number;
+    upOverdueSince: string | null;
 }
 
 const MAX_CATEGORIES = 5;
@@ -41,7 +42,7 @@ export default function AttentionPanel({ currency }: { currency: string }) {
         <Link href={href} className="hover:text-gold hover:underline underline-offset-4">{text}</Link>
     );
     const hidden = data ? data.overspent.length - MAX_CATEGORIES : 0;
-    const allClear = data && data.overspent.length === 0 && data.needsCategory === 0 && data.upReviews === 0;
+    const allClear = data && data.overspent.length === 0 && data.needsCategory === 0 && data.upReviews === 0 && !data.upOverdueSince;
 
     return (
         <section aria-labelledby="attention-heading">
@@ -52,6 +53,13 @@ export default function AttentionPanel({ currency }: { currency: string }) {
                     <CircleCheck className="w-4 h-4 text-success" />
                     Nothing overspent and everything has a category.
                 </p>
+            )}
+            {data?.upOverdueSince && (
+                <LedgerLine
+                    label={link('/settings', 'Up Bank last synced')}
+                    figure={new Date(data.upOverdueSince).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })}
+                    figureClassName="font-semibold text-danger"
+                />
             )}
             {data?.overspent.slice(0, MAX_CATEGORIES).map(category => (
                 <LedgerLine

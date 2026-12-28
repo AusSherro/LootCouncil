@@ -85,7 +85,18 @@ describe('budget insights', () => {
             { id: category.Food, name: 'Food', available: -12499, since: lastMonth },
             { id: category.Bills, name: 'Bills', available: -700, since: month },
         ]);
-        expect(attention).toMatchObject({ needsCategory: 0, upReviews: 0 });
+        expect(attention).toMatchObject({ needsCategory: 0, upReviews: 0, upOverdueSince: null });
+    });
+
+    it('says when Up has stopped syncing', async () => {
+        const overdue = async (hoursAgo: number) => {
+            const lastSyncedAt = new Date(Date.now() - hoursAgo * 3_600_000);
+            await prisma.upLink.update({ where: { id: linkId }, data: { lastSyncedAt } });
+            const { upOverdueSince } = await (await getAttention(request('/api/attention'))).json();
+            return upOverdueSince === lastSyncedAt.toISOString();
+        };
+        expect(await overdue(23)).toBe(false);
+        expect(await overdue(72)).toBe(true);
     });
 
     it('offers the split a transfer had when it was typed in as two entries', async () => {
