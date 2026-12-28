@@ -336,7 +336,7 @@ Key fields: `yearOfBirth`, `retirementAge`, `preservationAge`, `annualExpenses`,
 ### Settings
 Application settings, one row per profile (looked up by `profileId`; IDs are CUIDs).
 
-Key fields: `budgetName` (default "My Budget"), `currency` (AUD), `dateFormat` (DD/MM/YYYY), `startOfWeek` (1 = Monday), `theme` (default `finance`), `toBeBudgeted` (Ready to Assign), `lastYnabSync`, `ynabBudgetId`, `ynabServerKnowledge` (delta sync cursor).
+Key fields: `budgetName` (default "My Budget"), `currency` (AUD), `dateFormat` (DD/MM/YYYY), `startOfWeek` (1 = Monday), `theme` (`rarity` or `kawaii`; anything else, including the column default `finance`, shows as Rarity), `toBeBudgeted` (Ready to Assign), `lastYnabSync`, `ynabBudgetId`, `ynabServerKnowledge` (delta sync cursor).
 
 ### ExchangeRate
 Cached currency conversion rates.

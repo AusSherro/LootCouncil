@@ -6,7 +6,7 @@
 
 ## Executive Summary
 
-**Loot Council** is a local-first personal finance application for zero-based envelope budgeting inspired by YNAB. The default Finance theme is clean and work-focused, with optional personality themes including the original dark Dungeon palette. All data lives on the user's machine via SQLite — privacy first, no cloud dependency. It runs locally on the user's Windows PC, started with `start-budget.bat`.
+**Loot Council** is a local-first personal finance application for zero-based envelope budgeting inspired by YNAB. The default Rarity theme is light, with budget groups coloured by loot tier; Kawaii is a dark pink alternative. All data lives on the user's machine via SQLite — privacy first, no cloud dependency. It runs locally on the user's Windows PC, started with `start-budget.bat`.
 
 The application is a full-stack monolith built with **Next.js 16** (App Router), **TypeScript 5**, **Prisma 7** ORM over **SQLite**, and styled with **Tailwind CSS 4**. It provides budgeting, investment portfolio tracking, FIRE (Financial Independence, Retire Early) calculator, AI-powered financial advisement, and comprehensive reporting.
 
@@ -65,7 +65,7 @@ The application is a full-stack monolith built with **Next.js 16** (App Router),
 
 ### UX Features
 
-- 7 color themes (Finance default; Dungeon, Forest, Ocean, Crimson, Royal, and Kawaii optional)
+- 2 color themes (Rarity default; Kawaii optional)
 - Mobile responsive with bottom navigation
 - Keyboard shortcuts (arrow nav, Ctrl+Z undo, N for new transaction)
 - Loading skeletons and error boundaries

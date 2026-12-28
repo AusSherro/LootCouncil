@@ -1,11 +1,11 @@
 # Loot Council - AI Context & Developer Guide
 
 ## Project Overview
-**Loot Council** is a local-first personal finance application for serious zero-based budgeting (envelope method). Its default Finance theme is clean and work-focused; optional themes provide more personality, including the original dark Dungeon palette.
+**Loot Council** is a local-first personal finance application for serious zero-based budgeting (envelope method). Its default Rarity theme is light, with budget groups coloured by loot tier; Kawaii is a dark pink alternative.
 
 ### Core Philosophy
 1. **Local-First**: Data lives on the user's machine (`sqlite`). Privacy first. No cloud dependency. The app runs only on the user's Windows PC: `start-budget.bat` opens `http://127.0.0.1:3000` and runs `npm run dev` (bound to 127.0.0.1).
-2. **Aesthetic**: Trustworthy, modern, and factual. Finance light is the default; six optional themes are available.
+2. **Aesthetic**: Trustworthy, modern, and factual. Rarity (light) is the default; Kawaii is the alternative.
 3. **YNAB-Inspired**: Envelope budgeting, "Ready to Assign", category goals - all inspired by YNAB methodology.
 
 ---
@@ -245,7 +245,7 @@ export const POST = withErrorHandler(async (request: NextRequest) => {
 | **Mobile Responsive** | Bottom nav on small screens |
 | **Loading Skeletons** | Smooth loading states |
 | **Error Boundaries** | Graceful error handling |
-| **7 Color Themes** | Finance, Dungeon, Forest, Ocean, Crimson, Royal, Kawaii |
+| **2 Color Themes** | Rarity (default), Kawaii |
 | **Quick Budget Actions** | Last month, average, underfunded |
 | **Copy Budget** | Clone between months |
 | **Overspending Alerts** | Visual warnings |
@@ -534,15 +534,9 @@ npm run test:watch
 
 Themes are CSS class-based (applied to `<html>`):
 - `theme-rarity` — Default. White cards, with budget groups coloured by loot tier (`src/lib/budgetTiers.ts`)
-- `theme-finance` — Ledger: ruled paper and ink
-- `theme-dungeon` — Dark with gold
-- `theme-forest` — Green accents
-- `theme-ocean` — Blue accents
-- `theme-crimson` — Red/warm accents
-- `theme-royal` — Purple accents
 - `theme-kawaii` — Warm pink accents
 
-Theme is stored in `localStorage` as `loot-council-theme`.
+Theme is stored per profile and mirrored to `localStorage` as `loot-council-theme`. `resolveTheme` in `src/lib/themes.ts` turns removed or unknown themes into Rarity.
 
 ---
 

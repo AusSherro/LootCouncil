@@ -4,6 +4,7 @@ import { parseBody, requiredText } from '@/lib/validation';
 import prisma from '@/lib/prisma';
 import { withErrorHandler } from '@/lib/apiHandler';
 import { getProfileId } from '@/lib/profile';
+import { DEFAULT_THEME, resolveTheme } from '@/lib/themes';
 
 // GET settings
 export const GET = withErrorHandler(async (request: NextRequest) => {
@@ -21,7 +22,7 @@ export const GET = withErrorHandler(async (request: NextRequest) => {
                 currency: 'AUD',
                 dateFormat: 'DD/MM/YYYY',
                 startOfWeek: 1,
-                theme: 'rarity',
+                theme: DEFAULT_THEME,
                 profileId,
             },
         });
@@ -59,7 +60,7 @@ export const PUT = withErrorHandler(async (request: NextRequest) => {
                 currency: body.currency,
                 dateFormat: body.dateFormat,
                 startOfWeek: body.startOfWeek,
-                theme: body.theme,
+                theme: body.theme && resolveTheme(body.theme),
             },
         });
     } else {
@@ -69,7 +70,7 @@ export const PUT = withErrorHandler(async (request: NextRequest) => {
                 currency: body.currency || 'AUD',
                 dateFormat: body.dateFormat || 'DD/MM/YYYY',
                 startOfWeek: body.startOfWeek ?? 1,
-                theme: body.theme || 'rarity',
+                theme: resolveTheme(body.theme),
                 profileId,
             },
         });

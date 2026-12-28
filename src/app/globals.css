@@ -350,75 +350,6 @@ body {
 /* THEME VARIANTS                        */
 /* ===================================== */
 
-/* Dungeon Theme (Default) */
-.theme-dungeon {
-  --background: #0a0a0f;
-  --background-secondary: #12121a;
-  --background-tertiary: #1a1a25;
-  --border: #1f1f2e;
-  --border-hover: #2d2d40;
-}
-
-/* Forest Theme */
-.theme-forest {
-  --background: #080f08;
-  --background-secondary: #0f1a0f;
-  --background-tertiary: #152515;
-  --border: #1a2d1a;
-  --border-hover: #254525;
-  --gold: #78a840;
-  --gold-light: #90b860;
-  --gold-dark: #507830;
-  --gold-glow: rgba(120, 168, 64, 0.2);
-  --success: #68a86a;
-  --info: #78a880;
-}
-
-/* Ocean Theme */
-.theme-ocean {
-  --background: #060d14;
-  --background-secondary: #0a1520;
-  --background-tertiary: #122030;
-  --border: #1a3045;
-  --border-hover: #254560;
-  --gold: #5ab0d8;
-  --gold-light: #80c4e0;
-  --gold-dark: #1880b0;
-  --gold-glow: rgba(90, 176, 216, 0.2);
-  --success: #58bcc8;
-  --info: #5ab0d8;
-}
-
-/* Crimson Theme */
-.theme-crimson {
-  --background: #0f0808;
-  --background-secondary: #1a0f0f;
-  --background-tertiary: #251515;
-  --border: #2d1a1a;
-  --border-hover: #452525;
-  --gold: #d95050;
-  --gold-light: #e08080;
-  --gold-dark: #a83030;
-  --gold-glow: rgba(217, 80, 80, 0.2);
-  --success: #5cb882;
-  --info: #e08a68;
-}
-
-/* Royal Purple Theme */
-.theme-royal {
-  --background: #0a080f;
-  --background-secondary: #120f1a;
-  --background-tertiary: #1a1525;
-  --border: #251a2d;
-  --border-hover: #352545;
-  --gold: #9850a8;
-  --gold-light: #b888c8;
-  --gold-dark: #702890;
-  --gold-glow: rgba(152, 80, 168, 0.2);
-  --success: #5cb882;
-  --info: #a878b8;
-}
-
 /* Kawaii Theme - Super cute pink/red ✿ */
 .theme-kawaii {
   --background: #1a0a12;
@@ -451,40 +382,11 @@ body {
 
 }
 
-/* Finance Theme — "ledger book"
-   Pale green-grey ruled paper, blue-black ink. Colour is reserved for meaning:
-   green = money available, red = overspent, amber = goal still needs money,
-   pen blue = something you can click. Everything else is ink. */
-.theme-finance {
-  --background: #eef1ea;          /* paper */
-  --foreground: #1b2230;          /* ink */
-  --background-secondary: #fbfcf8;/* sheet */
-  --background-tertiary: #e4e9df; /* tinted band: group rows, inputs, chips */
-  --border: #d3dacb;              /* ruling */
-  --border-hover: #b5bfac;        /* heavy ruling */
-  --gold: #2b4c9b;                /* pen blue: actions, focus, selection */
-  --gold-light: #3c5fb5;
-  --gold-dark: #213b7a;
-  --gold-glow: rgba(43, 76, 155, 0.14);
-  --success: #23744f;             /* money green */
-  --warning: #a8650a;             /* underfunded amber (AA on sheet) */
-  --danger: #b42318;              /* ledger red */
-  --info: #2f6b7e;
-  --positive: #23744f;
-  --negative: #b42318;
-  --neutral: #5d6773;             /* muted ink */
-  --assigned: #2b4c9b;
-  --shadow: none;
-  --shadow-lg: 0 18px 40px -24px rgba(27, 34, 48, 0.22);
-  --radius: 0.375rem;
-  --radius-lg: 0.5rem;
-  --radius-xl: 0.625rem;
-}
-
 /* Rarity Theme (default): "loot tiers"
    White cards on pale stone. Groups are coloured by loot tier: the bigger a
    group's share of the month's money, the rarer its colour. Tiers only ever mark
-   groups; green, red and amber text keep the meanings they have in Ledger. */
+   groups; green means money available, red overspent, and amber a goal
+   that still needs money. */
 .theme-rarity {
   --background: #eceaf0;          /* stone */
   --foreground: #1c1826;          /* ink */
@@ -573,28 +475,28 @@ body {
 }
 }
 
-/* Overrides shared by the light themes */
+/* Rarity: base component overrides */
 @layer components {
-:is(.theme-finance, .theme-rarity) .card {
+.theme-rarity .card {
   background: var(--background-secondary);
   border: 1px solid var(--border);
 }
 
-:is(.theme-finance, .theme-rarity) .btn-primary {
+.theme-rarity .btn-primary {
   color: #ffffff;
 }
 
-:is(.theme-finance, .theme-rarity) .btn-secondary {
+.theme-rarity .btn-secondary {
   background: var(--background-secondary);
   border-color: var(--border);
 }
 
-:is(.theme-finance, .theme-rarity) .btn-secondary:hover {
+.theme-rarity .btn-secondary:hover {
   background: var(--background-tertiary);
   border-color: var(--border-hover);
 }
 
-:is(.theme-finance, .theme-rarity) .input:focus {
+.theme-rarity .input:focus {
   box-shadow: 0 0 0 3px var(--gold-glow);
 }
 
@@ -954,21 +856,21 @@ body {
 }
 
 /* ===================================== */
-/* THEME FINANCE — COMPONENT OVERRIDES   */
+/* THEME RARITY — COMPONENT OVERRIDES    */
 /* ===================================== */
 
 @layer components {
-:is(.theme-finance, .theme-rarity) .chart-tooltip {
+.theme-rarity .chart-tooltip {
   background: var(--background-secondary);
   border-color: var(--border);
 }
 
-:is(.theme-finance, .theme-rarity) .chart-tooltip-label {
+.theme-rarity .chart-tooltip-label {
   color: var(--foreground);
   border-bottom-color: var(--border);
 }
 
-:is(.theme-finance, .theme-rarity) .sidebar-active-indicator {
+.theme-rarity .sidebar-active-indicator {
   background: var(--gold);
 }
 
@@ -1066,16 +968,16 @@ body {
 .modal-backdrop {
   background: rgba(0, 0, 0, 0.5);
 }
-/* Ledger: the page dims under an ink wash instead of going black */
-:is(.theme-finance, .theme-rarity) .modal-backdrop {
+/* The page dims under an ink wash instead of going black */
+.theme-rarity .modal-backdrop {
   background: rgba(27, 34, 48, 0.38);
   backdrop-filter: blur(1.5px);
 }
-:is(.theme-finance, .theme-rarity) [role="dialog"][aria-modal="true"] {
+.theme-rarity [role="dialog"][aria-modal="true"] {
   box-shadow: var(--shadow-lg);
 }
 /* Modal titles use the display face, like section headings */
-:is(.theme-finance, .theme-rarity) [role="dialog"] h2 {
+.theme-rarity [role="dialog"] h2 {
   font-family: var(--font-display);
   font-weight: 600;
   font-variation-settings: "wdth" 92, "opsz" 24;

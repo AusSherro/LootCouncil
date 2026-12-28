@@ -1,5 +1,5 @@
 /**
- * Chart colours for the ledger theme.
+ * Chart colours, shared by every theme.
  *
  * SERIES is a fixed-order categorical palette, validated on the sheet colour (#fbfcf8)
  * for lightness band, chroma, colour-blind separation and contrast. Assign in order;

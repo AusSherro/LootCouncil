@@ -9,6 +9,7 @@ import { ProfileProvider } from "@/components/ProfileProvider";
 import { DataProvider } from "@/components/DataProvider";
 import { UpAutoSync } from "@/components/UpAutoSync";
 import { KeyboardShortcutsProvider } from "@/components/KeyboardShortcutsProvider";
+import { DEFAULT_THEME, THEMES } from "@/lib/themes";
 import { AutoResetErrorBoundary } from "@/components/ErrorBoundary";
 
 // Body/UI face: plain, highly legible, with true tabular figures for money columns
@@ -49,10 +50,11 @@ export default function RootLayout({
   const themeScript = `
     (function() {
       try {
-        var theme = localStorage.getItem('loot-council-theme') || 'rarity';
+        var theme = localStorage.getItem('loot-council-theme');
+        if (${JSON.stringify(THEMES)}.indexOf(theme) < 0) theme = '${DEFAULT_THEME}';
         document.documentElement.classList.add('theme-' + theme);
       } catch (e) {
-        document.documentElement.classList.add('theme-rarity');
+        document.documentElement.classList.add('theme-${DEFAULT_THEME}');
       }
     })();
   `;
