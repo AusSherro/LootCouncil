@@ -26,7 +26,7 @@ const defaultSettings: Settings = {
     currency: 'AUD',
     dateFormat: 'DD/MM/YYYY',
     startOfWeek: 1,
-    theme: 'finance',
+    theme: 'rarity',
 };
 
 const SettingsContext = createContext<SettingsContextType>({

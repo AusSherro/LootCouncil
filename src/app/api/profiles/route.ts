@@ -33,7 +33,7 @@ export const POST = withErrorHandler(async (request: NextRequest) => {
             currency: 'AUD',
             dateFormat: 'DD/MM/YYYY',
             startOfWeek: 1,
-            theme: 'finance',
+            theme: 'rarity',
             profileId: profile.id,
         },
     });

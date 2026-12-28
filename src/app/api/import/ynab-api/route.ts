@@ -547,6 +547,7 @@ export async function POST(request: NextRequest) {
                 await prisma.settings.create({
                     data: {
                     profileId,
+                    theme: 'rarity',
                     toBeBudgeted: Math.round(toBeBudgeted / 10), // milliunits to cents
                     lastYnabSync: new Date(),
                     ynabBudgetId: budgetId,

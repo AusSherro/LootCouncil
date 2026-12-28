@@ -376,11 +376,12 @@ loot-council/
 
 ## 🎨 Themes
 
-Finance is the clean, professional default. Six optional themes are available for a more personal look — switch anytime under **Settings → Appearance**.
+Rarity is the default: white cards, with each budget group coloured by loot tier according to its share of the month's money. Seven more themes are available for a more personal look — switch anytime under **Settings → Appearance**.
 
 | Theme | Style | Accent |
 |-------|-------|:------:|
-| 💼 **Finance** *(default)* | Clean, professional light theme | `#2563EB` |
+| 💎 **Rarity** *(default)* | Light cards with loot-tier colours | `#6D28B8` |
+| 💼 **Ledger** | Ruled paper and ink | `#2B4C9B` |
 | 🌑 **Dungeon** | Dark with gold accents | `#D4A846` |
 | 🌿 **Forest** | Earthy greens | `#7CB342` |
 | 🌊 **Ocean** | Deep blues | `#4FC3F7` |

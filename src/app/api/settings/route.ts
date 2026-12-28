@@ -21,7 +21,7 @@ export const GET = withErrorHandler(async (request: NextRequest) => {
                 currency: 'AUD',
                 dateFormat: 'DD/MM/YYYY',
                 startOfWeek: 1,
-                theme: 'finance',
+                theme: 'rarity',
                 profileId,
             },
         });
@@ -69,7 +69,7 @@ export const PUT = withErrorHandler(async (request: NextRequest) => {
                 currency: body.currency || 'AUD',
                 dateFormat: body.dateFormat || 'DD/MM/YYYY',
                 startOfWeek: body.startOfWeek ?? 1,
-                theme: body.theme || 'finance',
+                theme: body.theme || 'rarity',
                 profileId,
             },
         });

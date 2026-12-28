@@ -174,10 +174,10 @@ export default function FIREPage() {
 
             {/* Main Progress */}
             <div className="card mb-6">
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center justify-between gap-4 mb-4">
                     <div>
                         <p className="text-sm text-neutral mb-2">Progress to FIRE</p>
-                        <p className="ledger-title text-5xl tabular-nums">{progressPct.toFixed(1)}%</p>
+                        <p className="ledger-title text-4xl sm:text-5xl tabular-nums">{progressPct.toFixed(1)}%</p>
                     </div>
                     <div className="text-right">
                         <p className="text-sm text-neutral mb-1">FIRE number</p>
