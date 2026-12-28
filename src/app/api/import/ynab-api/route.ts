@@ -4,6 +4,7 @@ import { idString, parseBody, requiredText } from '@/lib/validation';
 import prisma from '@/lib/prisma';
 import { getProfileId } from '@/lib/profile';
 import { toLocalMonthString } from '@/lib/utils';
+import { DEFAULT_THEME } from '@/lib/themes';
 
 const YNAB_API_BASE = 'https://api.ynab.com/v1';
 
@@ -547,7 +548,7 @@ export async function POST(request: NextRequest) {
                 await prisma.settings.create({
                     data: {
                     profileId,
-                    theme: 'rarity',
+                    theme: DEFAULT_THEME,
                     toBeBudgeted: Math.round(toBeBudgeted / 10), // milliunits to cents
                     lastYnabSync: new Date(),
                     ynabBudgetId: budgetId,

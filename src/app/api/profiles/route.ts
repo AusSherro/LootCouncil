@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { idString, parseBody, requiredText } from '@/lib/validation';
 import prisma from '@/lib/prisma';
 import { withErrorHandler } from '@/lib/apiHandler';
+import { DEFAULT_THEME } from '@/lib/themes';
 
 // GET all profiles
 export const GET = withErrorHandler(async () => {
@@ -33,7 +34,7 @@ export const POST = withErrorHandler(async (request: NextRequest) => {
             currency: 'AUD',
             dateFormat: 'DD/MM/YYYY',
             startOfWeek: 1,
-            theme: 'rarity',
+            theme: DEFAULT_THEME,
             profileId: profile.id,
         },
     });

@@ -47,7 +47,7 @@ async function main() {
     console.log(`Created profile "${profile.name}"`);
 
     await prisma.settings.create({
-        data: { profileId, budgetName: 'Alex & Sam', currency: 'AUD', theme: 'finance' },
+        data: { profileId, budgetName: 'Alex & Sam', currency: 'AUD', theme: 'rarity' },
     });
 
     // ---- Accounts (balances derive from transactions; start at 0) ----

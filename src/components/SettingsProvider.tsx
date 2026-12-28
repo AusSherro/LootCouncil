@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useToast } from '@/components/Toast';
 import { useProfile } from '@/components/ProfileProvider';
+import { DEFAULT_THEME, resolveTheme, type Theme } from '@/lib/themes';
 import { setDefaultCurrency } from '@/lib/utils';
 
 interface Settings {
@@ -11,7 +12,7 @@ interface Settings {
     currency: string;
     dateFormat: string;
     startOfWeek: number;
-    theme: string;
+    theme: Theme;
 }
 
 interface SettingsContextType {
@@ -26,7 +27,7 @@ const defaultSettings: Settings = {
     currency: 'AUD',
     dateFormat: 'DD/MM/YYYY',
     startOfWeek: 1,
-    theme: 'rarity',
+    theme: DEFAULT_THEME,
 };
 
 const SettingsContext = createContext<SettingsContextType>({
@@ -40,7 +41,7 @@ export function useSettings() {
 }
 
 // Apply theme to document
-function applyTheme(theme: string) {
+function applyTheme(theme: Theme) {
     const root = document.documentElement;
 
     // Remove any previously applied theme-* class to prevent conflicting variables.
@@ -71,9 +72,10 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
                 const res = await fetch(`/api/settings?profileId=${activeProfile.id}`);
                 if (res.ok) {
                     const data = await res.json();
-                    setSettings(data);
+                    const theme = resolveTheme(data.theme);
+                    setSettings({ ...data, theme });
                     setDefaultCurrency(data.currency);
-                    applyTheme(data.theme);
+                    applyTheme(theme);
                 } else {
                     setSettings(defaultSettings);
                     setDefaultCurrency(defaultSettings.currency);

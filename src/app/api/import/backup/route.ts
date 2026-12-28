@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { requiredText, parseBody } from '@/lib/validation';
 import prisma from '@/lib/prisma';
 import { getProfileId } from '@/lib/profile';
+import { resolveTheme } from '@/lib/themes';
 
 interface BackupData {
     exportVersion: string;
@@ -724,7 +725,7 @@ export async function POST(request: NextRequest) {
                             dateFormat: s.dateFormat || 'DD/MM/YYYY',
                             startOfWeek: s.startOfWeek ?? 1,
                             toBeBudgeted: s.toBeBudgeted ?? 0,
-                            theme: s.theme || 'rarity',
+                            theme: resolveTheme(s.theme),
                         },
                     });
                 }
