@@ -141,6 +141,9 @@ All AI routes return a helpful message instead of failing when `OPENAI_API_KEY` 
 | `/api/export` | GET | — | File download `loot-council-backup-YYYY-MM-DD.json` with all profile data (integration metadata only, no credentials) |
 | `/api/reset` | DELETE | — | `{ success }` — deletes all data for the active profile |
 | `/api/reset/budget` | DELETE | — | `{ success }` — resets budget data for the active profile |
+| `/api/contributions` | GET, POST, PUT, DELETE | `{ id?, name, matchText, shareAmount (dollars), sharePeriod, startMonth }` | GET: `{ contributors, senders }`, each contributor with `balance` and `months` in cents |
+| `/api/transactions/suggestions` | GET | — | `{ suggestions }`: likely category or split for money in; read-only |
+| `/api/attention` | GET | — | `{ month, overspent, needsCategory, upReviews, upOverdueSince }` |
 
 ### Auxiliary
 

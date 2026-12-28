@@ -8,6 +8,7 @@
     "start": "next start -H 127.0.0.1",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "db:update": "node scripts/update-db.mjs",
     "test:prepare": "node scripts/prepare-test-db.mjs",
     "test": "npm run test:prepare && vitest run",
     "test:watch": "npm run test:prepare && vitest"

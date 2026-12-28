@@ -6,7 +6,7 @@ import { withErrorHandler } from '@/lib/apiHandler';
 import { getProfileId } from '@/lib/profile';
 import { needsCategoryWhere } from '@/lib/categorise';
 import { findMatchingRule } from '@/lib/ruleEngine';
-import { RECONCILIATION_ADJUSTMENT_PAYEE } from '@/lib/budgetUtils';
+import { EXCLUDE_RECONCILIATION_ADJUSTMENTS } from '@/lib/budgetUtils';
 import { applyCategoryActivityDelta } from '@/lib/budgetHelpers';
 import { findOwnedAccount, findOwnedCategory, findOwnedTransaction } from '@/lib/profileOwnership';
 import { findTransferSiblings, reverseDeletedLegActivity, syncTransferSibling, transferEditError } from '@/lib/transferLegs';
@@ -110,14 +110,7 @@ export const GET = withErrorHandler(async (request: NextRequest) => {
         }
 
         if (hideReconciliationAdjustments) {
-            andFilters.push({
-                OR: [
-                    // SQL leaves a NULL payee out of NOT (...), so ask for those by name.
-                    { payee: null },
-                    // Matches the actual payee created by /api/reconcile.
-                    { NOT: { payee: { contains: RECONCILIATION_ADJUSTMENT_PAYEE } } },
-                ],
-            });
+            andFilters.push(EXCLUDE_RECONCILIATION_ADJUSTMENTS);
         }
 
         if (minAmount) {

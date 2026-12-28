@@ -359,13 +359,17 @@ One row for each settled Up transaction the sync has handled: `linkId`, `upId`, 
 
 ---
 
+### Contributor
+Someone who pays money into the budget: `name`, `matchText` (comma-separated text looked for in payee or memo), `shareAmount` in cents per `sharePeriod` (weekly, fortnightly, monthly) and `startMonth`. Payments are matched when read; nothing is stored on transactions.
+
 ## Migration History
 
 | Migration | Date | Description |
 |-----------|------|-------------|
 | `20260726120000_init` | 2026-07-26 | Squashed baseline generated from the current 20-model schema |
 | `20261223081645_up_bank_sync` | 2026-12-23 | Adds `UpLink` and `UpTransaction`; existing tables are unchanged |
+| `20261228080000_contributors` | 2026-12-28 | Adds `Contributor`; existing tables are unchanged |
 
 The earlier `20260202034301_init` migration no longer matched the schema and was replaced by this baseline (ISSUES.md CRIT-6). `npm test` builds the test database with `prisma migrate deploy` and fails if `schema.prisma` has changes with no migration, so every schema change needs `npx prisma migrate dev --name <change>`.
 
-A database created earlier with `prisma db push` has no `_prisma_migrations` table. Back it up, then mark the baseline as applied once with `npx prisma migrate resolve --applied 20260726120000_init` before running `prisma migrate deploy` or `prisma migrate dev` against it.
+`npm run db:update` does the following for you, with a backup and checks. A database created earlier with `prisma db push` has no `_prisma_migrations` table. Back it up, then mark the baseline as applied once with `npx prisma migrate resolve --applied 20260726120000_init` before running `prisma migrate deploy` or `prisma migrate dev` against it.

@@ -98,6 +98,10 @@ export function formatPercent(decimal: number): string {
     return (decimal * 100).toFixed(1) + '%';
 }
 
+export function getAssetClassLabel(assetClass: string): string {
+    return ASSET_CLASSES.find(c => c.value === assetClass)?.label ?? assetClass;
+}
+
 export function getAssetClassColor(assetClass: string): string {
     return ASSET_CLASSES.find(c => c.value === assetClass)?.color || OTHER_COLOR;
 }

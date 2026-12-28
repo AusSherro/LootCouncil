@@ -23,6 +23,7 @@ export async function GET(request: NextRequest) {
             fireSettings,
             scheduledTransactions,
             transactionRules,
+            contributors,
             budgetTemplates,
             exchangeRates,
             settings,
@@ -47,6 +48,7 @@ export async function GET(request: NextRequest) {
             prisma.fireSettings.findFirst({ where: { profileId } }),
             prisma.scheduledTransaction.findMany({ where: { profileId } }),
             prisma.transactionRule.findMany({ where: { profileId } }),
+            prisma.contributor.findMany({ where: { profileId } }),
             prisma.budgetTemplate.findMany({
                 where: { profileId },
                 include: { items: true },
@@ -78,6 +80,7 @@ export async function GET(request: NextRequest) {
                 fireSettings,
                 scheduledTransactions,
                 transactionRules,
+                contributors,
                 budgetTemplates,
                 exchangeRates,
                 settings: settings ? {

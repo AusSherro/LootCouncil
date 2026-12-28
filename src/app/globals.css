@@ -59,6 +59,7 @@
   --color-negative: var(--negative);
   --color-neutral: var(--neutral);
   --color-assigned: var(--assigned);
+  --color-secondary: var(--assigned);
   --color-border: var(--border);
   --font-sans: var(--font-public-sans);
   --font-display: var(--font-bricolage);
@@ -568,6 +569,7 @@ body {
   transform: translateY(-0.3em);
 }
 .ledger-line > .ledger-figure {
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -920,6 +922,18 @@ body {
   flex-wrap: wrap;
   column-gap: 1.5rem;
   border-bottom: 1px solid var(--border);
+}
+/* Phones: one row that scrolls sideways instead of wrapping over several lines */
+@media (max-width: 767px) {
+  .ledger-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  .ledger-tabs::-webkit-scrollbar { display: none; }
+  .ledger-tab { flex-shrink: 0; margin-bottom: 0; }
+  .ledger-tab[aria-selected="true"]::after { bottom: 0; }
 }
 .ledger-tab {
   display: inline-flex;

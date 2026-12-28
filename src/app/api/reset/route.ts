@@ -20,6 +20,7 @@ export async function DELETE(request: NextRequest) {
         await prisma.category.deleteMany({ where: { group: { profileId } } });
         await prisma.categoryGroup.deleteMany({ where: { profileId } });
         await prisma.account.deleteMany({ where: { profileId } });
+        await prisma.contributor.deleteMany({ where: { profileId } });
         await prisma.apiIntegration.deleteMany({ where: { profileId } });
 
         // Reset settings toBeBudgeted

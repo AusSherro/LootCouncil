@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import { Target, AlertCircle } from 'lucide-react';
-import { formatPercent, getAssetClassColor, type AllocationData } from './shared';
+import { formatPercent, getAssetClassColor, getAssetClassLabel, type AllocationData } from './shared';
 
 export default function AllocationView({
     allocations,
@@ -123,7 +123,7 @@ export default function AllocationView({
                                     className="w-3 h-3 rounded-full flex-shrink-0"
                                     style={{ backgroundColor: getAssetClassColor(alloc.assetClass) }}
                                 />
-                                <span className="flex-1 text-foreground capitalize">{alloc.assetClass}</span>
+                                <span className="flex-1 text-foreground">{getAssetClassLabel(alloc.assetClass)}</span>
                                 
                                 {showSettings ? (
                                     <div className="flex items-center gap-2">
