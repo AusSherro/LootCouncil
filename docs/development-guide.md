@@ -187,7 +187,9 @@ npx prisma migrate dev --name describe-your-change
 
 Every schema change needs a migration. `npm test` builds the test database with `prisma migrate deploy` and then checks it against `schema.prisma`; if the schema has changes with no migration, the run fails and prints the SQL that is missing (ISSUES.md CRIT-6).
 
-If your local `data/loot-council.db` was created with `prisma db push` (it has no `_prisma_migrations` table), back it up and baseline it once before using migrations:
+To update your own `data/loot-council.db`, close the app and run `npm run db:update`. It backs the file up, repairs indexes left by old `prisma db push` runs, records and applies migrations, and checks that no existing row changed. It stops without changing anything if a table's columns differ.
+
+To baseline a database by hand instead (one made with `prisma db push`, with no `_prisma_migrations` table), back it up and run this once:
 
 ```bash
 npx prisma migrate resolve --applied 20260726120000_init

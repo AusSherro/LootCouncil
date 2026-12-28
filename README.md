@@ -302,7 +302,7 @@ npm install
 
 # 3. Set up the database
 npx prisma generate
-npx prisma db push
+npx prisma migrate deploy
 
 # 4. Start the app
 npm run dev
@@ -489,8 +489,8 @@ npx prisma studio
 # Regenerate Prisma client after schema changes
 npx prisma generate
 
-# Push schema changes to database
-npx prisma db push
+# Bring an existing budget database up to date (backs it up first)
+npm run db:update
 ```
 
 ---

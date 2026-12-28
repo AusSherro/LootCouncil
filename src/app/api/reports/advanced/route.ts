@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getProfileId } from '@/lib/profile';
-import { RECONCILIATION_ADJUSTMENT_PAYEE } from '@/lib/budgetUtils';
+import { EXCLUDE_RECONCILIATION_ADJUSTMENTS } from '@/lib/budgetUtils';
+import { getMonthOffset, getMonthRange } from '@/lib/budgetHelpers';
+import { toLocalDateString } from '@/lib/utils';
 
 /** A single categorised expense row, sourced from either a plain transaction or a split line. */
 interface SpendingRow {
@@ -37,7 +39,7 @@ async function fetchCategorisedSpending(
                 isSplit: false,
                 ...(requireCategory && { categoryId: { not: null } }),
                 ...(categoryId && { categoryId }),
-                NOT: { payee: { contains: RECONCILIATION_ADJUSTMENT_PAYEE } },
+                ...EXCLUDE_RECONCILIATION_ADJUSTMENTS,
             },
             select: {
                 date: true,
@@ -55,7 +57,7 @@ async function fetchCategorisedSpending(
                     account: { profileId },
                     ...(dateFilter && { date: dateFilter }),
                     transferId: null,
-                    NOT: { payee: { contains: RECONCILIATION_ADJUSTMENT_PAYEE } },
+                    ...EXCLUDE_RECONCILIATION_ADJUSTMENTS,
                 },
             },
             select: {
@@ -129,7 +131,7 @@ export async function GET(request: NextRequest) {
                         ...(dateFilter && { date: dateFilter }),
                         transferId: null,
                         isSplit: false,
-                        NOT: { payee: { contains: RECONCILIATION_ADJUSTMENT_PAYEE } },
+                        ...EXCLUDE_RECONCILIATION_ADJUSTMENTS,
                     },
                     select: {
                         date: true,
@@ -144,7 +146,7 @@ export async function GET(request: NextRequest) {
                             account: { profileId },
                             ...(dateFilter && { date: dateFilter }),
                             transferId: null,
-                            NOT: { payee: { contains: RECONCILIATION_ADJUSTMENT_PAYEE } },
+                            ...EXCLUDE_RECONCILIATION_ADJUSTMENTS,
                         },
                     },
                     select: {
@@ -201,7 +203,7 @@ export async function GET(request: NextRequest) {
                         amount: { lt: 0 },
                         transferId: null,
                         isSplit: false,
-                        NOT: { payee: { contains: RECONCILIATION_ADJUSTMENT_PAYEE } },
+                        ...EXCLUDE_RECONCILIATION_ADJUSTMENTS,
                     },
                     select: {
                         payee: true,
@@ -216,7 +218,7 @@ export async function GET(request: NextRequest) {
                             account: { profileId },
                             ...(dateFilter && { date: dateFilter }),
                             transferId: null,
-                            NOT: { payee: { contains: RECONCILIATION_ADJUSTMENT_PAYEE } },
+                            ...EXCLUDE_RECONCILIATION_ADJUSTMENTS,
                         },
                     },
                     select: {
@@ -259,6 +261,32 @@ export async function GET(request: NextRequest) {
                 .slice(0, 30); // Top 30 payees
 
             return NextResponse.json({ report: 'spending-by-payee', data });
+        }
+
+        if (reportType === 'spending-pace') {
+            // Running total of spending by day, this month against last month
+            const today = toLocalDateString();
+            const month = today.slice(0, 7);
+            const runningTotals = async (key: string) => {
+                const { gte, lt } = getMonthRange(key);
+                const days = new Array<number>(Math.round((lt.getTime() - gte.getTime()) / 86_400_000)).fill(0);
+                const rows = await fetchCategorisedSpending(profileId, { gte, lte: new Date(lt.getTime() - 1) });
+                for (const row of rows) {
+                    if (!isExcluded(row.categoryName)) days[row.date.getUTCDate() - 1] += Math.abs(row.amount);
+                }
+                let total = 0;
+                return days.map(amount => (total += amount));
+            };
+            const previousMonth = getMonthOffset(month, -1);
+            const [current, previous] = await Promise.all([runningTotals(month), runningTotals(previousMonth)]);
+            return NextResponse.json({
+                report: 'spending-pace',
+                month,
+                previousMonth,
+                // Days still to come have no total yet
+                current: current.slice(0, Number(today.slice(8, 10))),
+                previous,
+            });
         }
 
         if (reportType === 'category-trends') {

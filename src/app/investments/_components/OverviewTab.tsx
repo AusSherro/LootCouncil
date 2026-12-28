@@ -4,7 +4,7 @@ import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tool
 import ChartTooltip from '@/components/ChartTooltip';
 import { NET_WORTH_COLORS } from '@/lib/chartColors';
 import { formatAxisDollars } from '@/lib/utils';
-import { formatPercent, getAssetClassColor, type AllocationData, type NetWorthData } from './shared';
+import { formatPercent, getAssetClassColor, getAssetClassLabel, type AllocationData, type NetWorthData } from './shared';
 
 /** Net worth chart and a summary of the current allocation */
 export default function OverviewTab({ chartData, allocations, currency, excludeSuperFromNetWorth, formatMoney }: {
@@ -105,7 +105,7 @@ export default function OverviewTab({ chartData, allocations, currency, excludeS
                                     className="w-3 h-3 rounded-full"
                                     style={{ backgroundColor: getAssetClassColor(alloc.assetClass) }}
                                 />
-                                <span className="text-sm text-foreground capitalize">{alloc.assetClass}</span>
+                                <span className="text-sm text-foreground">{getAssetClassLabel(alloc.assetClass)}</span>
                                 <span className="text-sm text-neutral">{formatPercent(alloc.currentPct)}</span>
                             </div>
                         ))}

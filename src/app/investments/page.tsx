@@ -13,7 +13,7 @@ import CapitalGainsView from './_components/CapitalGainsView';
 import AddAssetModal from './_components/AddAssetModal';
 import AddLotModal from './_components/AddLotModal';
 import UpdateManualAssetModal from './_components/UpdateManualAssetModal';
-import { formatCurrencyShort, formatPercent, type Asset, type InvestmentData, type AllocationData, type NetWorthData } from './_components/shared';
+import { formatCurrencyShort, formatPercent, getAssetClassLabel, type Asset, type InvestmentData, type AllocationData, type NetWorthData } from './_components/shared';
 
 export default function InvestmentsPage() {
     const { settings } = useSettings();
@@ -249,7 +249,7 @@ export default function InvestmentsPage() {
                             <p className="text-sm text-neutral">Next Investment Recommendation</p>
                             <p className="text-lg font-semibold text-foreground">
                                 Invest <span className="tabular-nums">{fmt(allocations.investNextAmount)}</span> in{' '}
-                                <span className="capitalize">{allocations.investNext}</span> to reach target allocation
+                                {getAssetClassLabel(allocations.investNext)} to reach target allocation
                             </p>
                         </div>
                     </div>

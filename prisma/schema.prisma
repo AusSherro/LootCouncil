@@ -30,6 +30,7 @@ model Profile {
   budgetTemplates       BudgetTemplate[]
   settings              Settings[]
   apiIntegrations       ApiIntegration[]
+  contributors          Contributor[]
 }
 
 // ==========================================
@@ -457,6 +458,25 @@ model BudgetTemplateItem {
   updatedAt  DateTime       @updatedAt
 
   @@index([templateId])
+}
+
+// ==========================================
+// CONTRIBUTORS (Who pays into the budget)
+// ==========================================
+/// Someone who pays money in, and the share they agreed to (see src/lib/contributions.ts).
+model Contributor {
+  id          String   @id @default(cuid())
+  name        String
+  matchText   String   // Comma-separated text found in the payee or memo of their payments
+  shareAmount Int      // Agreed share per period (cents)
+  sharePeriod String   // weekly, fortnightly, monthly
+  startMonth  String   // "2026-11": earlier months are not counted
+  profileId   String?
+  profile     Profile? @relation(fields: [profileId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([profileId])
 }
 
 // ==========================================

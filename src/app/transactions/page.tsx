@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import TransactionForm from '@/components/TransactionForm';
 import ScheduledTransactions from '@/components/ScheduledTransactions';
 import UpReviewPanel from '@/components/UpReviewPanel';
+import IncomeSuggestions from '@/components/IncomeSuggestions';
 import CSVImportModal from '@/components/CSVImportModal';
 import { useToast } from '@/components/Toast';
 import { useConfirmDialog } from '@/components/ConfirmDialog';
@@ -800,10 +801,11 @@ function TransactionsPageContent() {
             {activeTab !== 'scheduled' && (
             <>
             <UpReviewPanel currency={currency} />
+            {needsCategoryTab && <IncomeSuggestions currency={currency} />}
             {needsCategoryTab && needsCategoryCount > 0 && (
                 <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <p className="text-sm text-neutral">
-                        Purchases can take the category you usually give that payee. Money in is left for you.
+                        Purchases can take the category you usually give that payee. Money in always waits for your OK.
                     </p>
                     <button onClick={handleAutoCategorise} disabled={autoCategorising} className="btn btn-secondary flex-shrink-0">
                         <Wand2 className="w-4 h-4" />

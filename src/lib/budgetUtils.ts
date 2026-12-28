@@ -14,6 +14,18 @@
  */
 export const RECONCILIATION_ADJUSTMENT_PAYEE = 'Reconciliation Adjustment';
 
+/**
+ * Transaction filter that leaves reconciliation adjustments out. A plain
+ * `NOT: { payee: { contains } }` would also drop every transaction with no
+ * payee, because in SQL `NOT (NULL LIKE ...)` is not true.
+ */
+export const EXCLUDE_RECONCILIATION_ADJUSTMENTS = {
+    OR: [
+        { payee: null },
+        { payee: { not: { contains: RECONCILIATION_ADJUSTMENT_PAYEE } } },
+    ],
+};
+
 /** Payee of the opening transaction written when an account is created with a balance. */
 export const STARTING_BALANCE_PAYEE = 'Starting Balance';
 

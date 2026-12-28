@@ -17,6 +17,7 @@ const IncomeExpenseTab = dynamic(() => import('./_tabs/IncomeExpenseTab'), { loa
 const BudgetVsActualTab = dynamic(() => import('./_tabs/BudgetVsActualTab'), { loading: () => <SkeletonChartCard />, ssr: false });
 const NetWorthTab = dynamic(() => import('./_tabs/NetWorthTab'), { loading: () => <SkeletonChartCard />, ssr: false });
 const ByPayeeTab = dynamic(() => import('./_tabs/ByPayeeTab'), { loading: () => <SkeletonChartCard />, ssr: false });
+const ContributionsTab = dynamic(() => import('./_tabs/ContributionsTab'), { loading: () => <SkeletonChartCard />, ssr: false });
 const CategoryTrendsTab = dynamic(() => import('./_tabs/CategoryTrendsTab'), { loading: () => <SkeletonChartCard />, ssr: false });
 
 const reportTabs = [
@@ -28,6 +29,7 @@ const reportTabs = [
     { id: 'networth', name: 'Net Worth' },
     { id: 'payees', name: 'By Payee' },
     { id: 'trends', name: 'Category Trends' },
+    { id: 'contributions', name: 'Paid In' },
 ];
 
 /**
@@ -136,7 +138,7 @@ export default function ReportsPage() {
                 <div className="relative">
                     <button
                         onClick={() => setShowExcludeDropdown(!showExcludeDropdown)}
-                        className={`btn btn-ghost flex items-center gap-2 ${
+                        className={`btn btn-ghost flex items-center gap-2 whitespace-nowrap ${
                             excludedCategoryNames.size > 0 ? 'text-gold' : ''
                         }`}
                         title="Exclude categories from all reports"
@@ -183,11 +185,15 @@ export default function ReportsPage() {
             </div>
 
             {/* Tabs */}
-            <div className="ledger-tabs mb-6 flex-wrap gap-y-1" role="tablist">
+            <div className="ledger-tabs mb-6 gap-y-1" role="tablist">
                 {reportTabs.map((tab) => (
                     <button
                         key={tab.id}
-                        onClick={() => setActiveTab(tab.id)}
+                        onClick={event => {
+                            setActiveTab(tab.id);
+                            // On phones the tabs scroll sideways: bring the neighbours into reach
+                            event.currentTarget.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                        }}
                         role="tab"
                         aria-selected={activeTab === tab.id}
                         className="ledger-tab"
@@ -220,6 +226,7 @@ export default function ReportsPage() {
                 {activeTab === 'payees' && (
                     <ByPayeeTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
                 )}
+                {activeTab === 'contributions' && <ContributionsTab currency={currency} />}
                 {activeTab === 'trends' && (
                     <CategoryTrendsTab currency={currency} excludeCategoryNames={excludedCategoryNames} />
                 )}

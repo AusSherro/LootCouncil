@@ -90,6 +90,7 @@ export const DELETE = withErrorHandler(async (request: NextRequest) => {
         }),
         prisma.budgetTemplate.deleteMany({ where: { profileId: id } }),
         prisma.settings.deleteMany({ where: { profileId: id } }),
+        prisma.contributor.deleteMany({ where: { profileId: id } }),
         prisma.apiIntegration.deleteMany({ where: { profileId: id } }),
         prisma.profile.delete({ where: { id } }),
     ]);

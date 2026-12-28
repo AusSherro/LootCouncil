@@ -23,6 +23,7 @@ interface BackupData {
         fireSettings?: unknown;
         scheduledTransactions?: unknown[];
         transactionRules?: unknown[];
+        contributors?: unknown[];
         budgetTemplates?: unknown[];
         exchangeRates?: unknown[];
         settings?: unknown;
@@ -52,6 +53,7 @@ const backupSchema = z.object({
         fireSettings: z.unknown().optional(),
         scheduledTransactions: backupRecords,
         transactionRules: backupRecords,
+        contributors: backupRecords,
         budgetTemplates: backupRecords,
         exchangeRates: backupRecords,
         settings: z.unknown().optional(),
@@ -91,6 +93,7 @@ export async function POST(request: NextRequest) {
             await tx.budgetTemplate.deleteMany({ where: { profileId } });
             await tx.scheduledTransaction.deleteMany({ where: { profileId } });
             await tx.transactionRule.deleteMany({ where: { profileId } });
+            await tx.contributor.deleteMany({ where: { profileId } });
             await tx.category.deleteMany({ where: { group: { profileId } } });
             await tx.categoryGroup.deleteMany({ where: { profileId } });
             await tx.account.deleteMany({ where: { profileId } });
@@ -576,6 +579,26 @@ export async function POST(request: NextRequest) {
                         },
                     });
                 }
+            }
+
+            // Restore contributors
+            for (const person of (data.contributors ?? []) as {
+                name: string;
+                matchText: string;
+                shareAmount: number;
+                sharePeriod: string;
+                startMonth: string;
+            }[]) {
+                await tx.contributor.create({
+                    data: {
+                        name: person.name,
+                        matchText: person.matchText,
+                        shareAmount: person.shareAmount,
+                        sharePeriod: person.sharePeriod,
+                        startMonth: person.startMonth,
+                        profileId,
+                    },
+                });
             }
 
             // Restore transaction rules

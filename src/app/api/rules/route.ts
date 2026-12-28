@@ -67,7 +67,21 @@ export async function GET(request: NextRequest) {
             where: { profileId },
             orderBy: [{ priority: 'desc' }, { createdAt: 'desc' }],
         });
-        return NextResponse.json({ rules });
+        // Rules hold a bare category id, so look the names up here.
+        const categories = await prisma.category.findMany({
+            where: {
+                id: { in: rules.flatMap(rule => rule.categoryId ?? []) },
+                group: { profileId },
+            },
+            select: { id: true, name: true },
+        });
+        const categoryById = new Map(categories.map(category => [category.id, category]));
+        return NextResponse.json({
+            rules: rules.map(rule => ({
+                ...rule,
+                category: (rule.categoryId && categoryById.get(rule.categoryId)) || null,
+            })),
+        });
     } catch (error) {
         console.error('Error fetching transaction rules:', error);
         return NextResponse.json({ error: 'Failed to fetch rules' }, { status: 500 });

@@ -225,7 +225,7 @@ export default function AccountsPage() {
     return (
         <div className="p-6 lg:p-8 animate-fade-in">
             {/* Header */}
-            <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="relative mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                 <div className="flex items-center gap-4">
                     <div>
                         <h1 className="ledger-title text-3xl lg:text-[2.75rem]">Accounts</h1>
@@ -233,8 +233,9 @@ export default function AccountsPage() {
                     </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                    <button onClick={fetchAccounts} className="btn btn-ghost" disabled={loading}>
+                {/* Phones: a tidy two-by-two grid, with refresh beside the title */}
+                <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center lg:flex-nowrap lg:flex-shrink-0">
+                    <button onClick={fetchAccounts} className="btn btn-ghost absolute right-0 top-0 sm:static" disabled={loading} aria-label="Refresh accounts">
                         <RefreshCw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
                     </button>
                     <button onClick={() => setShowCreditCard(true)} className="btn btn-secondary">

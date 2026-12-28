@@ -3,13 +3,15 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Ellipsis } from 'lucide-react';
+import { Check, Ellipsis, User } from 'lucide-react';
 import ModalDialog from './ModalDialog';
+import { useProfile } from './ProfileProvider';
 import { mobileMoreNavigation, mobileNavigation } from '@/lib/navigation';
 
 export default function MobileNav() {
     const pathname = usePathname();
     const [showMore, setShowMore] = useState(false);
+    const { profiles, activeProfile, switchProfile } = useProfile();
 
     const isActive = (href: string) => pathname === href || (href !== '/' && !!pathname?.startsWith(href + '/'));
     const moreActive = mobileMoreNavigation.some(item => isActive(item.href));
@@ -73,6 +75,29 @@ export default function MobileNav() {
                                 </Link>
                             );
                         })}
+                        {profiles.length > 1 && (
+                            <div role="group" aria-label="Profile" className="mt-2 border-t border-border pt-2">
+                                {profiles.map(profile => {
+                                    const active = profile.id === activeProfile?.id;
+                                    return (
+                                        <button
+                                            key={profile.id}
+                                            type="button"
+                                            aria-pressed={active}
+                                            onClick={() => {
+                                                if (!active) switchProfile(profile.id);
+                                                setShowMore(false);
+                                            }}
+                                            className="flex w-full items-center gap-3 px-3 py-3 rounded-lg text-left text-foreground"
+                                        >
+                                            <User className="w-5 h-5 text-neutral" />
+                                            <span className={`flex-1 truncate ${active ? 'font-medium' : ''}`}>{profile.name}</span>
+                                            {active && <Check className="w-4 h-4 text-gold" />}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        )}
                     </ModalDialog>
                 </div>
             )}

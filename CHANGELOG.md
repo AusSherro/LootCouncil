@@ -6,6 +6,16 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Money In, Contributions & Dashboard
+
+- **Suggestions for money in** on the Needs a category tab: a category, or a split, taken from the transfer's note and what the same sender paid for before. Nothing is applied until you pick it.
+- **Paid In** report: what each person has paid in each month against their agreed weekly, fortnightly or monthly share.
+- Dashboard: a **Needs attention** panel (overspent categories and since when, transactions needing a category, Up transactions to review) and a chart of spending this month against last month.
+- Reports now count transactions with no payee. The filter for reconciliation adjustments was dropping them.
+- Phones: tabs scroll sideways instead of wrapping, the Accounts buttons form a grid, and profiles can be switched from More.
+- Split labels have their colour back, asset classes show their proper names ("ETFs"), and rules show the category they assign.
+- **`npm run db:update`** brings an existing database up to date: it makes a backup, repairs indexes left by old `prisma db push` runs, applies new migrations and checks that no entry changed. Existing databases need it for the new `Contributor` table. Close the app first.
+
 ### Up Bank Sync
 
 - **Up Bank connection** in Settings: paste a personal access token, choose the Up account (2Up included), the Loot Council account and an "Import from" date. New settled transactions then arrive whenever the app opens. Pending purchases wait until they settle.
@@ -13,7 +23,7 @@ All notable changes to this project will be documented in this file.
 - **Needs a category** tab on Transactions.
 - Imported purchases take the category that payee usually gets when past entries agree. **Use past categories** on the Needs a category tab does the same for existing transactions.
 - Fixed transactions with no payee being hidden from the Transactions list while reconciliation adjustments were hidden.
-- Existing databases need the new tables: back up, then run `npx prisma db push` (or `prisma migrate deploy` if you use migrations).
+- Existing databases need the new tables: run `npm run db:update`.
 
 ### Reliability, Accessibility & Responsive Fixes
 

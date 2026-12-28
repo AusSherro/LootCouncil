@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
@@ -12,6 +13,14 @@ import { useApi } from '@/lib/useApi';
 import AnimatedNumber from '@/components/AnimatedNumber';
 import { PageHeader, SectionHeading, LedgerLine } from '@/components/ledger';
 import { useProfile } from '@/components/ProfileProvider';
+import AttentionPanel from '@/components/AttentionPanel';
+import type { SpendingPace } from '@/components/SpendingPaceChart';
+
+// Loaded on demand so the dashboard does not wait for recharts.
+const SpendingPaceChart = dynamic(() => import('@/components/SpendingPaceChart'), {
+    loading: () => <div className="h-64 mt-3 rounded-lg skeleton-shimmer" />,
+    ssr: false,
+});
 
 interface DashboardData {
     netWorth: number;
@@ -91,6 +100,7 @@ export default function HomePage() {
     });
     const monthCountQuery = useApi<TransactionsResponse>(`/api/transactions?limit=1&startDate=${encodeURIComponent(monthStart)}`, { onError: logDashboardError });
     const aomQuery = useApi<AgeOfMoneyResponse>('/api/age-of-money', { onError: logDashboardError });
+    const { data: pace, error: paceError } = useApi<SpendingPace>('/api/reports/advanced?type=spending-pace', { onError: logDashboardError });
     const queries = [networthQuery, budgetQuery, transactionsQuery, monthCountQuery, aomQuery];
 
     const loading = queries.some(q => q.isLoading);
@@ -223,6 +233,22 @@ export default function HomePage() {
                         figure={data?.transactionsThisMonth || 0}
                     />
                 </section>
+
+                {/* Spending so far against last month */}
+                <section aria-labelledby="pace-heading">
+                    <SectionHeading
+                        id="pace-heading"
+                        title="Spending this month"
+                        action={<Link href="/reports" className="text-gold hover:underline underline-offset-4">Open reports</Link>}
+                    />
+                    {pace
+                        ? <SpendingPaceChart pace={pace} currency={currency} />
+                        : paceError
+                            ? <p className="py-4 text-sm text-neutral">Couldn&apos;t load spending just now.</p>
+                            : <div className="h-64 mt-3 rounded-lg skeleton-shimmer" />}
+                </section>
+
+                <AttentionPanel currency={currency} />
 
                 {/* Recent entries, as ledger rows */}
                 <section aria-labelledby="recent-heading">
