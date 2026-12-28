@@ -65,7 +65,7 @@ The application is a full-stack monolith built with **Next.js 16** (App Router),
 
 ### UX Features
 
-- 2 color themes (Rarity default; Kawaii optional)
+- 3 color themes (Rarity default; Rarity dark and Kawaii optional)
 - Mobile responsive with bottom navigation
 - Keyboard shortcuts (arrow nav, Ctrl+Z undo, N for new transaction)
 - Loading skeletons and error boundaries

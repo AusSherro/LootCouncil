@@ -422,6 +422,51 @@ body {
   --tier-common: #8e939c;
 }
 
+/* Dark Rarity: the same theme at night. Goes on <html> together with
+   .theme-rarity, so only colours belong here. */
+.theme-rarity-dark {
+  color-scheme: dark;
+  --background: #17141f;
+  --foreground: #f1eef7;
+  --background-secondary: #211d2b;
+  --background-tertiary: #2c2738;
+  --border: #3a3449;
+  --border-hover: #6b6282;
+  --gold: #c799f7;                /* epic purple, lightened to read on dark */
+  --gold-light: #d8b6fa;
+  --gold-dark: #9a5fe0;
+  --gold-glow: rgba(199, 153, 247, 0.2);
+  --success: #6fd08c;
+  --warning: #f2b266;
+  --danger: #ff8f86;
+  --info: #8ab8f2;
+  --positive: #6fd08c;
+  --negative: #ff8f86;
+  --neutral: #b8b0c9;
+  --assigned: #c799f7;
+  --shadow-lg: 0 18px 40px -20px rgba(0, 0, 0, 0.7);
+  --chart-accent: #c799f7;
+
+  --tier-artifact: #e6cc80;
+  --tier-legendary: #ff8c2a;
+  --tier-epic: #a24df0;
+  --tier-rare: #5fa8ff;
+  --tier-uncommon: #46b858;
+  --tier-common: #8e8a9c;
+}
+
+/* Chart series for dark cards; the light steps are the fallbacks in chartColors.ts */
+.theme-rarity-dark,
+.theme-kawaii {
+  --series-1: #4a83e6;
+  --series-2: #d86a30;
+  --series-3: #18a878;
+  --series-4: #c79320;
+  --series-5: #dc6f9b;
+  --series-6: #3f8f2f;
+  --series-7: #8570e8;
+}
+
 /* Outside the layer, so it beats the gap utilities on the same element */
 .theme-rarity .ledger-panels {
   gap: 1.25rem;
@@ -484,6 +529,9 @@ body {
 
 .theme-rarity .btn-primary {
   color: #ffffff;
+}
+.theme-rarity-dark .btn-primary {
+  color: var(--background);
 }
 
 .theme-rarity .btn-secondary {
@@ -972,6 +1020,9 @@ body {
 .theme-rarity .modal-backdrop {
   background: rgba(27, 34, 48, 0.38);
   backdrop-filter: blur(1.5px);
+}
+.theme-rarity-dark .modal-backdrop {
+  background: rgba(0, 0, 0, 0.6);
 }
 .theme-rarity [role="dialog"][aria-modal="true"] {
   box-shadow: var(--shadow-lg);

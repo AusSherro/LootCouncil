@@ -32,7 +32,7 @@ export default function ConfirmDialog({
         danger: {
             icon: <Trash2 className="w-6 h-6 text-danger" />,
             iconBg: 'bg-danger/10',
-            confirmBtn: 'bg-danger hover:bg-danger/90 text-white',
+            confirmBtn: 'bg-danger hover:bg-danger/90 text-background',
         },
         warning: {
             icon: <AlertTriangle className="w-6 h-6 text-warning" />,

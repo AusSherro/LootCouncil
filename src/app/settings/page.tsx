@@ -541,6 +541,23 @@ export default function SettingsPage() {
             <p className="text-xs text-neutral mt-1">Groups by loot tier</p>
           </button>
           <button
+            onClick={() => handleSettingChange('theme', 'rarity-dark')}
+            className={`p-4 rounded-xl border-2 transition-all group ${settings?.theme === 'rarity-dark'
+                ? 'border-[#c799f7] bg-[#c799f7]/8'
+                : 'border-border hover:border-[#c799f7]/50'
+              }`}
+          >
+            <div className="w-full h-16 rounded-lg bg-[#17141f] mb-3 p-2 border border-[#3a3449]">
+              <div className="h-full rounded-md bg-[#211d2b] flex items-center gap-0.5 px-2">
+                {['#e6cc80', '#ff8c2a', '#a24df0', '#5fa8ff', '#46b858'].map((color, i) => (
+                  <span key={color} className="h-2.5 rounded-sm" style={{ backgroundColor: color, flexGrow: 6 - i }} />
+                ))}
+              </div>
+            </div>
+            <span className="text-sm font-semibold">Rarity dark</span>
+            <p className="text-xs text-neutral mt-1">The same, at night</p>
+          </button>
+          <button
             onClick={() => handleSettingChange('theme', 'kawaii')}
             className={`p-4 rounded-xl border-2 transition-all group ${settings?.theme === 'kawaii'
                 ? 'border-[#ff6b9d] bg-[#ff6b9d]/10 shadow-lg shadow-[#ff6b9d]/10'

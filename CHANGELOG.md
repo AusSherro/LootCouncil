@@ -9,6 +9,8 @@ All notable changes to this project will be documented in this file.
 ### Rarity Theme
 
 - **Rarity** is a new theme and the default for new profiles. Dashboard sections are white cards, and each budget group is coloured by loot tier: the bigger its share of the month's money, the rarer the colour. A bar on the Budget page shows every group's share, with a gap for money not yet assigned.
+- **Rarity dark**: the same theme on dark cards, in **Settings → Appearance**.
+- Charts use lighter colours on dark themes, and the net worth line shows up on them.
 - Removed the Ledger, Dungeon, Forest, Ocean, Crimson and Royal themes. Kawaii stays. A profile, backup or browser still set to a removed theme opens in Rarity.
 
 ### Money In, Contributions & Dashboard

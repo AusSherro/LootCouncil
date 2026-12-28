@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useToast } from '@/components/Toast';
 import { useProfile } from '@/components/ProfileProvider';
-import { DEFAULT_THEME, resolveTheme, type Theme } from '@/lib/themes';
+import { DEFAULT_THEME, resolveTheme, THEME_CLASSES, type Theme } from '@/lib/themes';
 import { setDefaultCurrency } from '@/lib/utils';
 
 interface Settings {
@@ -51,8 +51,8 @@ function applyTheme(theme: Theme) {
         }
     }
 
-    // Add new theme class
-    root.classList.add(`theme-${theme}`);
+    // Add the new theme's classes
+    root.classList.add(...THEME_CLASSES[theme]);
     
     // Also store in localStorage for instant load on next visit
     localStorage.setItem('loot-council-theme', theme);

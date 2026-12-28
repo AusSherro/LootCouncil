@@ -245,7 +245,7 @@ export const POST = withErrorHandler(async (request: NextRequest) => {
 | **Mobile Responsive** | Bottom nav on small screens |
 | **Loading Skeletons** | Smooth loading states |
 | **Error Boundaries** | Graceful error handling |
-| **2 Color Themes** | Rarity (default), Kawaii |
+| **3 Color Themes** | Rarity (default), Rarity dark, Kawaii |
 | **Quick Budget Actions** | Last month, average, underfunded |
 | **Copy Budget** | Clone between months |
 | **Overspending Alerts** | Visual warnings |
@@ -534,6 +534,7 @@ npm run test:watch
 
 Themes are CSS class-based (applied to `<html>`):
 - `theme-rarity` — Default. White cards, with budget groups coloured by loot tier (`src/lib/budgetTiers.ts`)
+- `theme-rarity-dark` — Rarity's dark colours; goes on `<html>` together with `theme-rarity`
 - `theme-kawaii` — Warm pink accents
 
 Theme is stored per profile and mirrored to `localStorage` as `loot-council-theme`. `resolveTheme` in `src/lib/themes.ts` turns removed or unknown themes into Rarity.

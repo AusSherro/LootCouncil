@@ -376,11 +376,12 @@ loot-council/
 
 ## 🎨 Themes
 
-Rarity is the default: white cards, with each budget group coloured by loot tier according to its share of the month's money. Kawaii is the alternative. Switch anytime under **Settings → Appearance**.
+Rarity is the default: white cards, with each budget group coloured by loot tier according to its share of the month's money. Rarity dark is the same theme for night use, and Kawaii is the alternative. Switch anytime under **Settings → Appearance**.
 
 | Theme | Style | Accent |
 |-------|-------|:------:|
 | 💎 **Rarity** *(default)* | Light cards with loot-tier colours | `#6D28B8` |
+| 🌙 **Rarity dark** | The same, on dark cards | `#C799F7` |
 | 🌸 **Kawaii** | Warm pinks | `#FF6B9D` |
 
 ---
