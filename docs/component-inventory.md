@@ -86,8 +86,9 @@ The application has **31 React component files** in `src/components/`. Component
 - **Modal pattern:** Fixed overlay (`z-50+`) with `ModalDialog` or the shared `useModalA11y` hook
 - **Form pattern:** Controlled inputs with `useState`, async submit handlers
 - **Icons:** Lucide React (consistent across all components)
-- **Themes:** 2 CSS class-based themes applied to `<html>` element
+- **Themes:** 3 CSS class-based themes applied to `<html>` element
   - `theme-rarity` (default) — White cards, budget groups coloured by loot tier
+  - `theme-rarity-dark` — Rarity's dark colours; goes on `<html>` together with `theme-rarity`
   - `theme-kawaii` — Warm pink accents
 - **Color tokens:** `text-gold`, `bg-background`, `bg-background-secondary`, `text-foreground`, `text-success`, `text-danger`, etc.
 

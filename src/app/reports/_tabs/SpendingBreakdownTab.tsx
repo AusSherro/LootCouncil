@@ -246,6 +246,7 @@ export default function SpendingBreakdownTab({ currency, excludeCategoryNames }:
                                     innerRadius={80}
                                     outerRadius={120}
                                     paddingAngle={2}
+                                    stroke="var(--background-secondary)"
                                     dataKey="value"
                                     animationDuration={750}
                                     animationEasing="ease-out"

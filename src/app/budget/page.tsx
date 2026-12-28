@@ -81,6 +81,7 @@ function formatMonth(monthStr: string): string {
 }
 
 import { rankGroups, type Tier } from '@/lib/budgetTiers';
+import { hasLootTiers } from '@/lib/themes';
 import { getMonthOffset } from '@/lib/budgetUtils';
 
 // AnimatedNumber passes in-between values, so round to whole cents before formatting
@@ -1032,8 +1033,8 @@ export default function BudgetPage() {
         }
     }
 
-    // The Rarity theme colours each group by its share of the month's money
-    const ranking = settings?.theme === 'rarity' && budgetData
+    // The Rarity themes colour each group by its share of the month's money
+    const ranking = hasLootTiers(settings?.theme) && budgetData
         ? rankGroups(budgetData.groups, budgetData.totals.readyToAssign)
         : null;
 
